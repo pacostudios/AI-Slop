@@ -33,6 +33,17 @@ MUSIC AND SPEED (top of story.json)
   "music": {"bpm": 132, "volume": 1}   volume 0 = no music
   "voice": {"tempo": 1.12}             1.2 is faster
 
+SHORT REEL STYLE (see 03-huss-biryani)
+  The characters speak for themselves. 15 to 20 seconds, very short lines.
+  "captions": "word"               one word at a time
+  "voice": {"style": "talk"}       everyday talking instead of storytelling
+  In a character:  "voice": -3.5   lower voice for another person (4 = higher)
+  In a line:
+    by      who is speaking: the lips move with the voice
+    chant   6 = repeat one short shout six times in rhythm (huss huss huss)
+    around  background sound: party, night or crowd
+  Talk calmly, shout only the chant, and leave 0.6 of silence before the joke.
+
 MAKE IT SOUND TOLD, NOT READ
   - Write how people talk: short lines, small questions, "അയ്യോ!", "എന്നിട്ടോ?"
   - Give every line a feeling and usually "prosody:expressive_high" too.

@@ -236,7 +236,8 @@ async function loadImage(url) {
 }
 const faceCache = {};
 function faceTexture(skin, kind, old) {
-  const key = skin + kind + old;
+  const key = skin + kind + old, open = kind.endsWith('+'); // + means the mouth is open
+  if (open) kind = kind.slice(0, -1);
   return faceCache[key] ||= canvasTexture(256, 256, (c) => {
     c.fillStyle = skin; c.fillRect(0, 0, 256, 256);
     c.fillStyle = c.strokeStyle = '#1d1512'; c.lineCap = 'round'; c.lineWidth = 9;
@@ -253,7 +254,8 @@ function faceTexture(skin, kind, old) {
     else if (kind === 'angry') { line(62, 76, 98, 92); line(158, 92, 194, 76); }
     else if (kind !== 'frozen') { line(64, 82, 98, 80); line(158, 80, 192, 82); }
     c.lineWidth = 9;
-    if (kind === 'shock') { c.beginPath(); c.ellipse(128, 188, 17, 23, 0, 0, 7); c.fill(); }
+    if (open) { const big = kind === 'laugh' ? 34 : 27; c.beginPath(); c.arc(128, 166, big, 0, Math.PI); c.closePath(); c.fill(); c.fillStyle = '#d4574e'; c.beginPath(); c.ellipse(128, 166 + big * 0.68, big * 0.5, big * 0.24, 0, 0, 7); c.fill(); }
+    else if (kind === 'shock') { c.beginPath(); c.ellipse(128, 188, 17, 23, 0, 0, 7); c.fill(); }
     else if (kind === 'laugh' || kind === 'talk') { c.beginPath(); c.arc(128, 168, kind === 'laugh' ? 34 : 22, 0, Math.PI); c.closePath(); c.fill(); c.fillStyle = '#d4574e'; c.beginPath(); c.ellipse(128, 190, 15, 7, 0, 0, 7); c.fill(); }
     else if (kind === 'sad' || kind === 'sleepy') arc(128, 202, 25, Math.PI * 1.2, Math.PI * 1.8);
     else if (kind === 'angry' || kind === 'frozen') line(104, 184, 152, 184);
@@ -402,6 +404,12 @@ function pose(ch, s, t) {
   let f = s.face;
   if (!['frozen', 'laugh', 'shock'].includes(f) && (t + seed * 0.37) % 3.1 < 0.12) f = 'blink';
   if (f === 'talk' && Math.sin(t * 17) < -0.2) f = 'smile';
+  const li = L.findIndex((l) => t >= l.start && t < l.voiceEnd);
+  if (li >= 0 && story.lines[li].by === ch.id && !frozen) { // this character is speaking: the lips follow the voice
+    const loud = job.lips ? job.lips[Math.round(t * fps)] || 0 : L[li].hits ? (L[li].hits.some((h) => t - L[li].start >= h && t - L[li].start < h + 0.17) ? 1 : 0) : 0.5 + 0.5 * Math.sin(t * 24);
+    f = (f === 'talk' ? 'smile' : f) + (loud > 0.22 ? '+' : ''); if (f === 'blink+') f = 'smile+';
+    ch.head.rotation.x -= Math.min(1, loud) * 0.07;
+  }
   const map = ch.custom && !frozen ? ch.custom : faceTexture(ch.skin, f, !!ch.c.glasses);
   if (ch.face.map !== map) { ch.face.map = map; ch.face.needsUpdate = true; }
   for (const [m, base] of ch.mats) m.color.copy(base).lerp(ice, s.frozen * 0.62);
@@ -440,6 +448,12 @@ function outlined(text, x, y, size, fill, weight = 900) {
   ctx.fillStyle = fill; ctx.fillText(text, x, y);
 }
 function chunkLine(i) {
+  if (story.captions === 'word') { // one word at a time, like the short reels
+    const { start, voiceEnd, hits } = L[i], ws = story.lines[i].text.split(/\s+/), ks = story.lines[i].keys || [];
+    if (hits) return hits.map((h, j) => ({ text: ws[j % ws.length], key: true, big: true, t: start + h, end: start + (hits[j + 1] ?? h + 0.34) - 0.03 }));
+    const len = ws.map((w) => w.length + (/[.,!?]$/.test(w) ? 4 : 2)), sum = len.reduce((a, b) => a + b, 0); let t = start;
+    return ws.map((w, j) => { const o = { text: w.replace(/[.,]$/, ''), key: ks.some((k) => w.includes(k)), t, end: t + (voiceEnd - start) * len[j] / sum }; t = o.end; return o; });
+  }
   const words = story.lines[i].text.split(/\s+/), keys = story.lines[i].keys || [], { start, voiceEnd } = L[i];
   const groups = []; let cur = [];
   for (const w of words) {
@@ -458,10 +472,10 @@ function overlay(t) {
   const c = captions.find((g) => t >= g.t && t < g.end);
   if (c && job.captions) {
     const pop = 1 + 0.12 * (1 - clamp((t - c.t) / 0.1));
-    let size = H * 0.041;
+    let size = H * (c.big ? 0.06 : 0.041);
     ctx.font = `900 ${size}px ${FONT}`;
     size *= Math.min(1, W * 0.86 / ctx.measureText(c.text).width) * pop;
-    outlined(c.text, W / 2, H * 0.725, size, c.key ? '#ffd52e' : '#fff');
+    outlined(c.text, W / 2, H * (story.captions === 'word' ? 0.64 : 0.725), size, c.key ? '#ffd52e' : '#fff');
   }
   for (const s of stickers) if (t >= s.t && t < s.t + s.len) {
     const k = clamp((t - s.t) / 0.16), pop = k < 1 ? 0.4 + 0.75 * k : 1.0;
