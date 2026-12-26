@@ -110,6 +110,12 @@ MORE FOR FUNNY SCENES (see 04-power-cut)
          character: santaHat, trim, sack, mundu, shades, snack: true
                     "moustache": "#222222", "towel": "#d8232f"
          sfx horn, bells, waves, magic
+  Also with "sets" (stories 09 to 20): a home [130, 120] (bed: place [129.6, 116],
+         turn 90, up 1.5, pose sleep), the moon [130, -130] with "up": 60
+         more props: slipper, hen, cap, cap2, sadya, line ("open": 0 to 1 = clothes)
+         no who: rain 0 or 1        around: rain        sfx cash
+         who +   tag: "98%" and tagColor (over the head)   size: 3 (grows)
+                 hair: "none"
   In a character: "caption": "#ffb347" = own caption colour, "shirtText": "2026",
          "beard": "#ffffff", "partyHat": "#ff4f9a", "suitcase": true
   In a character: "villain": true = steel mask, green cloak, stethoscope

@@ -425,13 +425,15 @@ def effect(kind, folder):
     if kind == "bells": return spread(1.9, [(k * 0.15, 0.13 * sum(np.sin(2 * np.pi * f * T(0.35)) * np.exp(-T(0.35) * d) for f, d in ((3150, 14), (4420, 18), (5870, 24)))) for k in range(10)])
     if kind == "waves": t = T(3.0); n = np.convolve(r.normal(size=len(t)), np.ones(14) / 14, "same"); return 0.9 * n * np.sin(np.pi * t / 3.0) ** 2
     if kind == "magic": return spread(1.6, [(k * 0.07, 0.17 * np.sin(2 * np.pi * f * T(0.8)) * np.exp(-T(0.8) * 5)) for k, f in enumerate((784, 988, 1175, 1568, 1976, 2349, 3136))])
+    if kind == "cash": return spread(0.9, [(0, 0.3 * r.normal(size=len(T(0.05))) * np.exp(-T(0.05) * 90))] + [(0.07 + k * 0.08, 0.22 * np.sin(2 * np.pi * f * T(0.6)) * np.exp(-T(0.6) * 7)) for k, f in enumerate((2093, 2637))])
     raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
 
 
 def around(kind, start, n):
     """Quiet background of a place: party (music through the walls), night (crickets), crowd."""
     r, t = np.random.default_rng(5), start + np.arange(n) / RATE
-    if kind == "night": x = 0.012 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 31 * t) > 0) * (t % 0.9 < 0.42) + 0.004 * np.convolve(r.normal(size=n), np.ones(30) / 30, "same")
+    if kind == "rain": x = 0.05 * r.normal(size=n) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.6 * t)) + 0.16 * np.convolve(r.normal(size=n), np.ones(30) / 30, "same")
+    elif kind == "night": x = 0.012 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 31 * t) > 0) * (t % 0.9 < 0.42) + 0.004 * np.convolve(r.normal(size=n), np.ones(30) / 30, "same")
     elif kind == "party":
         b = t % 0.5; x = 0.2 * np.sin(2 * np.pi * (52 * b + 2.5 * (1 - np.exp(-b * 30)))) * np.exp(-b * 11)
         tune = np.array([220, 262, 330, 262, 294, 349, 330, 262])[(t / 0.25).astype(int) % 8]; x += 0.03 * np.tanh(3 * np.sin(2 * np.pi * tune * t)) * np.exp(-(t % 0.25) * 9)
@@ -584,7 +586,7 @@ def check(story, folder):
             if v not in TAGS.get(k, "").split(): bad.append(f"line {i}: unknown voice tag '{t}'")
         for w in [l["by"]] if isinstance(l.get("by", []), str) else l.get("by", []):
             if w not in people: bad.append(f"line {i}: unknown speaker '{w}'")
-        if l.get("around") not in (None, "party", "night", "crowd"): bad.append(f"line {i}: around must be party, night or crowd")
+        if l.get("around") not in (None, "party", "night", "crowd", "rain"): bad.append(f"line {i}: around must be party, night, crowd or rain")
         if l.get("beat", 1) not in (0, 1, 2, 3): bad.append(f"line {i}: beat must be 0, 1, 2 or 3")
         for e in l.get("do", []):
             who = e.get("who") or []
