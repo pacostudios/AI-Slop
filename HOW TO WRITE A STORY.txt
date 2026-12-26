@@ -1,6 +1,7 @@
 A story is one folder inside "stories":
 
   stories\02-my-story\
+     MAKE THIS VIDEO.bat   copy it from another story folder, no changes needed
      story.json     the script: Malayalam text, camera shots, actions
      images\        optional pictures for the characters
      voice\         optional recordings: line01.wav, line02.wav ...

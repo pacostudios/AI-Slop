@@ -17,10 +17,9 @@ That voice then tells every story. Run it again for four new voices.
 
 MAKE A VIDEO (close games and other heavy apps first)
 1. In GitHub Desktop press "Fetch origin", then "Pull".
-2. Double-click "3 - MAKE VIDEOS". It finds every new or changed story and makes
-   its video. Finished ones are skipped.
-3. The video is saved in its own story folder, for example
-   stories\01-phone-battery\01-phone-battery.mp4
+2. Open "stories", then the folder of the story you want.
+3. Double-click "MAKE THIS VIDEO" in that folder. It makes only that story.
+4. The finished video is saved in the same folder and starts playing.
 
 ONE FOLDER FOR EACH VIDEO
 Each folder in "stories" is one video: its script, pictures, sounds and, when it
