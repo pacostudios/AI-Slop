@@ -14,7 +14,10 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 APP = Path(__file__).resolve().parent
 ROOT = APP.parent
 WORK = ROOT / "work"
-MODEL = ROOT / "models" / "ZONOS3-Mini-hf"
+MODEL = ROOT / "models" / "higgs-tts-3-4b"
+NARRATOR = ROOT / "narrator"
+SOUNDS = (".wav", ".mp3", ".m4a", ".ogg", ".opus", ".aac", ".flac")
+CREDIT = "This audio was created with Boson AI's Higgs Audio - https://www.boson.ai/higgs-audio"
 RATE = 44100
 for k in ("HF_HOME", "HF_MODULES_CACHE"):
     os.environ[k] = str(WORK / "hf-cache")
@@ -22,10 +25,10 @@ os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONUTF8="
 
 
 # ---------- voice ----------
-def read_audio(path):
+def read_audio(path, rate=RATE):
     import av
     with av.open(str(path)) as f:
-        rs = av.AudioResampler(format="flt", layout="mono", rate=RATE)
+        rs = av.AudioResampler(format="flt", layout="mono", rate=rate)
         parts = [o.to_ndarray().ravel() for fr in f.decode(audio=0) for o in rs.resample(fr)]
         parts += [o.to_ndarray().ravel() for o in rs.resample(None)]
     return np.concatenate(parts).astype(np.float32)
@@ -68,43 +71,105 @@ def tempo(x, k):
     return y[:o] / np.maximum(norm[:o], 1e-3)
 
 
-class Voice:
-    def __init__(self, model_dir=MODEL):
-        import torch
-        from transformers import AutoConfig, AutoModel
-        print("Loading the voice...", flush=True)
-        self.torch = torch
-        torch.set_num_threads(max(1, (os.cpu_count() or 4) // 2))
-        self.m = AutoModel.from_pretrained(str(model_dir), trust_remote_code=True, dtype=torch.float32).eval()
+TAGS = {
+    "emotion": "affection amusement anger arousal awe bitterness confusion contemplation contentment determination disgust elation enthusiasm fear helplessness longing pride relief sadness shame surprise",
+    "prosody": "speed_very_slow speed_slow speed_fast speed_very_fast pitch_low pitch_high expressive_high expressive_low pause long_pause",
+    "style": "singing shouting whispering",
+    "sfx": "cough laughter crying screaming burping humming sigh sniff sneeze",
+}
+SAMPLE = "നമസ്കാരം. ഇന്ന് ഞാൻ നിങ്ങളോട് ഒരു രസകരമായ കഥ പറയാം. കേൾക്കാൻ തയ്യാറാണോ?"
 
-    def say(self, text, language, cfg, own, frames):
-        kw = {"voice": cfg.get("name", "Sravya")}
-        if own is not None:
-            kw = {"speaker_audio": own[: RATE * 30], "speaker_sample_rate": RATE}
-        out = self.m.generate(text, language=language, seed=int(cfg.get("seed", 7)), max_new_frames=frames, **kw)
-        return np.asarray(out.waveform.float().cpu(), np.float32).ravel(), int(out.sampling_rate)
+
+def spoken(line):
+    """The words for the voice, with its emotion tags in front."""
+    tone = line.get("tone") or []
+    return "".join(f"<|{t}|>" for t in ([tone] if isinstance(tone, str) else tone)) + (line.get("say") or line["text"])
+
+
+def expected(text):
+    plain = re.sub(r"<\|.*?\|>", "", text)
+    return max(1.0, len(re.sub(r"[\s.,!?]", "", plain)) / 13.5 + 0.25 * len(re.findall(r"[.,!?]", plain)))
+
+
+class Voice:
+    def __init__(self):
+        import torch
+        if not (MODEL / "model.safetensors").is_file(): raise SystemExit("The voice is not installed. Run \"1 - SETUP\" first.")
+        if not torch.cuda.is_available(): raise SystemExit("The voice needs an NVIDIA graphics card with a recent driver.")
+        print("Loading the voice (about a minute the first time)...", flush=True)
+        from higgs_voice import Higgs
+        try:
+            self.h = Higgs(MODEL)
+        except torch.cuda.OutOfMemoryError:
+            raise SystemExit("Not enough graphics memory. Close games, browsers and other apps, then try again.")
+
+    def say(self, text, seed, ref=None, ref_text=None, label=""):
+        """Tries again with another seed when the speech runs on or stops too early."""
+        want, best, notes = expected(text), None, []
+        for k in range(4):
+            x, ended = self.h.say(text, seed + 100 * k, int(25 * (3 + want * 2.2)), ref, ref_text)
+            x = trim(resample(x)); n = len(x) / RATE
+            notes.append(f"try {k + 1}: {n:.1f} s, {self.h.info}")
+            off = abs(math.log(max(n, 0.05) / want)) + (0 if ended else 5)
+            if best is None or off < best[0]: best = (off, x)
+            if ended and 0.4 * want <= n <= 2.2 * want: break
+        else:
+            print(f"  Please listen to {label or 'this one'}: it may have extra or missing words.", flush=True)
+        if len(best[1]) < RATE * 0.2: raise SystemExit("\n".join(notes) + f"\nNo sound for {label or 'the voice'}. Change \"seed\" in story.json and try again.")
+        return best[1]
+
+
+def resample(x, rate=24000):
+    return np.interp(np.arange(0, len(x), rate / RATE), np.arange(len(x)), x).astype(np.float32) if len(x) else np.zeros(0, np.float32)
+
+
+def narrator(folder, engine):
+    """The sample every line copies, so that one person tells the whole story: (wav file, its words or None)."""
+    for d, stem in ((folder / "voice", "my-voice"), (NARRATOR, "my-voice"), (NARRATOR, "narrator")):
+        f = next((p for p in d.glob(stem + ".*") if p.suffix.lower() in SOUNDS), None) if d.is_dir() else None
+        if f:
+            t = f.with_suffix(".txt")
+            return f, t.read_text(encoding="utf-8-sig").strip() if t.is_file() else None
+    print("  No narrator chosen yet, so the first one is used.")
+    save_narrator(engine().say(SAMPLE, 11, label="the narrator"))
+    return NARRATOR / "narrator.wav", SAMPLE
+
+
+def save_narrator(x):
+    write_wav(NARRATOR / "narrator.wav", x)
+    (NARRATOR / "narrator.txt").write_text(SAMPLE, encoding="utf-8")
+
+
+def choose_narrator():
+    v, out = Voice(), ROOT / "videos" / "narrators"
+    base = int(time.time()) % 100000
+    for i in range(1, 5):
+        write_wav(out / f"voice-{i}.wav", v.say(SAMPLE, base + i, label=f"voice {i}")); print(f"  voice-{i}.wav is ready", flush=True)
+    os.startfile(out)
+    n = input("Listen to the four files. Type 1, 2, 3 or 4 to keep one, or press Enter to keep the old one: ").strip()
+    if n in ("1", "2", "3", "4"):
+        save_narrator(read_audio(out / f"voice-{n}.wav")); print(f"Voice {n} is now the narrator for all stories.")
 
 
 def make_voice(story, folder, work, redo=False):
-    cfg, clips, engine = story.get("voice", {}), [], None
-    own_file = next((p for p in (folder / "voice").glob("my-voice.*")), None) if (folder / "voice").is_dir() else None
-    own = read_audio(own_file) if own_file else None
-    tag = hashlib.sha256(own_file.read_bytes()).hexdigest() if own_file else cfg.get("name", "Sravya")
+    cfg, clips, box = story.get("voice", {}), [], []
+    def engine():
+        if not box: box.append(Voice())
+        return box[0]
+    ready = {i: next((p for p in (folder / "voice").glob(f"line{i:02d}.*") if p.suffix.lower() in SOUNDS), None) for i in range(1, len(story["lines"]) + 1)}
+    who = words = codes = None
+    if not all(ready.values()):
+        who, words = narrator(folder, engine)
+        tag = hashlib.sha256(who.read_bytes()).hexdigest()
     for i, line in enumerate(story["lines"], 1):
-        ready = next((p for p in (folder / "voice").glob(f"line{i:02d}.*")), None) if (folder / "voice").is_dir() else None
-        if ready:
-            clips.append(trim(read_audio(ready))); print(f"  line {i:02d}: using {ready.name}"); continue
-        text = line.get("say") or line["text"]
-        key = hashlib.sha256(json.dumps([text, story["language"], tag, cfg.get("seed", 7)]).encode()).hexdigest()[:12]
-        cache = work / "voice" / f"line{i:02d}-{key}.wav"
+        if ready[i]:
+            clips.append(trim(read_audio(ready[i]))); print(f"  line {i:02d}: using {ready[i].name}"); continue
+        text, seed = spoken(line), int(line.get("seed", cfg.get("seed", 7)))
+        cache = work / "voice" / f"line{i:02d}-{hashlib.sha256(json.dumps([text, tag, words, seed]).encode()).hexdigest()[:12]}.wav"
         if redo or not cache.exists():
-            engine = engine or Voice()
-            t = time.time()
-            x, rate = engine.say(text, story["language"], cfg, own, int(15 * (4 + len(text) / 6)))
-            if rate != RATE:
-                x = np.interp(np.arange(0, len(x), rate / RATE), np.arange(len(x)), x).astype(np.float32)
-            if len(x) < RATE * 0.3:
-                raise SystemExit(f"Line {i} came out empty. Change \"seed\" in story.json and try again.")
+            v, t = engine(), time.time()
+            if codes is None: codes = v.h.reference(read_audio(who, 24000)[: 24000 * 20])
+            x = v.say(text, seed, codes, words, f"line {i}")
             write_wav(cache, x); print(f"  line {i:02d}: {len(x) / RATE:.1f} s of speech, made in {time.time() - t:.0f} s", flush=True)
         clips.append(trim(read_audio(cache)))
     return [tempo(c, float(cfg.get("tempo", 1))) for c in clips]
@@ -112,7 +177,7 @@ def make_voice(story, folder, work, redo=False):
 
 def guess_lengths(story):
     """Rough speech lengths, for previews without a voice."""
-    return [max(1.2, len(re.sub(r"[\s.,!?]", "", x["text"])) / 13.5 + 0.25 * len(re.findall(r"[.,!?]", x["text"]))) for x in story["lines"]]
+    return [expected(x["text"]) for x in story["lines"]]
 
 
 def timeline(lengths, gap):
@@ -123,7 +188,11 @@ def timeline(lengths, gap):
 
 
 # ---------- sound ----------
-def effect(kind):
+def effect(kind, folder):
+    """A file in the story's "sounds" folder wins over the built-in sound with the same name."""
+    f = next((p for p in (folder / "sounds").glob("*") if p.stem == kind and p.suffix.lower() in SOUNDS), None)
+    if f:
+        x = trim(read_audio(f)); return x / max(1e-4, float(np.abs(x).max())) * 0.8
     r = np.random.default_rng(1)
     def T(s): return np.arange(int(RATE * s)) / RATE
     if kind == "freeze":
@@ -136,10 +205,10 @@ def effect(kind):
         t = T(0.55); n = np.convolve(r.normal(size=len(t)), np.ones(24) / 24, "same"); return 0.9 * n * np.sin(np.pi * t / 0.55) ** 2
     if kind == "ring":
         t = T(1.3); return 0.22 * (np.sin(2 * np.pi * 1250 * t) + np.sin(2 * np.pi * 1590 * t)) * (np.sin(2 * np.pi * 22 * t) > -0.2) * ((t % 0.65) < 0.45) * np.exp(-t * 0.6)
-    raise SystemExit(f"Unknown sound: {kind}")
+    raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
 
 
-def mix(story, timing, clips):
+def mix(story, timing, clips, folder):
     a = np.zeros(int(timing["duration"] * RATE) + RATE * 2, np.float32)
     for c, l in zip(clips, timing["lines"]):
         c = c / max(1e-4, float(np.sqrt(np.mean(c ** 2)))) * 0.13
@@ -147,7 +216,7 @@ def mix(story, timing, clips):
     for line, l in zip(story["lines"], timing["lines"]):
         for e in line.get("do", []):
             if "sfx" in e:
-                x = effect(e["sfx"]) * 0.45; s = int((l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
+                x = effect(e["sfx"], folder) * 0.45; s = int((l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
                 x = x[: len(a) - s]; a[s:s + len(x)] += x.astype(np.float32)
     a = np.tanh(a * 1.15)
     return a[: int(timing["duration"] * RATE)]
@@ -265,11 +334,14 @@ def check(story, folder):
     bad, people = [], set(story.get("characters", {}))
     for i, l in enumerate(story.get("lines", []), 1):
         if not l.get("text", "").strip(): bad.append(f"line {i}: no text")
+        for t in re.findall(r"<\|(.*?)\|>", spoken(l)):
+            k, _, v = t.partition(":")
+            if v not in TAGS.get(k, "").split(): bad.append(f"line {i}: unknown voice tag '{t}'")
         for e in l.get("do", []):
             who = e.get("who") or []
             for w in ([] if who == "all" else [who] if isinstance(who, str) else who):
                 if w not in people: bad.append(f"line {i}: unknown character '{w}'")
-            if "sfx" in e: effect(e["sfx"])
+            if "sfx" in e: effect(e["sfx"], folder)
         for s in l.get("shots", []):
             if isinstance(s.get("on"), str) and s["on"] not in people: bad.append(f"line {i}: camera looks at unknown '{s['on']}'")
     if not story.get("lines") or not story["lines"][0].get("shots"): bad.append("line 1 needs at least one shot")
@@ -297,16 +369,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("story", nargs="?"); ap.add_argument("--preview", type=float); ap.add_argument("--silent", action="store_true")
     ap.add_argument("--stills"); ap.add_argument("--voice-only", action="store_true"); ap.add_argument("--new-voice", action="store_true")
-    ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         import av, torch, transformers
         print(f"  Tools OK: torch {torch.__version__}, transformers {transformers.__version__}, av {av.__version__}; browser: {find_browser().name}", flush=True)
         if not a.silent:
-            x, rate = Voice().say("നമസ്കാരം, ഇത് ഒരു ശബ്ദ പരിശോധനയാണ്.", "ml", {}, None, 150)
-            if len(x) < rate * 0.5: raise SystemExit("The voice made no sound.")
-            write_wav(ROOT / "videos" / "voice-test.wav", np.interp(np.arange(0, len(x), rate / RATE), np.arange(len(x)), x)); print("  Voice OK: videos\\voice-test.wav")
+            write_wav(ROOT / "videos" / "voice-test.wav", Voice().say(SAMPLE, 11, label="the test")); print("  Voice OK: videos\\voice-test.wav")
         return
+    if a.choose_narrator: return choose_narrator()
     folder = pick(a.story)
     story = json.loads((folder / "story.json").read_text(encoding="utf-8-sig"))
     check(story, folder)
@@ -316,7 +387,7 @@ def main():
     quiet = a.silent or bool(a.stills)
     clips = [] if quiet else make_voice(story, folder, work, a.new_voice)
     timing = timeline(guess_lengths(story) if quiet else [len(c) / RATE for c in clips], float(story.get("voice", {}).get("gap", 0.22)))
-    audio = mix(story, timing, clips)
+    audio = mix(story, timing, clips, folder)
     if a.voice_only:
         write_wav(out / f"{folder.name}-voice.wav", audio); print(f"Voice saved: videos\\{folder.name}-voice.wav  ({timing['duration']:.0f} s)"); return
     small = bool(a.preview or a.stills)
@@ -334,6 +405,9 @@ def main():
     render(job, folder, enc.frame)
     enc.finish(audio[: int(seconds * RATE)])
     os.replace(part, out / name)
+    if not quiet:
+        (out / f"{folder.name}-post.txt").write_text((story.get("post", story["title"]) + "\n\n" + CREDIT + "\n").strip() + "\n", encoding="utf-8")
+        print(f"Post text with the required credit: videos\\{folder.name}-post.txt")
     print(f"Done in {time.time() - t0:.0f} s: videos\\{name}")
 
 

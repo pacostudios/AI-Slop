@@ -3,7 +3,8 @@ A story is one folder inside "stories":
   stories\02-my-story\
      story.json     the script: Malayalam text, camera shots, actions
      images\        optional pictures for the characters
-     voice\         optional recordings: my-voice.wav, or line01.wav, line02.wav
+     voice\         optional recordings: line01.wav, line02.wav ...
+     sounds\        optional sound effects: door.wav, crowd.mp3 ...
 
 In story.json, "at" is a moment in a line: 0 = its start, 0.5 = halfway, 1 = its end.
 
@@ -17,14 +18,29 @@ CHARACTERS
 
 EACH LINE
   text   Malayalam caption, also spoken      en     English meaning, not shown
-  say    different spelling for the voice only       keys   words shown in yellow
+  keys   words shown in yellow              seed   change it to retry one line
+  tone   feeling of the line, one or a list: "emotion:fear"
+  say    text for the voice only, when it needs a sound or another spelling:
+         "<|sfx:laughter|>ഹഹഹ, ..."   (tag first, then the sound as a word)
+
+VOICE TAGS
+  emotion: affection amusement anger awe confusion contentment determination
+           disgust elation enthusiasm fear helplessness longing pride relief
+           sadness shame surprise
+  style:   singing shouting whispering
+  prosody: speed_slow speed_fast pitch_low pitch_high expressive_high
+           expressive_low pause long_pause
+  sfx:     laughter sigh crying screaming cough sneeze sniff humming burping
+
+PICTURES AND ACTIONS IN A LINE
   shots  camera: face, close, medium, full, low, wide, top, prop
          on = character or [x, z];  yaw = angle;  push = slow zoom;  kick = jolt
   do     who + pose: idle, phone, wave, point, talk, cheer, shock, slump, freeze
               face: smile, talk, laugh, sad, sleepy, shock, angry
               to + dur + run (move), place (jump there), turn, battery, show
          no who: night 0-1, power 0-1, landline 0-1
-         sfx: freeze, pop, down, powerdown, whoosh, ring
+         sfx: freeze, pop, down, powerdown, whoosh, ring,
+              or the name of a file in the story's sounds folder
   stickers  big text on screen: text, x, y, size, color, len (seconds)
 
 PLACES: town square [0, 0], tea shop [-13, -8], phone shop [9, -8],

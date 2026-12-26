@@ -3,7 +3,7 @@
 *.mp4
 *.wav
 
-# Downloaded by setup (about 3 GB)
+# Downloaded by setup (about 13 GB)
 /python/
 /models/
 *.part
@@ -12,3 +12,11 @@
 /work/
 __pycache__/
 *.pyc
+
+# The narrator's voice stays on each PC
+/narrator/
+/stories/*/voice/my-voice.*
+
+# Sounds that belong to a story are shared
+!/stories/*/sounds/*.wav
+!/stories/*/voice/line*.wav

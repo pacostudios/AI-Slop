@@ -167,11 +167,14 @@ class Higgs:
                 ended = True
                 break
             out = m.backbone.model(inputs_embeds=m.codes.embed(c[None])[None].to(x.dtype), past_key_values=out.past_key_values, use_cache=True)
+        self.info = f"{len(rows)} steps, {'ended' if ended else 'did not end'}"
         codes = undelay(torch.stack(rows)) if len(rows) >= n else torch.zeros(0, n, dtype=torch.long)
         codes = codes[(codes < BOC).all(1)]  # start and end marks are not sound
+        self.info += f", {len(codes)} sound codes"
         if len(codes) < 5:
             return torch.zeros(0).numpy(), ended
         wav = self.codec.decode(codes.T[None]).audio_values.flatten().float()
+        self.info += f", peak {float(wav.abs().max()):.3f}"
         if not torch.isfinite(wav).all():
             return torch.zeros(0).numpy(), ended
         return wav.numpy(), ended

@@ -1,40 +1,46 @@
 BLOCKY STORY VIDEO MAKER (Malayalam)
 ====================================
-Needs: Windows 10 or 11 (64-bit), Microsoft Edge or Chrome, 10 GB free space.
+Needs: Windows 10 or 11 (64-bit), NVIDIA card with 12 GB memory and a recent
+driver, Microsoft Edge or Chrome, 25 GB free space (SSD is best).
 
 SETUP, only once
-1. Copy this whole folder to a short path, for example D:\StoryVideos
-2. Double-click "1 - SETUP (once)" and type Y.
-   It downloads about 3.1 GB INTO THIS FOLDER: Python with its packages, and
-   the voice. If the internet drops, run it again and it continues.
+1. In GitHub Desktop, clone the repository to a short path, for example
+   D:\StoryVideos (or copy this whole folder there).
+2. Double-click "1 - SETUP (once)", read the voice terms and type Y.
+   It downloads about 12.9 GB INTO THIS FOLDER. If the internet drops, run it
+   again. Finished voice files are not downloaded twice.
 3. Wait for READY. It saves a short sample in videos\voice-test.wav
 
-MAKE A VIDEO
-1. "2 - Make voice only"  Listen first. It is saved in the videos folder.
-2. "3 - Make video"       Makes the full 1080 x 1920 video in the videos folder.
-   The pictures follow the voice automatically.
+CHOOSE THE NARRATOR, only once
+"2 - Choose narrator" makes four voices. Listen and type the number you like.
+That voice then tells every story. Run it again for four new voices.
 
-NEW STORY
-Put the story folder you receive inside "stories". Steps 2 and 3 then ask which
-one to use. Nothing needs installing again.
+MAKE A VIDEO (close games and other heavy apps first)
+"3 - Make voice only"  Listen first. Saved in the videos folder.
+"4 - Make video"       Full 1080 x 1920 video with voice, sounds and captions.
 
-IF THE VOICE SOUNDS WRONG
-- One bad line, or all of them: change "seed" in story.json (any number).
+NEW STORY OR UPDATE
+In GitHub Desktop press "Fetch origin", then "Pull". New stories appear in
+"stories", and steps 3 and 4 ask which one to use. The voice, your narrator and
+your videos stay on this PC and are never uploaded. If setup files changed, run
+"1 - SETUP" again.
+
+IF SOMETHING SOUNDS WRONG
+- One bad line: add "seed": 8 to that line in story.json (any number).
 - Too slow or fast: change "tempo" (1.1 is 10% faster).
-- Different voice: change "name" to Sravya or Ananya (women), Chaitanya or
-  Arjun (men). They are Telugu and Hindi voices reading Malayalam, so expect an
-  accent.
-- More natural Malayalam: record 10 to 30 seconds of clear Malayalam speech and
-  save it as  stories\<story>\voice\my-voice.wav  (mp3 and m4a work too).
-  Use your own voice, or one you have clear permission to copy.
-- Best of all: record the lines yourself as voice\line01.wav, line02.wav ...
-  Those files are used instead of the computer voice.
+- Your own narrator: save 10 to 20 seconds of clear speech as
+  narrator\my-voice.wav (mp3 and m4a work too). Put the exact words in
+  narrator\my-voice.txt for a closer match. Only your own voice, or one you
+  have clear permission to copy.
+- You can also record lines yourself: stories\<story>\voice\line01.wav
 
 BEFORE POSTING
-- Add music inside Instagram or YouTube.
-- Turn on the AI label.
+- REQUIRED: copy the text from videos\<story>-post.txt into the post. It has the
+  credit that the voice licence asks for. Keep it easy to see.
+- Turn on the AI label. Add music inside Instagram or YouTube.
 - Do not use the Roblox name or logo as if the video were official.
 
 TO REMOVE EVERYTHING: delete this folder.
 
-LICENCES: voice ZONOS3-Mini (Apache 2.0), 3D library three.js (MIT).
+LICENCES: voice Higgs TTS 3 (Boson AI, free for creators with credit), voice
+engine adapted from Higgs_v3-TTS-ComfyUI (MIT), 3D library three.js (MIT).
