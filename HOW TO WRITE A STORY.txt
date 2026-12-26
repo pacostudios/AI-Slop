@@ -95,6 +95,15 @@ MORE FOR FUNNY SCENES (see 04-power-cut)
   pose ears (hands over the ears)
   The film shows whoever stands at [-70, 160].
   "look": "3d" at the top = smooth 3D without black outlines
+  "look": "rich" = the best look: cloth, brick and wood, glowing lights, night sky,
+         a clock tower in the town (see 07-new-year). Use it with "night": 1.
+         clock tower balcony: place [x, -17] with "up": 15 (camera on a spot: "base": 15)
+         no who: clock -1 = one minute to twelve and stuck, 0 = midnight
+                 fireworks 0 or 1 (with confetti)
+         who +   up: height (with dur = fly there)   rocket: 1 on the back, 2 burning
+         pose fly        sfx tick, bell, rocket, fireworks
+  In a character: "caption": "#ffb347" = own caption colour, "shirtText": "2026",
+         "beard": "#ffffff", "partyHat": "#ff4f9a", "suitcase": true
   In a character: "villain": true = steel mask, green cloak, stethoscope
   "captionY": 0.73 at the top of story.json moves the captions down
 

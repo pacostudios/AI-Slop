@@ -412,6 +412,15 @@ def effect(kind, folder):
         t = T(1.3); return 0.16 * sum(np.tanh(3 * np.sin(2 * np.pi * f * t)) for f in (147, 175, 208, 294)) * np.exp(-t * 2.2) * np.minimum(1, t * 90)
     if kind == "tape":
         t = T(0.35); return 0.55 * np.diff(r.normal(size=len(t) + 1)) * (0.4 + 0.6 * t / 0.35) * np.minimum(1, (0.35 - t) * 40)
+    if kind == "tick": return spread(1.6, [(k * 0.4, 0.5 * r.normal(size=len(T(0.03))) * np.exp(-T(0.03) * 260) + 0.4 * np.sin(2 * np.pi * (2100 if k % 2 else 1700) * T(0.03)) * np.exp(-T(0.03) * 150)) for k in range(4)])
+    if kind == "bell":
+        t = T(2.8); return 0.2 * sum(v * np.sin(2 * np.pi * 196 * f * t) * np.exp(-t * d) for f, v, d in ((0.5, 1, 0.9), (1, 1, 1.2), (1.19, 0.8, 1.8), (1.5, 0.6, 2.2), (2, 0.8, 2.6), (2.74, 0.4, 4), (4.1, 0.25, 7))) * np.minimum(1, t * 400) * np.minimum(1, (2.8 - t) * 4)
+    if kind == "rocket":
+        t = T(2.0); n = r.normal(size=len(t)); low = np.convolve(n, np.ones(40) / 40, "same"); return (1.5 * low + 0.12 * n + 0.1 * np.sin(2 * np.pi * (500 * t + 420 * t * t))) * np.minimum(1, t * 14) * np.minimum(1, (2.0 - t) * 1.6)
+    if kind == "fireworks":
+        def boom(): t = T(0.9); n = r.normal(size=len(t)); return (1.7 * np.convolve(n, np.ones(60) / 60, "same") * np.exp(-t * 6) + 0.6 * np.sin(2 * np.pi * (52 * t + 1.2 * (1 - np.exp(-t * 30)))) * np.exp(-t * 9)) * np.minimum(1, t * 300)
+        def crackle(): t = T(0.8); return 0.35 * r.normal(size=len(t)) * (r.random(len(t)) > 0.985) * np.exp(-t * 2.5)
+        return spread(3.6, [(k, boom() * v) for k, v in ((0.0, 1), (0.42, .7), (0.8, .9), (1.35, .6), (1.7, 1), (2.3, .7))] + [(k + 0.25, crackle()) for k in (0.0, 0.8, 1.7, 2.3)])
     raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
 
 
