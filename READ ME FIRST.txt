@@ -1,0 +1,40 @@
+BLOCKY STORY VIDEO MAKER (Malayalam)
+====================================
+Needs: Windows 10 or 11 (64-bit), Microsoft Edge or Chrome, 10 GB free space.
+
+SETUP, only once
+1. Copy this whole folder to a short path, for example D:\StoryVideos
+2. Double-click "1 - SETUP (once)" and type Y.
+   It downloads about 3.1 GB INTO THIS FOLDER: Python with its packages, and
+   the voice. If the internet drops, run it again and it continues.
+3. Wait for READY. It saves a short sample in videos\voice-test.wav
+
+MAKE A VIDEO
+1. "2 - Make voice only"  Listen first. It is saved in the videos folder.
+2. "3 - Make video"       Makes the full 1080 x 1920 video in the videos folder.
+   The pictures follow the voice automatically.
+
+NEW STORY
+Put the story folder you receive inside "stories". Steps 2 and 3 then ask which
+one to use. Nothing needs installing again.
+
+IF THE VOICE SOUNDS WRONG
+- One bad line, or all of them: change "seed" in story.json (any number).
+- Too slow or fast: change "tempo" (1.1 is 10% faster).
+- Different voice: change "name" to Sravya or Ananya (women), Chaitanya or
+  Arjun (men). They are Telugu and Hindi voices reading Malayalam, so expect an
+  accent.
+- More natural Malayalam: record 10 to 30 seconds of clear Malayalam speech and
+  save it as  stories\<story>\voice\my-voice.wav  (mp3 and m4a work too).
+  Use your own voice, or one you have clear permission to copy.
+- Best of all: record the lines yourself as voice\line01.wav, line02.wav ...
+  Those files are used instead of the computer voice.
+
+BEFORE POSTING
+- Add music inside Instagram or YouTube.
+- Turn on the AI label.
+- Do not use the Roblox name or logo as if the video were official.
+
+TO REMOVE EVERYTHING: delete this folder.
+
+LICENCES: voice ZONOS3-Mini (Apache 2.0), 3D library three.js (MIT).

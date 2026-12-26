@@ -1,0 +1,31 @@
+A story is one folder inside "stories":
+
+  stories\02-my-story\
+     story.json     the script: Malayalam text, camera shots, actions
+     images\        optional pictures for the characters
+     voice\         optional recordings: my-voice.wav, or line01.wav, line02.wav
+
+In story.json, "at" is a moment in a line: 0 = its start, 0.5 = halfway, 1 = its end.
+
+CHARACTERS
+  skin, shirt, pants, shoes, hair, cap, stripe   colours like "#f07a26"
+  hairStyle    short, spiky, long, bun, none
+  glasses, phone  true or false        scale  0.85 is a child
+  pos  [left-right, back-front]        battery  0 to 100, or leave it out
+  faceImage    "images/face.png"  square picture of a face, front view
+  shirtImage   "images/shirt.png" square picture for the chest
+
+EACH LINE
+  text   Malayalam caption, also spoken      en     English meaning, not shown
+  say    different spelling for the voice only       keys   words shown in yellow
+  shots  camera: face, close, medium, full, low, wide, top, prop
+         on = character or [x, z];  yaw = angle;  push = slow zoom;  kick = jolt
+  do     who + pose: idle, phone, wave, point, talk, cheer, shock, slump, freeze
+              face: smile, talk, laugh, sad, sleepy, shock, angry
+              to + dur + run (move), place (jump there), turn, battery, show
+         no who: night 0-1, power 0-1, landline 0-1
+         sfx: freeze, pop, down, powerdown, whoosh, ring
+  stickers  big text on screen: text, x, y, size, color, len (seconds)
+
+PLACES: town square [0, 0], tea shop [-13, -8], phone shop [9, -8],
+        bus stop [-21, -3], Grandma's house [31, 0]

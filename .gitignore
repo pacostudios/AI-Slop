@@ -1,0 +1,14 @@
+# Generated videos and voice files
+/videos/
+*.mp4
+*.wav
+
+# Downloaded by setup (about 3 GB)
+/python/
+/models/
+*.part
+
+# Temporary work files
+/work/
+__pycache__/
+*.pyc
