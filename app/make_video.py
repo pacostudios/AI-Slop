@@ -81,7 +81,8 @@ SAMPLE = "നമസ്കാരം. ഇന്ന് ഞാൻ നിങ്ങള
 
 # A lively sample: every line copies its energy as well as its voice
 STORY_SAMPLE = "അയ്യോ, ഇത് കേട്ടാൽ നിങ്ങൾ ഞെട്ടും! ഒരു ദിവസം ഞാൻ വീട്ടിലേക്ക് നടക്കുകയായിരുന്നു. പെട്ടെന്ന്, പിന്നിൽ ഒരു ശബ്ദം! ആരാ അത്? ഞാൻ പതുക്കെ തിരിഞ്ഞു നോക്കി. ഹേയ്, അതെന്റെ അമ്മൂമ്മയായിരുന്നു!"
-TAKES = 3
+STORY_TONE = "<|emotion:enthusiasm|><|prosody:expressive_high|><|prosody:speed_fast|>"
+TAKES = 4
 
 
 def spoken(line):
@@ -112,7 +113,7 @@ class Voice:
         """Makes a few takes and keeps the liveliest good one. Takes that run on, stop too early or change the voice are not used."""
         want, best, notes, good = expected(text), None, [], []
         for k in range(takes + 3):
-            x, ended = self.h.say(text, seed + 100 * k, int(25 * (3 + want * 2.2)), ref, ref_text)
+            x, ended = self.h.say(text, seed + 100 * k, int(25 * (3 + want * 2.2)), ref, ref_text, temperature=0.8 + 0.1 * (k % 4 if takes > 1 else 0))
             x = trim(resample(x)); n = len(x) / RATE
             notes.append(f"try {k + 1}: {n:.1f} s, {self.h.info}")
             off = abs(math.log(max(n, 0.05) / want)) + (0 if ended else 5)
@@ -120,7 +121,7 @@ class Voice:
             if ended and 0.4 * want <= n <= 2.2 * want:
                 p, lively = melody(x)
                 same = not pitch or not p or abs(12 * math.log2(p / pitch)) < 5
-                good.append((same, min(lively, 6.0), x))
+                good.append((same, min(lively, 6.0) + min(want / n, 1.6), x))  # moving pitch and quick speech both sound energetic
                 if len(good) >= takes: break
         if good:
             return max(good, key=lambda g: g[:2])[2]
@@ -165,11 +166,11 @@ def storyteller(folder, engine):
     who, words = narrator(folder, engine)
     if who.stem == "my-voice": return who, words
     f, mark = NARRATOR / "storyteller.wav", NARRATOR / "storyteller.txt"
-    made_from = hashlib.sha256(who.read_bytes() + STORY_SAMPLE.encode()).hexdigest()
+    made_from = hashlib.sha256(who.read_bytes() + (STORY_TONE + STORY_SAMPLE).encode()).hexdigest()
     if not (f.is_file() and mark.is_file() and mark.read_text() == made_from):
         print("  Making a livelier version of your narrator (once)...", flush=True)
         x = read_audio(who); v = engine()
-        write_wav(f, v.say("<|emotion:enthusiasm|><|prosody:expressive_high|>" + STORY_SAMPLE, 21, v.h.reference(read_audio(who, 24000)), words, "narrator\\storyteller.wav", 6, melody(x)[0]))
+        write_wav(f, v.say(STORY_TONE + STORY_SAMPLE, 21, v.h.reference(read_audio(who, 24000)), words, "narrator\\storyteller.wav", 6, melody(x)[0]))
         mark.write_text(made_from)
     return f, STORY_SAMPLE
 
@@ -209,17 +210,89 @@ def make_voice(story, folder, work, redo=False):
             v, t = engine(), time.time()
             if codes is None: codes, pitch = v.h.reference(read_audio(who, 24000)[: 24000 * 20]), melody(read_audio(who))[0]
             ref, ref_words = codes, words
-            if before and words:  # hearing the line before makes this one continue the story
+            if before and words and melody(read_audio(before[1]))[1] > 1.8:  # a flat line must not make the next one flat; hearing the line before makes this one continue the story
                 ref, ref_words = v.h.join(codes, v.h.reference(read_audio(before[1], 24000))), words + " " + before[0]
             x = v.say(text, seed, ref, ref_words, f"line {i}", TAKES, pitch)
             write_wav(cache, x); print(f"  line {i:02d}: {len(x) / RATE:.1f} s of speech, made in {time.time() - t:.0f} s", flush=True)
-        clips.append(trim(read_audio(cache))); before = (re.sub(r"<\|.*?\|>", "", text), cache)
-    return [tempo(c, float(cfg.get("tempo", 1))) for c in clips]
+        clips.append(trim(read_audio(cache))); before = before if line.get("solo") else (re.sub(r"<\|.*?\|>", "", text), cache)
+    return [tempo(tighten(c, 0.35 if "pause|>" in spoken(l) else 0.13), float(cfg.get("tempo", 1.12))) for c, l in zip(clips, story["lines"])]
+
+
+def tighten(x, keep=0.13):
+    """Shortens silences inside a line, so there is no dead air."""
+    hop = int(RATE * 0.01); n = len(x) // hop
+    if n < 20: return x
+    e = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1)); quiet = e < 0.045 * np.percentile(e, 95)
+    out, i, cut, fade = [], 0, int(keep / 0.01), np.linspace(0, 1, hop, dtype=np.float32)
+    while i < n:
+        j = i
+        while j < n and quiet[j] == quiet[i]: j += 1
+        part = x[i * hop: j * hop]
+        if quiet[i] and j - i > cut:
+            a, b = part[: cut // 2 * hop].copy(), part[-(cut - cut // 2) * hop:].copy()
+            a[-hop:] *= fade[::-1]; b[:hop] *= fade; part = np.concatenate([a, b])
+        out.append(part); i = j
+    return np.concatenate([*out, x[n * hop:]])
+
+
+def smooth(e, up, down):
+    """Level follower: quick up, slower down."""
+    out, v = np.empty_like(e), 0.0
+    for i, a in enumerate(e): v += (a - v) * (up if a > v else down); out[i] = v
+    return out
+
+
+def level(x, hop=240):
+    n = -(-len(x) // hop); return np.sqrt((np.pad(x, (0, n * hop - len(x))).reshape(n, hop) ** 2).mean(1))
+
+
+def punch(x):
+    """Radio-style voice: less rumble, clearer words, even and loud."""
+    if len(x) < 2400: return x
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    db = 4.5 * np.exp(-(np.log2(np.maximum(f, 1) / 3400) / 0.8) ** 2) + 1.5 * np.exp(-(np.log2(np.maximum(f, 1) / 180) / 0.6) ** 2)
+    x = np.fft.irfft(np.fft.rfft(x) * 10 ** (db / 20) / (1 + (75 / np.maximum(f, 1)) ** 4), len(x))
+    x = x / max(1e-4, np.percentile(np.abs(x), 99.5))
+    e = smooth(level(x), 0.6, 0.08); g = np.where(e > 0.12, (np.maximum(e, 1e-4) / 0.12) ** -0.6, 1.0)
+    x = x * np.interp(np.arange(len(x)), np.arange(len(g)) * 240 + 120, g)
+    return (np.tanh(x * 2.2) / 2.2).astype(np.float32)
+
+
+# ---------- music ----------
+def beat(timing, story, voice):
+    """An original drum, bass and bell loop. Each line's "beat" sets its power: 0 stop, 1 light, 2 full, 3 drop."""
+    cfg = story.get("music", {})
+    if cfg is False or cfg.get("volume", 1) == 0: return 0
+    n, step = len(voice), 60 / float(cfg.get("bpm", 132)) / 4
+    r = np.random.default_rng(3); T = lambda s: np.arange(int(RATE * s)) / RATE
+    layers = [np.zeros(n + RATE, np.float32) for _ in range(4)]  # hats, drums, bass, bells
+    def put(k, at, x, v=1.0): i = int(at * RATE); layers[k][i:i + len(x)] += (x * v)[: len(layers[k]) - i]
+    t = T(0.22); kick = np.sin(2 * np.pi * (48 * t + 3.2 * (1 - np.exp(-t * 32)))) * np.exp(-t * 13)
+    hiss = lambda s: np.diff(r.normal(size=int(RATE * s) + 1))
+    hat, clap = hiss(0.05) * np.exp(-T(0.05) * 85) * 0.16, hiss(0.2) * np.exp(-T(0.2) * 24) * 0.3 + np.sin(2 * np.pi * 190 * T(0.2)) * np.exp(-T(0.2) * 30) * 0.4
+    note = lambda k, base: base * 2 ** (k / 12)
+    def bass(k, s): t = T(s); return np.tanh(2.6 * np.sin(2 * np.pi * note(k, 55) * t)) * np.exp(-t * 2.5) * np.minimum(1, (s - t) * 60) * 0.55
+    def bell(k): t = T(0.24); f = note(k, 440); return (np.sign(np.sin(2 * np.pi * f * t)) + np.sign(np.sin(2 * np.pi * f * 1.48 * t))) * np.exp(-t * 15) * 0.16
+    roots, tune = (0, 0, -4, -2), (0, None, 0, 3, None, 7, None, 3, 0, None, -2, None, 0, 3, None, 5)
+    for q in range(int(n / RATE / step)):
+        at, k, root = q * step, q % 16, roots[q // 16 % 4]
+        put(0, at, hat, 1.0 if k % 4 == 2 else 0.55)
+        if k in (0, 3, 6, 10): put(1, at, kick); put(2, at, bass(root, step * (3 if k < 10 else 5)))
+        if k in (4, 12): put(1, at, clap)
+        if tune[k] is not None: put(3, at, bell(tune[k] + root))
+    gain = {0: (0, 0, 0, 0), 1: (0.8, 0.45, 0.6, 0), 2: (1, 1, 1, 0.35), 3: (1, 1.25, 1.2, 1)}
+    env = np.zeros((4, n), np.float32)
+    for line, l in zip(story["lines"], timing["lines"]):
+        a, b = int(l["start"] * RATE), min(n, int(l["end"] * RATE)); env[:, a:b] = np.array(gain[int(line.get("beat", 1))])[:, None]
+    env[:, b:] = np.linspace(1, 0, n - b) * env[:, b - 1:b]; env[:, : int(timing["lines"][0]["start"] * RATE)] = env[:, int(timing["lines"][0]["start"] * RATE)][:, None]
+    m = sum(x[:n] * np.convolve(np.pad(v, 120, "edge"), np.ones(241) / 241, "valid") for x, v in zip(layers, env))
+    duck = np.interp(np.arange(n), np.arange(-(-n // 240)) * 240, np.clip(smooth(level(voice), 0.5, 0.06) / 0.1, 0, 1))
+    return np.tanh(m * 1.1) * 0.3 * float(cfg.get("volume", 1)) * (1 - np.where(env[3] > 0.9, 0.35, 0.6) * duck)  # a drop stays loud under the voice
 
 
 def guess_lengths(story):
     """Rough speech lengths, for previews without a voice."""
-    return [expected(x["text"]) for x in story["lines"]]
+    return [expected(x["text"]) * 0.88 for x in story["lines"]]
 
 
 def timeline(lengths, gaps):
@@ -247,21 +320,38 @@ def effect(kind, folder):
         t = T(0.55); n = np.convolve(r.normal(size=len(t)), np.ones(24) / 24, "same"); return 0.9 * n * np.sin(np.pi * t / 0.55) ** 2
     if kind == "ring":
         t = T(1.3); return 0.22 * (np.sin(2 * np.pi * 1250 * t) + np.sin(2 * np.pi * 1590 * t)) * (np.sin(2 * np.pi * 22 * t) > -0.2) * ((t % 0.65) < 0.45) * np.exp(-t * 0.6)
+    def thump(s=0.16, f=95): t = T(s); return 0.75 * np.sin(2 * np.pi * (f * t + 1.6 * (1 - np.exp(-t * 40)))) * np.exp(-t * 24)
+    def spread(total, hits):
+        a = np.zeros(int(RATE * total))
+        for at, x in hits: i = int(RATE * at); x = x[: len(a) - i]; a[i:i + len(x)] += x
+        return a
+    if kind == "bounce": return spread(2.2, [(k * 0.5, thump()) for k in range(4)])
+    if kind == "kick": return 1.3 * thump(0.22, 80)
+    if kind == "whistle":
+        t = T(0.75); return 0.3 * np.sin(2 * np.pi * 2300 * t + 9 * np.sin(2 * np.pi * 28 * t)) * np.minimum(1, (0.75 - t) * 12) * np.minimum(1, t * 60)
+    if kind == "crowd":
+        t = T(2.0); n = np.convolve(r.normal(size=len(t)), np.ones(12) / 12, "same"); return 1.0 * n * np.minimum(1, t * 6) * np.minimum(1, (2.0 - t) * 1.2) * (0.8 + 0.2 * np.sin(2 * np.pi * 5 * t))
+    if kind == "party":
+        notes = (220, 262, 330, 262, 294, 349, 330, 262); t = T(0.2)
+        return spread(3.0, [(k * 0.5, thump(0.2, 60)) for k in range(6)] + [(k * 0.25, 0.13 * np.sign(np.sin(2 * np.pi * notes[k % 8] * t)) * np.exp(-t * 14)) for k in range(12)])
     raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
 
 
 def mix(story, timing, clips, folder):
     a = np.zeros(int(timing["duration"] * RATE) + RATE * 2, np.float32)
+    clips = [punch(c) for c in clips]
     loud = [max(1e-4, float(np.sqrt(np.mean(c ** 2)))) for c in clips]
     for c, l, v in zip(clips, timing["lines"], loud):
-        c = c / v * 0.13 * float(np.clip((v / np.median(loud)) ** 0.5, 0.75, 1.3))  # quiet lines stay a little quieter
+        c = c / v * 0.17 * float(np.clip((v / np.median(loud)) ** 0.5, 0.75, 1.3))  # quiet lines stay a little quieter
         s = int(l["start"] * RATE); a[s:s + len(c)] += c
+    voice = a.copy()
     for line, l in zip(story["lines"], timing["lines"]):
         for e in line.get("do", []):
             if "sfx" in e:
                 x = effect(e["sfx"], folder) * 0.45; s = int((l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
                 x = x[: len(a) - s]; a[s:s + len(x)] += x.astype(np.float32)
-    a = np.tanh(a * 1.15)
+    a = a + beat(timing, story, voice)
+    a = np.tanh(a * 1.25)
     return a[: int(timing["duration"] * RATE)]
 
 
@@ -380,6 +470,7 @@ def check(story, folder):
         for t in re.findall(r"<\|(.*?)\|>", spoken(l)):
             k, _, v = t.partition(":")
             if v not in TAGS.get(k, "").split(): bad.append(f"line {i}: unknown voice tag '{t}'")
+        if l.get("beat", 1) not in (0, 1, 2, 3): bad.append(f"line {i}: beat must be 0, 1, 2 or 3")
         for e in l.get("do", []):
             who = e.get("who") or []
             for w in ([] if who == "all" else [who] if isinstance(who, str) else who):
@@ -471,7 +562,7 @@ def make(folder, a):
     print(f"Story: {folder.name}", flush=True)
     quiet = a.silent or bool(a.stills)
     clips = [] if quiet else make_voice(story, folder, work, a.new_voice)
-    timing = timeline(guess_lengths(story) if quiet else [len(c) / RATE for c in clips], [float(l.get("pause", story.get("voice", {}).get("gap", 0.22))) for l in story["lines"]])
+    timing = timeline(guess_lengths(story) if quiet else [len(c) / RATE for c in clips], [float(l.get("pause", story.get("voice", {}).get("gap", 0.12))) for l in story["lines"]])
     audio = mix(story, timing, clips, folder)
     if a.voice_only:
         write_wav(out / f"{folder.name}-voice.wav", audio); print(f"Voice saved: stories\\{folder.name}\\{folder.name}-voice.wav  ({timing['duration']:.0f} s)"); return

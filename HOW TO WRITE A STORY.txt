@@ -23,7 +23,14 @@ EACH LINE
   say    text for the voice only, when it needs a sound or another spelling:
          "<|sfx:laughter|>ഹഹഹ, ..."   (tag first, then the sound as a word)
 
-  pause  silence after the line in seconds (0.2 normal, 0.6 before a surprise)
+  solo   true for a chant line, so the next line does not copy its breathing
+  beat   power of the music in this line: 0 stop, 1 light, 2 full, 3 drop
+         Use 0 just before a surprise and 3 on it.
+  pause  silence after the line in seconds (0.12 normal, 0.3 before a surprise)
+
+MUSIC AND SPEED (top of story.json)
+  "music": {"bpm": 132, "volume": 1}   volume 0 = no music
+  "voice": {"tempo": 1.12}             1.2 is faster
 
 MAKE IT SOUND TOLD, NOT READ
   - Write how people talk: short lines, small questions, "അയ്യോ!", "എന്നിട്ടോ?"
@@ -43,13 +50,17 @@ VOICE TAGS
 PICTURES AND ACTIONS IN A LINE
   shots  camera: face, close, medium, full, low, wide, top, prop
          on = character or [x, z];  yaw = angle;  push = slow zoom;  kick = jolt
-  do     who + pose: idle, phone, wave, point, talk, cheer, shock, slump, freeze
+  do     who + pose: idle, phone, wave, point, talk, cheer, shock, slump, freeze,
+                    juggle, kick, pushup, dance, sleep, eat
+              ball, plate: true or false     kick [x, height, z]: ball flies there
               face: smile, talk, laugh, sad, sleepy, shock, angry
               to + dur + run (move), place (jump there), turn, battery, show
-         no who: night 0-1, power 0-1, landline 0-1
-         sfx: freeze, pop, down, powerdown, whoosh, ring,
+         no who: night 0-1, power 0-1, landline 0-1, party 0-1, goal 0-1
+         sfx: freeze, pop, down, powerdown, whoosh, ring, bounce,
+              kick, whistle, crowd, party,
               or the name of a file in the story's sounds folder
   stickers  big text on screen: text, x, y, size, color, len (seconds)
 
-PLACES: town square [0, 0], tea shop [-13, -8], phone shop [9, -8],
+PLACES: town square [0, 0], party [-8, -2], goal [18, -4],
+        tea shop [-13, -8], phone shop [9, -8],
         bus stop [-21, -3], Grandma's house [31, 0]

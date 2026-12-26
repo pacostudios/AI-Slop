@@ -32,7 +32,7 @@ IF SOMETHING SOUNDS WRONG
 - The whole voice sounds flat: listen to narrator\storyteller.wav. Every line
   copies its energy. Delete that file and storyteller.txt, choose another
   narrator, or record your own, told with real feeling (see below).
-- Too slow or fast: change "tempo" (1.1 is 10% faster).
+- Too slow or fast: change "tempo" (1.2 is 20% faster).
 - Your own narrator: save 10 to 20 seconds of clear speech as
   narrator\my-voice.wav (mp3 and m4a work too). Tell it like a story to a
   friend, because every line copies that mood. Put the exact words in
@@ -43,7 +43,8 @@ IF SOMETHING SOUNDS WRONG
 BEFORE POSTING
 - REQUIRED: copy the text from <story>-post.txt in the story folder into the
   post. It has the credit that the voice licence asks for. Keep it easy to see.
-- Turn on the AI label. Add music inside Instagram or YouTube.
+- Turn on the AI label. The video already has its own
+  beat. For a trending song instead, set "music": {"volume": 0} in story.json.
 - Do not use the Roblox name or logo as if the video were official.
 
 TO REMOVE EVERYTHING: delete this folder.

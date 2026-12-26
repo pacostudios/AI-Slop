@@ -184,7 +184,48 @@ scene.add(box(6, 0.3, 3, 0x2f6db0, -21, 5.2, -5));
 for (const p of [-23.6, -18.4]) scene.add(box(0.25, 5, 0.25, 0x5c6670, p, 2.5, -6));
 scene.add(box(5, 0.3, 1.1, 0x9a6a3c, -21, 1.3, -5.8));
 const bs = sign(S.bus || 'ബസ് സ്റ്റോപ്പ്', 4.6, 1, '#f2c230', '#1b1b1b'); bs.position.set(-21, 6, -3.6); scene.add(bs);
-const props = { landline: phoneTable(gx + 1.9, gz + 2.6) };
+// football goal, and party lights with speakers: only visible when the story turns them on
+function goalPosts(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  for (const a of [-4.5, 4.5]) g.add(box(0.35, 5.6, 0.35, 0xffffff, a, 2.8, 0));
+  g.add(box(9.35, 0.35, 0.35, 0xffffff, 0, 5.6, 0));
+  const net = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+  for (let i = -8; i <= 8; i++) g.add(box(0.05, 5.5, 0.05, net, i * 0.55, 2.75, -2, 0));
+  for (let i = 0; i <= 9; i++) g.add(box(9, 0.05, 0.05, net, 0, i * 0.6, -2, 0));
+  scene.add(g); return g;
+}
+const bulbs = [];
+function partyStage(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  for (const a of [-6.5, 6.5]) {
+    g.add(box(0.3, 8, 0.3, 0x3a2f2a, a, 4, 0), box(1.8, 3, 1.5, 0x23242b, a * 0.86, 1.5, 0.3));
+    for (const y of [0.95, 2.2]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 20), toon(0x7d8190)); c.rotation.x = Math.PI / 2; c.position.set(a * 0.86, y, 1.08); g.add(c); }
+  }
+  for (let i = 0; i <= 12; i++) {
+    const m = new THREE.MeshBasicMaterial({ color: 0xffffff }), k = i / 12 * 2 - 1;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8), m); b.position.set(k * 6.5, 6.7 + k * k * 1.2, 0); g.add(b); bulbs.push(m);
+  }
+  scene.add(g); return g;
+}
+const props = { landline: phoneTable(gx + 1.9, gz + 2.6), goal: goalPosts(18, -4), party: partyStage(-8, -7) };
+function football() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), toon(0xffffff)), new THREE.Mesh(new THREE.SphereGeometry(0.61, 24, 16), ink));
+  const v = new THREE.IcosahedronGeometry(0.53).attributes.position, seen = new Set();
+  for (let i = 0; i < v.count; i++) {
+    const n = new THREE.Vector3().fromBufferAttribute(v, i), key = n.toArray().map((q) => q.toFixed(2)).join();
+    if (seen.has(key)) continue; seen.add(key);
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 5), new THREE.MeshBasicMaterial({ color: 0x1a1a1a })); d.position.copy(n); d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().normalize()); g.add(d);
+  }
+  g.children[0].castShadow = true; g.visible = false; scene.add(g); return g;
+}
+function ricePlate() {
+  const g = new THREE.Group(); g.position.set(-0.35, 2.75, 1.45);
+  const cyl = (a, b, h, c, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, 24), toon(c)); m.position.y = y; g.add(m); };
+  cyl(1.0, 0.8, 0.16, 0xdfe6ea, 0); cyl(0.35, 0.8, 0.5, 0xf0b63a, 0.3);
+  g.add(box(0.5, 0.28, 0.3, 0x9a4a1e, 0.1, 0.62, 0.1, 0.03), box(0.24, 0.24, 0.24, 0xfff6e6, -0.35, 0.48, 0.3, 0.03), box(0.12, 0.05, 0.3, 0x3f9b45, 0.4, 0.5, 0.35, 0));
+  return g;
+}
 
 // ---------- characters ----------
 const images = {};
@@ -266,9 +307,10 @@ async function makeCharacter(id, c) {
   const battery = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, depthTest: true, toneMapped: false }));
   battery.scale.set(2.3, 1.08, 1); battery.position.y = 6.75;
   root.add(battery);
+  const plate = ricePlate(); body.add(plate); const ball = football();
   root.scale.setScalar(c.scale || 1);
   scene.add(root);
-  return { id, c, root, body, head, armL, armR, legL, legR, face, mats, phone, battery, bc, bt, skin, custom, level: null };
+  return { id, c, root, body, head, armL, armR, legL, legR, face, mats, phone, plate, ball, battery, bc, bt, skin, custom, level: null };
 }
 const cast = {};
 for (const [id, c] of Object.entries(story.characters)) cast[id] = await makeCharacter(id, c);
@@ -288,8 +330,8 @@ shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
 
 const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function stateAt(t) {
-  const st = {}, world = { night: 0, power: 1, landline: 0 };
-  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, moving: 0, since: 0, frozen: 0 }; }
+  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0 };
+  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, kick: null, moving: 0, since: 0, frozen: 0 }; }
   for (const e of events) {
     if (e.t > t) break;
     const k = ease((t - e.t) / (e.dur || 0.4));
@@ -304,19 +346,29 @@ function stateAt(t) {
       }
       if (e.turn !== undefined) s.turn = lerp(s.turn, e.turn, k);
       if (e.battery !== undefined) s.battery = s.battery === null || e.battery === null ? e.battery : lerp(s.battery, e.battery, k);
-      for (const p of ['face', 'show', 'phone']) if (e[p] !== undefined) s[p] = e[p];
+      for (const p of ['face', 'show', 'phone', 'ball', 'plate']) if (e[p] !== undefined) s[p] = e[p];
+      if (e.ball !== undefined) s.kick = null;
+      if (e.kick) s.kick = { to: e.kick, k: clamp((t - e.t) / (e.dur || 0.5)) };
       if (e.pose) { s.pose = e.pose; s.since = t - e.t; if (e.pose !== 'freeze') s.frozen = 0; }
       if (e.pose === 'freeze') { s.frozen = k; s.face = 'frozen'; s.moving = 0; }
-    } else for (const p of ['night', 'power', 'landline']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
+    } else for (const p of ['night', 'power', 'landline', 'goal', 'party']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
   }
   return { st, world };
 }
 
+function placeBall(ch, s) {
+  const b = ch.ball; b.visible = s.ball && s.show;
+  if (!b.visible) return;
+  const a = THREE.MathUtils.degToRad(s.turn), f = 1.35 * (ch.c.scale || 1), from = [s.x + Math.sin(a) * f, 0.56, s.z + Math.cos(a) * f];
+  if (s.pose === 'juggle') { const q = (s.since % 0.5) / 0.5; from[1] = 1.75 + 4 * q * (1 - q) * 2.1; }
+  if (s.kick) { const k = s.kick.k; b.position.set(lerp(from[0], s.kick.to[0], k), lerp(from[1], s.kick.to[1], k) + 4 * k * (1 - k) * 0.9, lerp(from[2], s.kick.to[2], k)); b.rotation.x = -k * 14; }
+  else { b.position.set(...from); b.rotation.set(s.moving ? s.x + s.z : s.since * 3, a, 0); }
+}
 const ice = new THREE.Color(0x9fdcff);
 function pose(ch, s, t) {
   const seed = ch.id.charCodeAt(0) + ch.id.charCodeAt(ch.id.length - 1), frozen = s.pose === 'freeze';
   const u = frozen ? 0 : t;
-  let aL = [0, 0], aR = [0, 0], leg = 0, headX = 0, headZ = 0, y = 0, lean = 0;
+  let aL = [0, 0], aR = [0, 0], leg = 0, legB = null, headX = 0, headZ = 0, y = 0, lean = 0;
   const breathe = Math.sin(u * 2.4 + seed) * 0.03;
   if (s.moving) {
     const f = s.moving === 2 ? 15 : 8, a = s.moving === 2 ? 1.05 : 0.6, w = Math.sin(t * f + seed);
@@ -327,6 +379,14 @@ function pose(ch, s, t) {
   else if (s.pose === 'cheer') { aL = [-2.9, -0.4]; aR = [-2.9, 0.4]; y = Math.abs(Math.sin(u * 7 + seed)) * 0.6; }
   else if (s.pose === 'shock') { aL = [-0.7, -0.7]; aR = [-0.7, 0.7]; y = Math.max(0, Math.sin(Math.min(1, s.since * 4) * Math.PI)) * 0.5; }
   else if (s.pose === 'slump') { aL = [-0.35, 0]; aR = [-0.35, 0]; headX = 0.1; lean = 0.2; }
+  else if (s.pose === 'juggle') { // keeps the ball in the air, one touch every half second
+    const n = Math.floor(s.since / 0.5), hit = Math.max(0, Math.cos((s.since % 0.5) / 0.5 * Math.PI * 2));
+    leg = n % 2 ? -hit * 0.95 : 0.05; legB = n % 2 ? 0.05 : -hit * 0.95; aL = [0.15, -0.6]; aR = [0.15, 0.6]; headX = 0.22; y = 0.05 + hit * 0.08;
+  } else if (s.pose === 'pushup') { const d = 0.5 + 0.5 * Math.sin(u * 9 + seed); lean = 1.42; y = 0.55 + d * 0.75; aL = [-1.45 - (1 - d) * 0.5, -0.1]; aR = [-1.45 - (1 - d) * 0.5, 0.1]; headX = -0.7; }
+  else if (s.pose === 'dance') { const b = Math.sin(t * 9 + (seed % 2) * Math.PI); aL = [-2.2 + b * 0.7, -0.35]; aR = [-2.2 - b * 0.7, 0.35]; leg = b * 0.35; headZ = b * 0.14; y = Math.abs(b) * 0.35; }
+  else if (s.pose === 'sleep') { lean = -Math.PI / 2; y = 0.6; aL = [0, -0.5 - (seed % 3) * 0.3]; aR = [0, 0.5 + (seed % 2) * 0.6]; }
+  else if (s.pose === 'kick') { const q = clamp(s.since / 0.35); leg = 0.3; legB = q < 1 ? lerp(0.9, -1.5, ease(q)) : lerp(-1.5, 0, ease((s.since - 0.35) / 0.4)); aL = [-0.6, -0.6]; aR = [0.6, 0.5]; lean = -0.12; }
+  else if (s.pose === 'eat') { const q = 0.5 + 0.5 * Math.sin(u * 6); aL = [-1.15, 0.25]; aR = [lerp(-1.1, -2.15, q), lerp(-0.1, -0.5, q)]; headX = 0.12; }
   else if (s.pose === 'talk') { aR = [-0.8 + Math.sin(u * 5) * 0.25, -0.1]; headZ = Math.sin(u * 3) * 0.05; }
   else if (frozen) { const v = seed % 3; aL = [v === 0 ? -1.1 : 0.7, 0]; aR = [v === 1 ? -1.9 : -1.2, 0.2]; leg = 0.45; lean = 0.08; y = 0; }
   else { aL = [breathe * 2, -0.05]; aR = [-breathe * 2, 0.05]; headX = breathe; }
@@ -335,7 +395,8 @@ function pose(ch, s, t) {
   ch.root.visible = s.show;
   ch.body.position.y = y; ch.body.rotation.x = lean;
   ch.armL.rotation.set(aL[0], 0, aL[1]); ch.armR.rotation.set(aR[0], 0, aR[1]);
-  ch.legL.rotation.x = leg; ch.legR.rotation.x = -leg;
+  ch.legL.rotation.x = leg; ch.legR.rotation.x = legB ?? -leg;
+  ch.plate.visible = s.plate; placeBall(ch, s);
   ch.head.rotation.set(headX, 0, headZ);
   ch.phone.visible = s.phone;
   let f = s.face;
@@ -422,7 +483,9 @@ function draw(t) {
   const lit = new THREE.Color(n > 0.4 ? (world.power > 0.5 ? 0xffd873 : 0x1a2340) : 0xbfe3f2);
   windowGlow.color.copy(lit);
   for (const m of lamp) m.color.set(n > 0.4 ? (world.power > 0.5 ? 0xffe9a0 : 0x3a4256) : 0xf4f0dc);
-  props.landline.visible = world.landline > 0.5;
+  props.landline.visible = world.landline > 0.5; props.goal.visible = world.goal > 0.5; props.party.visible = world.party > 0.5;
+  bulbs.forEach((m, i) => m.color.setHSL(((i * 0.17 + Math.floor(t * 4) * 0.23) % 1), 0.95, 0.6));
+  if (world.party > 0.5 && n > 0.4 && shot.on !== undefined && (Array.isArray(shot.on) ? shot.on[0] : st[shot.on].x) < 2) sky.color.lerp(new THREE.Color().setHSL((Math.floor(t * 4) * 0.23) % 1, 0.9, 0.7), 0.55);
   renderer.render(scene, camera);
   ctx.drawImage(gl, 0, 0, W, H);
   overlay(t);
