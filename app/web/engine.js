@@ -33,8 +33,15 @@ scene.add(sun, sun.target, sky);
 // ---------- building blocks ----------
 const steps = new THREE.DataTexture(new Uint8Array([130, 200, 255]), 3, 1, THREE.RedFormat);
 steps.needsUpdate = true;
-const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra });
-const ink = new THREE.MeshBasicMaterial({ color: 0x14100e, side: THREE.BackSide });
+const REAL = story.look === '3d'; // "look": "3d" = smooth light and no black outlines; without it: comic style
+const toon = (color, extra = {}) => REAL ? new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0, ...extra }) : new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra });
+const ink = new THREE.MeshBasicMaterial({ color: 0x14100e, side: THREE.BackSide, visible: !REAL });
+if (REAL) { // soft light from the whole sky, with a bright window that gives plastic a shine
+  const room = new THREE.Scene(), M = (c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }), add = (w, h, c, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M(c)); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+  room.add(new THREE.Mesh(new THREE.SphereGeometry(30, 16, 12), new THREE.MeshBasicMaterial({ color: 0x8fb4d6, side: THREE.BackSide }))); add(40, 40, 0xa08a70, 0, -14, 0); add(16, 10, new THREE.Color(5, 4.8, 4.4), 8, 14, 10); add(6, 14, new THREE.Color(2.5, 2.8, 3.2), -16, 6, 6);
+  const g = new THREE.PMREMGenerator(renderer); scene.environment = g.fromScene(room, 0.03).texture; g.dispose();
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5;
+}
 const windowGlow = new THREE.MeshBasicMaterial({ color: 0xbfe3f2 });
 const lamp = [];
 
@@ -97,7 +104,7 @@ function gable(w, h, d, color) {
   g.translate(0, 0, -d / 2);
   const m = new THREE.Mesh(g, toon(color));
   m.castShadow = m.receiveShadow = true;
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0x14100e })));
+  if (!REAL) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0x14100e })));
   return m;
 }
 
@@ -234,12 +241,14 @@ function tvSet() {
   const screen = new THREE.MeshBasicMaterial({ map: tex });
   g.add(box(6.6, 4.1, 0.5, 0x1b1c22, 0, 4.3, 0)); g.add(box(5, 1.9, 1.4, 0x7a4a26, 0, 1.1, 0));
   const m = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 3.6), screen); m.position.set(0, 4.3, 0.33); g.add(m);
-  scene.add(g); return { g, c: c.getContext('2d'), tex };
+  scene.add(g); return { g, c: c.getContext('2d'), tex, screen };
 }
 function tvDraw(c, show, since, t) {
   const f = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }, dot = (x, y, q, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); };
   c.setTransform(1, 0, 0, 1, 0, 0);
   if (show === 'off') { f(0, 0, 512, 300, '#07080c'); return; }
+  if (show === 'film') return; // comes from shootFilm()
+  if (show === 'credits') { f(0, 0, 512, 300, '#000'); for (let i = 0; i < 14; i++) { const y = 320 + i * 34 - since * 60; f(150 + (i * 37) % 50, y, 90, 9, '#d8d8d8'); f(270, y, 110 - (i * 29) % 50, 9, '#8f8f8f'); } return; }
   if (show === 'serial') { // a very dramatic close-up that keeps zooming in
     f(0, 0, 512, 300, Math.floor(t * 5) % 7 === 0 ? '#fff2c9' : '#7a1f3d');
     const z = 0.85 + (since % 1.1) * 0.35; c.setTransform(z, 0, 0, z, 256 - 256 * z, 150 - 150 * z);
@@ -270,8 +279,26 @@ function liftRoom(x, z) {
   g.add(box(34, 0.12, 16, 0xb9a88c, 0, 0.02, 9.8, 0)); const n = sign('ലിഫ്റ്റ്', 3.4, 1, '#1d3b6b'); n.position.set(0, 8.9, 2.5); g.add(n);
   scene.add(g); return g;
 }
+function cinemaHall(x, z) { // seats at x -4.2, 0, 4.2 in two rows (z 0 and 5), the screen goes to z -13
+  const g = new THREE.Group(), wall = 0x4a1f2b; g.position.set(x, 0, z);
+  g.add(box(30, 0.2, 44, 0x3a2a30, 0, 0.02, 2, 0), box(30, 18, 0.4, wall, 0, 9, -16), box(0.4, 18, 38, wall, -13, 9, 2), box(0.4, 18, 38, wall, 13, 9, 2), box(17, 1.6, 3, 0x5a3420, 0, 0.8, -13.6));
+  for (const a of [-1, 1]) for (let i = 0; i < 4; i++) g.add(box(0.95, 16, 0.6, 0xa3182c, a * (8 + i * 1.05), 8, -14.6 + (i % 2) * 0.35));
+  for (const rz of [0, 5]) for (const rx of [-4.2, 0, 4.2]) { g.add(box(2.7, 0.5, 2, 0xb3202e, rx, 1.25, rz + 0.1), box(2.7, 2.6, 0.4, 0xb3202e, rx, 2.6, rz + 1.15), box(2.4, 1, 1.6, 0x2a2024, rx, 0.5, rz + 0.1)); }
+  g.back = box(30, 18, 0.4, wall, 0, 9, 13); g.add(g.back); scene.add(g); return g;
+}
+const cinema = cinemaHall(-70, 60);
+const film = { g: new THREE.Group(), cam: new THREE.PerspectiveCamera(36, 6.1 / 3.6, 0.1, 300), to: new THREE.WebGLRenderTarget(1220, 720, { samples: 4 }), fire: [] }; // the film: whoever stands at [-70, 160]
+{ const g = film.g; g.position.set(-70, 0, 160); g.add(box(60, 0.3, 40, 0x2a2430, 0, -0.1, 0, 0));
+  for (let i = 0; i < 11; i++) { const h = 7 + (i * 53) % 11, b = box(4.2, h, 4, 0x23202e, -25 + i * 5, h / 2, -13 - (i % 3) * 3, 0); b.rotation.z = ((i * 37) % 7 - 3) * 0.03; for (let k = 0; k < 6; k++) if ((i * 7 + k * 5) % 3) b.add(box(0.7, 0.7, 0.1, new THREE.MeshBasicMaterial({ color: 0xffb347 }), k % 2 ? 1 : -1, h / 2 - 1.5 - Math.floor(k / 2) * 1.9, 2.02, 0)); g.add(b); }
+  for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: 0xff8a1e, transparent: true })); m.position.set(-14 + i * 7, 2 + (i * 5) % 6, -8); g.add(m); film.fire.push(m); }
+  const red = new THREE.PointLight(0xff5a2a, 260, 40, 1.6); red.position.set(-7, 6, -3); const key = new THREE.PointLight(0xcfe0ff, 220, 40, 1.6); key.position.set(6, 9, 9); g.add(red, key); g.visible = false; scene.add(g); film.to.texture.colorSpace = THREE.SRGBColorSpace; }
+function shootFilm(since, t) {
+  film.fire.forEach((m, i) => { const k = (since * 0.9 + i * 0.37) % 1; m.scale.setScalar(0.4 + k * 3); m.material.opacity = 1 - k; m.material.color.setHSL(0.09 - k * 0.07, 1, 0.6 - k * 0.2); });
+  const k = Math.min(1, since / 6); film.cam.position.set(-70 + Math.sin(since * 0.5) * 2, 2.6 + k * 1.4, 160 + 13 - k * 3.5); film.cam.lookAt(-70, 3.9, 160); film.cam.rotation.z = Math.sin(t * 40) * 0.004;
+  const bg = scene.background; scene.background = new THREE.Color(0x4a1420); tv.g.visible = false; renderer.setRenderTarget(film.to); renderer.render(scene, film.cam); renderer.setRenderTarget(null); scene.background = bg; tv.g.visible = true;
+}
 const tv = tvSet(), chair = barberChair(), lift = liftRoom(70, 60), tvLight = new THREE.PointLight(0x9fd0ff, 0, 40, 1.4);
-tvLight.position.set(0, 4.4, 1.5); tv.g.add(tvLight);
+scene.add(tvLight); // on its own, so the screen still lights the faces when hideTv is used
 function football() {
   const g = new THREE.Group();
   g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), toon(0xffffff)), new THREE.Mesh(new THREE.SphereGeometry(0.61, 24, 16), ink));
@@ -405,6 +432,15 @@ async function makeCharacter(id, c) {
     else hat.add(box(1.1, 0.26, 0.24, hair, -0.2, 1.36, 0.74));
   }
   if (c.cap) { hat.add(box(1.7, 0.5, 1.6, M(c.cap), 0, 1.62, 0), box(1.3, 0.14, 0.8, M(c.cap), 0, 1.44, 1.05)); }
+  let jaw = null;
+  if (c.villain) { // our own "Doctor Doom": a village doctor with a steel mask, a green cloak and a stethoscope
+    const steel = REAL ? new THREE.MeshStandardMaterial({ color: 0xa9b2ba, roughness: 0.28, metalness: 0.75 }) : toon(0xa9b2ba), hole = new THREE.MeshBasicMaterial({ color: 0x0b0d10 }), glow = new THREE.MeshBasicMaterial({ color: 0x9dff6a }), cloth = M(c.cloak || '#1f7a45');
+    head.add(soft(1.56, 0.92, 0.2, steel, 0, 1.0, 0.74, 0.03, 0.08)); jaw = new THREE.Group(); jaw.add(soft(1.42, 0.52, 0.22, steel, 0, 0.28, 0.74, 0.03, 0.08)); for (let i = 0; i < 5; i++) jaw.add(box(0.09, 0.3, 0.05, hole, -0.4 + i * 0.2, 0.28, 0.85, 0)); head.add(jaw);
+    for (const q of [-1, 1]) { const e = box(0.4, 0.15, 0.05, hole, q * 0.36, 0.98, 0.84, 0), g2 = box(0.15, 0.08, 0.05, glow, q * 0.33, 0.97, 0.865, 0); e.rotation.z = g2.rotation.z = q * 0.22; head.add(e, g2); for (const y of [0.7, 1.32]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), steel); b.position.set(q * 0.66, y, 0.85); head.add(b); } }
+    head.add(soft(1.9, 0.34, 1.9, cloth, 0, 1.68, -0.02), soft(1.9, 1.9, 0.3, cloth, 0, 0.85, -0.85), soft(0.28, 1.75, 1.6, cloth, -0.92, 0.82, -0.08), soft(0.28, 1.75, 1.6, cloth, 0.92, 0.82, -0.08));
+    const cape = soft(3.1, 3.7, 0.16, cloth, 0, 2.05, -0.78, 0.045, 0.07); cape.rotation.x = 0.12; body.add(cape, soft(2.3, 0.3, 1.25, cloth, 0, 4.0, -0.08));
+    const tube = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 8, 24, Math.PI), toon(0x20242c)); tube.rotation.z = Math.PI; tube.position.set(0, 3.75, 0.6); const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 20), steel); disc.rotation.x = Math.PI / 2; disc.position.set(0, 3.2, 0.6); body.add(tube, disc);
+  }
   const phone = box(0.55, 0.95, 0.12, 0x16181d, 0, -0.5, 0.46);
   phone.add(box(0.46, 0.8, 0.05, new THREE.MeshBasicMaterial({ color: 0x8fd8ff }), 0, 0, -0.06, 0));
   const bank = box(0.75, 1.15, 0.34, 0x2b6be0, 0, -0.55, 0.56); bank.add(box(0.5, 0.18, 0.05, new THREE.MeshBasicMaterial({ color: 0x5dff7a }), 0, 0.35, 0.2, 0), box(0.3, 0.2, 0.2, 0xd5dbe3, 0, -0.65, 0, 0.03));
@@ -420,7 +456,7 @@ async function makeCharacter(id, c) {
   const plate = ricePlate(); body.add(plate); const ball = football();
   root.scale.setScalar(c.scale || 1);
   scene.add(root);
-  return { id, c, root, body, head, armL, armR, legL, legR, hat, half, eyes, tape, bank, cut, face, mats, phone, plate, ball, battery, bc, bt, skin, custom, level: null };
+  return { id, c, jaw, root, body, head, armL, armR, legL, legR, hat, half, eyes, tape, bank, cut, face, mats, phone, plate, ball, battery, bc, bt, skin, custom, level: null };
 }
 const cast = {};
 for (const [id, c] of Object.entries(story.characters)) cast[id] = await makeCharacter(id, c);
@@ -440,7 +476,7 @@ shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
 
 const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function stateAt(t) {
-  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, dark: 0, tv: 'off', tvAt: null, tvSince: 0, chair: null };
+  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, dark: 0, tv: 'off', tvAt: null, tvScale: 1, tvSince: 0, chair: null };
   for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 9, frozen: 0, prev: null }; }
   for (const e of events) {
     if (e.t > t) break;
@@ -463,7 +499,7 @@ function stateAt(t) {
       if (e.pose) { s.prev = e.place || e.pose === s.pose ? null : s.pose; s.pose = e.pose; s.since = t - e.t; if (e.pose !== 'freeze') s.frozen = 0; }
       if (e.pose === 'freeze') { s.frozen = k; s.face = 'frozen'; s.moving = 0; }
     } else {
-      for (const p of ['tv', 'tvAt', 'chair']) if (e[p] !== undefined) world[p] = e[p];
+      for (const p of ['tv', 'tvAt', 'tvScale', 'chair']) if (e[p] !== undefined) world[p] = e[p];
       if (e.tv) world.tvSince = t - e.t;
       if (e.dark !== undefined) world.dark = e.dark;
       for (const p of ['night', 'power', 'landline', 'goal', 'party']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
@@ -516,8 +552,11 @@ function shape(name, since, moving, seed, t) {
     case 'mime': { const q = Math.floor(t * 3.2) % 4, b = Math.sin(t * 20) * 0.12, m = [[[-2.6, -0.4, -0.3, 0], [-0.9, 0.1, -1.0, 0]], [[-0.8, 0, -1.3, 0.3], [-2.6, 0.35, -0.3, 0]], [[-0.6, -0.6, -0.9, 0], [-1.1, 0.1, -0.7, 0]], [[-1.0, 0, -1.4, 0.2], [-0.7, 0.7, -0.8, 0]]][q];
       return set({ aL: m[0].map((v, i) => i ? v : v + b), aR: m[1].map((v, i) => i ? v : v - b), headX: 0, headZ: [0.2, -0.2, 0.12, -0.12][q], y: q % 2 * 0.2 }); }
     case 'sit': return set({ leg: -1.45, legB: -1.45, y: -0.15, ...both(-0.3, 0, -1.1) });
+    case 'sitphone': return set({ leg: -1.45, legB: -1.45, y: -0.15, aL: [-0.3, 0, -1.1, 0], aR: [0, 1.0, 0, 2.3], headZ: -0.1 });
+    case 'sitshock': return set({ leg: -1.45, legB: -1.45, y: hop(4, 0.4) - 0.15, ...both(-0.45, 0.3, -1.3, 0.3), headX: 0 });
     case 'sulk': return set({ leg: -1.45, legB: -1.45, y: -1.5, ...both(-0.55, 0, -1.1, -0.3), headX: 0.3 + breathe });
     case 'snip': return set({ aR: [-1.95 + Math.sin(t * 16) * 0.05, 0, -0.2, 0], aL: [-0.9, 0, -0.8, 0.1], headX: 0.1 });
+    case 'ears': return set({ ...both(0, 1.15, 0, 2.35), headX: 0.08, headZ: Math.sin(t * 9) * 0.1, y: Math.abs(Math.sin(t * 9)) * 0.1 }); // hands over the ears
     case 'shrug': { const q = ease(since * 4); return set({ ...both(-0.25 * q, 0.22 * q, -1.35 * q, 0.55 * q), headX: 0, headZ: 0.2 * q, y: 0.08 * q }); }
     case 'talk': return set({ aR: [-0.45 + Math.sin(u * 5) * 0.12, 0.03, -1.1 + Math.sin(u * 5 + 1) * 0.3, 0], headX: 0, headZ: Math.sin(u * 3) * 0.05 });
     case 'freeze': { const v = seed % 3; return set({ aL: [v === 0 ? -1.1 : 0.7, 0, -0.4, 0], aR: [v === 1 ? -1.9 : -1.2, 0.1, -0.4, 0], leg: 0.45, lean: 0.08, headX: 0 }); }
@@ -595,7 +634,8 @@ function pose(ch, s, t) {
   }
   const map = ch.custom && !frozen ? ch.custom : faceTexture(ch.skin, f, !!ch.c.glasses);
   if (ch.face.map !== map) { ch.face.map = map; ch.face.needsUpdate = true; }
-  ch.eyes.visible = dark > 0.5; if (ch.eyes.visible) { const e = eyesTexture(s.tape ? f.replace(/[+!]$/, '') : f); if (ch.eyes.material.map !== e) { ch.eyes.material.map = e; ch.eyes.material.needsUpdate = true; } }
+  if (ch.jaw) ch.jaw.position.y = f.endsWith('!') ? -0.2 : f.endsWith('+') ? -0.1 : 0; // the steel jaw talks
+  ch.eyes.visible = dark > 0.5 && !ch.jaw; if (ch.eyes.visible) { const e = eyesTexture(s.tape ? f.replace(/[+!]$/, '') : f); if (ch.eyes.material.map !== e) { ch.eyes.material.map = e; ch.eyes.material.needsUpdate = true; } }
   for (const [m, base] of ch.mats) m.color.copy(base).lerp(ice, s.frozen * 0.62);
   ch.battery.visible = s.battery !== null;
   if (s.battery !== null && Math.round(s.battery) !== ch.level) { ch.level = Math.round(s.battery); batteryDraw(ch.bc.getContext('2d'), ch.level); ch.bt.needsUpdate = true; }
@@ -676,7 +716,7 @@ function draw(t) {
   keepOut(Object.values(cast).filter((c) => c.root.visible));
   const shot = shots.findLast((s) => s.t <= t + 1e-6) || shots[0];
   aim(shot, t, st);
-  const n = world.night;
+  const n = world.night; cinema.back.visible = camera.position.z < 72.5;
   scene.background = daySky.clone().lerp(nightSky, n);
   scene.fog = new THREE.Fog(scene.background, 60, 190);
   sun.intensity = lerp(2.6, 1.35, n); sun.color.set(0xfff4e0).lerp(new THREE.Color(0xb4c6ff), n);
@@ -686,11 +726,16 @@ function draw(t) {
   for (const m of lamp) m.color.set(n > 0.4 ? (world.power > 0.5 && live ? 0xffe9a0 : 0x3a4256) : 0xf4f0dc);
   props.landline.visible = world.landline > 0.5; props.goal.visible = world.goal > 0.5; props.party.visible = world.party > 0.5;
   tv.g.visible = !!world.tvAt && !shot.hideTv; chair.visible = !!world.chair;
-  if (world.tvAt) { tv.g.position.set(world.tvAt[0], 0, world.tvAt[1]); const on = live ? world.tv : 'off'; tvDraw(tv.c, on, world.tvSince, t); tv.tex.needsUpdate = true; tvLight.intensity = on === 'off' ? 0 : 26 + Math.sin(t * 13) * 4; }
+  if (world.tvAt) { tv.g.position.set(world.tvAt[0], 0, world.tvAt[1]); tv.g.scale.setScalar(world.tvScale); tvLight.position.set(world.tvAt[0], 4.4 * world.tvScale, world.tvAt[1] + 1.5 * world.tvScale); const on = live ? world.tv : 'off'; tvDraw(tv.c, on, world.tvSince, t); tv.tex.needsUpdate = true; tvLight.intensity = (on === 'off' ? 0 : on === 'credits' ? 12 : 26 + Math.sin(t * 13) * 4) * world.tvScale ** 2; }
+  else tvLight.intensity = 0;
   if (world.chair) chair.position.set(world.chair[0], 0, world.chair[1]);
   bulbs.forEach((m, i) => live ? m.color.setHSL(((i * 0.17 + Math.floor(t * 4) * 0.23) % 1), 0.95, 0.6) : m.color.set(0x23242b));
   if (!live) { sun.intensity = 0.16; sky.intensity = 0.2; scene.background.set(0x05070f); scene.fog.color.set(0x05070f); tvLight.intensity = 0; }
   if (live && world.party > 0.5 && n > 0.4 && shot.on !== undefined && (Array.isArray(shot.on) ? shot.on[0] : st[shot.on].x) < 2) sky.color.lerp(new THREE.Color().setHSL((Math.floor(t * 4) * 0.23) % 1, 0.9, 0.7), 0.55);
+  const showing = !!world.tvAt && live && world.tv === 'film'; film.g.visible = showing; const pic = showing ? film.to.texture : tv.tex;
+  if (tv.screen.map !== pic) { tv.screen.map = pic; tv.screen.needsUpdate = true; }
+  if (showing && !shot.hideTv) shootFilm(world.tvSince, t);
+  if (REAL) scene.environmentIntensity = live ? lerp(0.34, 0.22, n) : 0.03;
   renderer.render(scene, camera);
   ctx.drawImage(gl, 0, 0, W, H);
   overlay(t);

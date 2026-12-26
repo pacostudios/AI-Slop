@@ -90,6 +90,12 @@ MORE FOR FUNNY SCENES (see 04-power-cut)
   shots  shake: 1 = trembling camera     hideTv: true
   sfx    powerup, switch, heart, sting, tape
   lift at [70, 59.6]
+  cinema at [-70, 60]: seats at x -74.2, -70, -65.8 and z 60 or 65 (turn 180, pose sit),
+         screen "tvAt": [-70, 47.4], "tvScale": 2, tv: film or credits (see 06-doomsday)
+  pose ears (hands over the ears)
+  The film shows whoever stands at [-70, 160].
+  "look": "3d" at the top = smooth 3D without black outlines
+  In a character: "villain": true = steel mask, green cloak, stethoscope
   "captionY": 0.73 at the top of story.json moves the captions down
 
 PLACES: town square [0, 0], party [-8, -2], goal [18, -4],
