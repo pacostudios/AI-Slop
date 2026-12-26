@@ -1,5 +1,6 @@
 # Generated videos and voice files
 /videos/
+/stories/*/*-post.txt
 *.mp4
 *.wav
 

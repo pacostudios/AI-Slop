@@ -67,4 +67,4 @@ if ($LASTEXITCODE -ne 0) { throw 'The test failed. Send a screenshot of this win
 Remove-Item -LiteralPath $tmp -Recurse -Force
 if (Test-Path -LiteralPath (Join-Path $Root 'models\ZONOS3-Mini-hf')) { Write-Host 'The old voice is not used any more. You can delete the folder models\ZONOS3-Mini-hf (2.4 GB).' }
 Write-Host ''
-Write-Host 'READY. Next: double-click "2 - Choose narrator".' -ForegroundColor Green
+Write-Host 'READY. Next: double-click "2 - Choose narrator" (only once), then "3 - MAKE VIDEOS".' -ForegroundColor Green

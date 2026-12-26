@@ -23,6 +23,14 @@ EACH LINE
   say    text for the voice only, when it needs a sound or another spelling:
          "<|sfx:laughter|>ഹഹഹ, ..."   (tag first, then the sound as a word)
 
+  pause  silence after the line in seconds (0.2 normal, 0.6 before a surprise)
+
+MAKE IT SOUND TOLD, NOT READ
+  - Write how people talk: short lines, small questions, "അയ്യോ!", "എന്നിട്ടോ?"
+  - Give every line a feeling and usually "prosody:expressive_high" too.
+  - Change the feeling as the story moves: happy, worried, scared, surprised.
+  - Use ! and ? and commas. The voice follows them.
+
 VOICE TAGS
   emotion: affection amusement anger awe confusion contentment determination
            disgust elation enthusiasm fear helplessness longing pride relief

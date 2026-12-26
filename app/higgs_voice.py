@@ -131,6 +131,10 @@ class Higgs:
         x = torch.as_tensor(wav).float().view(1, 1, -1)
         return self.codec.encode(x).audio_codes.squeeze(0).T.long().cpu()
 
+    @staticmethod
+    def join(a, b):
+        return torch.cat([a, b])
+
     @torch.inference_mode()
     def say(self, text, seed, max_frames, ref=None, ref_text=None, temperature=0.8, top_p=0.95, top_k=50):
         """Returns (24 kHz samples, True when the speech ended by itself)."""
