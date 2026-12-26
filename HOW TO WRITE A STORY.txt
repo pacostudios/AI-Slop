@@ -38,7 +38,11 @@ SHORT REEL STYLE (see 03-huss-biryani)
   The characters speak for themselves. 15 to 20 seconds, very short lines.
   "captions": "word"               one word at a time
   "voice": {"style": "talk"}       everyday talking instead of storytelling
-  In a character:  "voice": -3.5   lower voice for another person (4 = higher)
+  In a character:  "voice": -2.5   lower voice for another person (2.5 = higher)
+                   Small numbers sound more real than big ones.
+  A REAL VOICE FOR A CHARACTER (sounds best): save 10 to 20 seconds of lively
+  talking as narrator\appu.wav (the character's name in the story), and the
+  exact words as narrator\appu.txt. Only your own voice, or with permission.
   In a line:
     by      who is speaking: the lips move with the voice
     chant   6 = repeat one short shout six times in rhythm (huss huss huss)

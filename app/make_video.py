@@ -86,7 +86,7 @@ TALK_SAMPLE = "എടാ, നീ ഇത് കേട്ടോ? ഇന്നല�
 TALK_TONE = "<|emotion:amusement|><|prosody:expressive_high|>"
 STORY_TONE = "<|emotion:enthusiasm|><|prosody:expressive_high|><|prosody:speed_fast|>"
 TAKES = 4
-PICKER = 2  # raise this when the way takes are chosen changes, so saved lines are made again
+PICKER = 3  # raise this when the way takes are chosen changes, so saved lines are made again
 
 
 def spoken(line):
@@ -117,7 +117,7 @@ class Voice:
         """Makes a few takes and keeps the liveliest good one. Takes that run on, stop too early or change the voice are not used."""
         want, best, notes, good = expected(text), None, [], []
         for k in range(takes + 3):
-            x, ended = self.h.say(text, seed + 100 * k, int(25 * (3 + want * 2.2)), ref, ref_text, temperature=0.8 + 0.1 * (k % 4 if takes > 1 else 0))
+            x, ended = self.h.say(text, seed + 100 * k, int(25 * (3 + want * 2.2)), ref, ref_text, temperature=0.75 + 0.07 * (k % 4 if takes > 1 else 0))
             x = trim(resample(x)); n = len(x) / RATE
             notes.append(f"try {k + 1}: {n:.1f} s, {self.h.info}")
             off = abs(math.log(max(n, 0.05) / want)) + (0 if ended else 5)
@@ -125,7 +125,7 @@ class Voice:
             if ended and 0.4 * want <= n <= 2.2 * want:
                 p, lively = melody(x)
                 same = not pitch or not p or abs(12 * math.log2(p / pitch)) < (10 if "shouting" in text or "pitch_high" in text else 5)  # a shout is naturally higher
-                good.append((same, min(lively, 6.0) + min(want / n, 1.6), x))  # moving pitch and quick speech both sound energetic
+                good.append((same, min(lively, 4.5) + min(want / n, 1.6), x))  # moving pitch and quick speech both sound energetic
                 if len(good) >= takes: break
         if good:
             return max(good, key=lambda g: g[:2])[2]
@@ -153,7 +153,12 @@ def melody(x):
 
 
 def resample(x, rate=24000):
-    return np.interp(np.arange(0, len(x), rate / RATE), np.arange(len(x)), x).astype(np.float32) if len(x) else np.zeros(0, np.float32)
+    """Clean change of sample rate (or of pitch and speed together), without the metallic edge of simple methods."""
+    if not len(x): return np.zeros(0, np.float32)
+    k, pad = RATE / rate, 512
+    y = np.pad(np.asarray(x, np.float64), pad); m = round(len(y) * k); f = np.fft.rfft(y); g = np.zeros(m // 2 + 1, complex)
+    n = min(len(f), len(g)); g[:n] = f[:n]; edge = max(1, n // 40); g[n - edge:n] *= np.linspace(1, 0, edge)
+    a = round(pad * k); return (np.fft.irfft(g, m) * m / len(y))[a:a + max(1, round(len(x) * k))].astype(np.float32)
 
 
 def narrator(folder, engine):
@@ -211,19 +216,23 @@ def make_voice(story, folder, work, redo=False):
         tag = hashlib.sha256(who.read_bytes()).hexdigest()
     for i, line in enumerate(story["lines"], 1):
         by = line.get("by", ""); by = by if isinstance(by, str) else "+".join(by); shift = float(people.get(by, {}).get("voice", 0))  # semitones: other people sound like someone else
+        own = next((p for d in (folder / "voice", NARRATOR) if by and "+" not in by for p in d.glob(by + ".*") if p.suffix.lower() in SOUNDS), None)  # a recording just for this person
+        me, me_words, me_tag = (own, own.with_suffix(".txt").read_text(encoding="utf-8-sig").strip() if own.with_suffix(".txt").is_file() else None, hashlib.sha256(own.read_bytes()).hexdigest()) if own else (who, words, tag) if not ready[i] else (None, None, None)
+        if own: shift = 0.0
+        key = (by if own else "", shift)
         if ready[i]:
             clips.append(trim(read_audio(ready[i]))); print(f"  line {i:02d}: using {ready[i].name}"); last.pop(by, None); continue
         text, seed, before = spoken(line), int(line.get("seed", cfg.get("seed", 7))), last.get(by)  # before = this person's last line: (its words, its wav file)
-        cache = work / "voice" / f"line{i:02d}-{hashlib.sha256(json.dumps([text, tag, words, seed, shift, before and before[0], TAKES, PICKER]).encode()).hexdigest()[:12]}.wav"
+        cache = work / "voice" / f"line{i:02d}-{hashlib.sha256(json.dumps([text, me_tag, me_words, seed, shift, before and before[0], TAKES, PICKER]).encode()).hexdigest()[:12]}.wav"
         if redo or not cache.exists():
             v, t = engine(), time.time()
-            if shift not in refs:
-                k = 2 ** (shift / 12); x = read_audio(who, 24000)[: 24000 * 20]
-                refs[shift] = v.h.reference(resample(x, RATE * k) if shift else x), (melody(read_audio(who))[0] or 0) * k
-            (codes, pitch), ref_words = refs[shift], words
+            if key not in refs:
+                k = 2 ** (shift / 12); x = read_audio(me, 24000)[: 24000 * 20]
+                refs[key] = v.h.reference(resample(x, RATE * k) if shift else x), (melody(read_audio(me))[0] or 0) * k
+            (codes, pitch), ref_words = refs[key], me_words
             ref = codes
-            if before and words and melody(read_audio(before[1]))[1] > 1.8:  # a flat line must not make the next one flat; hearing the line before makes this one continue the story
-                ref, ref_words = v.h.join(codes, v.h.reference(read_audio(before[1], 24000))), words + " " + before[0]
+            if before and me_words and melody(read_audio(before[1]))[1] > 1.8:  # a flat line must not make the next one flat; hearing the line before makes this one continue the story
+                ref, ref_words = v.h.join(codes, v.h.reference(read_audio(before[1], 24000))), me_words + " " + before[0]
             x = v.say(text, seed, ref, ref_words, f"line {i}", TAKES, pitch)
             write_wav(cache, x); print(f"  line {i:02d}: {len(x) / RATE:.1f} s of speech, made in {time.time() - t:.0f} s", flush=True)
         x = trim(read_audio(cache))
@@ -298,16 +307,24 @@ def level(x, hop=240):
     n = -(-len(x) // hop); return np.sqrt((np.pad(x, (0, n * hop - len(x))).reshape(n, hop) ** 2).mean(1))
 
 
-def punch(x):
-    """Radio-style voice: less rumble, clearer words, even and loud."""
+def punch(x, soft=False):
+    """Radio-style voice: less rumble, clearer words, even and loud. Soft: close to how a person really sounds."""
     if len(x) < 2400: return x
     f = np.fft.rfftfreq(len(x), 1 / RATE)
-    db = 4.5 * np.exp(-(np.log2(np.maximum(f, 1) / 3400) / 0.8) ** 2) + 1.5 * np.exp(-(np.log2(np.maximum(f, 1) / 180) / 0.6) ** 2)
+    db = (1.5 if soft else 4.5) * np.exp(-(np.log2(np.maximum(f, 1) / 3400) / 0.8) ** 2) + 1.5 * np.exp(-(np.log2(np.maximum(f, 1) / 180) / 0.6) ** 2)
     x = np.fft.irfft(np.fft.rfft(x) * 10 ** (db / 20) / (1 + (75 / np.maximum(f, 1)) ** 4), len(x))
     x = x / max(1e-4, np.percentile(np.abs(x), 99.5))
-    e = smooth(level(x), 0.6, 0.08); g = np.where(e > 0.12, (np.maximum(e, 1e-4) / 0.12) ** -0.6, 1.0)
+    e = smooth(level(x), 0.6, 0.08); g = np.where(e > 0.12, (np.maximum(e, 1e-4) / 0.12) ** (-0.3 if soft else -0.6), 1.0)
     x = x * np.interp(np.arange(len(x)), np.arange(len(g)) * 240 + 120, g)
-    return (np.tanh(x * 2.2) / 2.2).astype(np.float32)
+    return (np.tanh(x * (1.1 if soft else 2.2)) / (1.1 if soft else 2.2)).astype(np.float32)
+
+
+def air(x, amount=0.05):
+    """A little sound of the street around the speaker, so the voice is not stuck to the screen."""
+    r = np.random.default_rng(5); n = int(RATE * 0.22); t = np.arange(n) / RATE
+    h = np.convolve(r.normal(size=n), np.ones(9) / 9, "same") * np.exp(-t * 26); h[: int(RATE * 0.009)] = 0; h *= amount / np.sqrt((h ** 2).sum())
+    for ms, v in ((11, 0.10), (19, 0.07), (31, 0.05)): h[int(RATE * ms / 1000)] += v
+    m = len(x) + n; return (np.pad(x, (0, n)) + np.fft.irfft(np.fft.rfft(x, 2 * m) * np.fft.rfft(h, 2 * m), 2 * m)[:m]).astype(np.float32)
 
 
 # ---------- music ----------
@@ -413,12 +430,14 @@ def around(kind, start, n):
 
 def mix(story, timing, clips, folder):
     a = np.zeros(int(timing["duration"] * RATE) + RATE * 2, np.float32)
-    clips = [punch(c) for c in clips]
+    talk = story.get("voice", {}).get("style") == "talk"
+    clips = [punch(c, talk) for c in clips]
     loud = [max(1e-4, float(np.sqrt(np.mean(c ** 2)))) for c in clips]
     for line, c, l, v in zip(story["lines"], clips, timing["lines"], loud):
         c = c / v * 0.17 * float(np.clip((v / np.median(loud)) ** 0.5, 0.75, 1.3))  # quiet lines stay a little quieter
         c = c * float(line.get("loud", 1.45 if line.get("chant") else 1))
-        s = int(l["start"] * RATE); a[s:s + len(c)] += c
+        if talk: c = air(c)
+        s = int(l["start"] * RATE); c = c[: len(a) - s]; a[s:s + len(c)] += c
     voice = a.copy()
     for line, l in zip(story["lines"], timing["lines"]):
         i, n = int(l["start"] * RATE), int((l["end"] - l["start"]) * RATE)

@@ -49,6 +49,25 @@ function box(w, h, d, mat, x = 0, y = 0, z = 0, line = 0.05) {
   }
   return m;
 }
+// a box with soft edges, for the characters
+function roundGeo(w, h, d, r) {
+  const n = 6, g = new THREE.BoxGeometry(w, h, d, n, n, n), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+  const half = [w / 2, h / 2, d / 2]; r = Math.min(r, ...half);
+  const bend = (f, H) => { const i = Math.round(f * n), a = r / (2 * H); return i <= 2 ? a * i / 2 : i >= n - 2 ? 1 - a * (n - i) / 2 : lerp(a, 1 - a, (i - 2) / (n - 4)); };
+  for (let i = 0; i < P.count; i++) {
+    const side = Math.floor(i / ((n + 1) * (n + 1))), q = [P.getX(i), P.getY(i), P.getZ(i)].map((v, j) => (bend(v / (2 * half[j]) + 0.5, half[j]) - 0.5) * 2 * half[j]);
+    const c = q.map((v, j) => Math.max(-half[j] + r, Math.min(half[j] - r, v))), m = new THREE.Vector3(q[0] - c[0], q[1] - c[1], q[2] - c[2]).normalize();
+    P.setXYZ(i, c[0] + m.x * r, c[1] + m.y * r, c[2] + m.z * r); N.setXYZ(i, m.x, m.y, m.z);
+    U.setXY(i, bend(U.getX(i), half[side < 2 ? 2 : 0]), bend(U.getY(i), half[side === 2 || side === 3 ? 2 : 1]));
+  }
+  return g;
+}
+function soft(w, h, d, mat, x = 0, y = 0, z = 0, line = 0.045, r = 0.12) {
+  const m = new THREE.Mesh(roundGeo(w, h, d, r), typeof mat === 'object' ? mat : toon(mat));
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
+  if (line) m.add(new THREE.Mesh(roundGeo(w + line * 2, h + line * 2, d + line * 2, r + line), ink));
+  return m;
+}
 function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -238,8 +257,8 @@ function tvDraw(c, show, since, t) {
   if (goal && k >= 1) { c.font = `900 ${74 + Math.sin(t * 18) * 8}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 20; c.lineJoin = 'round'; c.strokeStyle = '#111'; c.strokeText('ഗോൾ!', 256, 226); c.fillStyle = '#ffd52e'; c.fillText('ഗോൾ!', 256, 226); }
 }
 function barberChair() {
-  const g = new THREE.Group(); g.add(box(2.4, 0.4, 2, 0xb3261e, 0, 1.75, 0.1), box(2.4, 2.4, 0.4, 0xb3261e, 0, 3, -0.85), box(0.6, 1.5, 0.6, 0x8d939e, 0, 0.8, 0), box(2, 0.2, 2, 0x5c6670, 0, 0.12, 0));
-  for (const a of [-1.35, 1.35]) g.add(box(0.3, 0.3, 1.8, 0x8d939e, a, 2.5, 0.1));
+  const g = new THREE.Group(); g.add(box(2.4, 0.4, 2, 0xb3261e, 0, 1.3, 0.1), box(2.4, 2.4, 0.4, 0xb3261e, 0, 2.7, -0.85), box(0.6, 1.1, 0.6, 0x8d939e, 0, 0.6, 0), box(2, 0.2, 2, 0x5c6670, 0, 0.12, 0));
+  for (const a of [-1.35, 1.35]) g.add(box(0.3, 0.3, 1.6, 0x8d939e, a, 1.75, 0.1));
   scene.add(g); return g;
 }
 function liftRoom(x, z) {
@@ -265,7 +284,7 @@ function football() {
   g.children[0].castShadow = true; g.visible = false; scene.add(g); return g;
 }
 function ricePlate() {
-  const g = new THREE.Group(); g.position.set(-0.35, 2.75, 1.45);
+  const g = new THREE.Group(); g.position.set(-0.35, 3.1, 1.75);
   const cyl = (a, b, h, c, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, 24), toon(c)); m.position.y = y; g.add(m); };
   cyl(1.0, 0.8, 0.16, 0xdfe6ea, 0); cyl(0.35, 0.8, 0.5, 0xf0b63a, 0.3);
   g.add(box(0.5, 0.28, 0.3, 0x9a4a1e, 0.1, 0.62, 0.1, 0.03), box(0.24, 0.24, 0.24, 0xfff6e6, -0.35, 0.48, 0.3, 0.03), box(0.12, 0.05, 0.3, 0x3f9b45, 0.4, 0.5, 0.35, 0));
@@ -273,6 +292,7 @@ function ricePlate() {
 }
 
 // ---------- characters ----------
+const SHOULDER = 1.43;
 const images = {};
 async function loadImage(url) {
   if (!url) return null;
@@ -347,18 +367,30 @@ async function makeCharacter(id, c) {
   const mats = [];
   const M = (hex, extra) => { const m = toon(hex, extra); mats.push([m, new THREE.Color(hex)]); return m; };
   const skin = c.skin || '#b9784f', shirt = M(c.shirt || '#e2632f'), pants = M(c.pants || '#2c3e63'), sk = M(skin);
-  const torso = box(2, 2, 1, shirt, 0, 3, 0);
+  const torso = soft(2, 2, 1, shirt, 0, 3, 0);
   if (c.shirtImage) torso.material = [shirt, shirt, shirt, shirt, M('#ffffff', { map: await loadImage(c.shirtImage) }), shirt];
   body.add(torso);
   if (c.stripe) { const s = M(c.stripe); const b = box(0.34, 2.02, 1.04, s, -0.45, 3, 0, 0); b.rotation.z = 0.32; b.scale.y = 0.94; body.add(b, box(2.03, 0.18, 1.04, s, 0, 0.2, 0, 0)); }
-  const limb = (x, y, up, low) => { const g = new THREE.Group(); g.position.set(x, y, 0); g.add(box(0.95, 1.35, 0.95, up, 0, -0.62, 0)); g.add(box(0.93, 0.65, 0.93, low, 0, -1.65, 0)); body.add(g); return g; };
-  const armL = limb(-1.5, 3.95, shirt, sk), armR = limb(1.5, 3.95, shirt, sk);
-  const legL = limb(-0.5, 2, pants, c.shoes ? M(c.shoes) : pants), legR = limb(0.5, 2, pants, c.shoes ? M(c.shoes) : pants);
+  // arms: a sleeve, an elbow, a forearm and a hand with fingers (side: -1 left, 1 right)
+  const arm = (side) => {
+    const g = new THREE.Group(), fore = new THREE.Group(), hand = new THREE.Group(); g.position.set(side * SHOULDER, 3.6, 0);
+    g.add(soft(0.8, 1.2, 0.84, shirt, 0, -0.22, 0), soft(0.86, 0.16, 0.9, shirt, 0, -0.76, 0, 0.03, 0.06));
+    fore.position.y = -0.78; fore.add(soft(0.66, 0.9, 0.7, sk, 0, -0.3, 0));
+    hand.position.y = -0.76; hand.add(soft(0.68, 0.36, 0.6, sk, 0, -0.06, 0));
+    for (let i = 0; i < 4; i++) hand.add(soft(0.66, 0.34, 0.15, sk, 0, -0.32 + (i === 0 || i === 3 ? 0.04 : 0), -0.23 + i * 0.153, 0.022, 0.06));
+    const thumb = soft(0.2, 0.36, 0.2, sk, -side * 0.3, -0.12, 0.34, 0.025, 0.07); thumb.rotation.x = -0.45; hand.add(thumb);
+    fore.add(hand); g.add(fore); body.add(g); g.userData = { fore, hand, side }; return g;
+  };
+  const shoe = c.shoes ? M(c.shoes) : pants;
+  const legOf = (x) => { const g = new THREE.Group(); g.position.set(x, 2, 0); g.add(soft(0.95, 1.5, 0.95, pants, 0, -0.7, 0), soft(0.94, 0.5, 1.12, shoe, 0, -1.68, 0.09)); if (c.shoes) g.add(soft(0.98, 0.14, 1.18, 0x8b857c, 0, -1.92, 0.09, 0.03, 0.05)); body.add(g); return g; };
+  const armL = arm(-1), armR = arm(1), legL = legOf(-0.5), legR = legOf(0.5);
+  if (!c.stripe) body.add(soft(2.04, 0.2, 1.04, 0x2a2320, 0, 2.08, 0, 0.02, 0.05), soft(0.34, 0.24, 0.08, 0xd8b24a, 0, 2.08, 0.54, 0.02, 0.04)); // belt
+  if (!c.shirtImage && !c.stripe) for (const q of [-1, 1]) { const k = soft(0.56, 0.2, 0.1, shirt, q * 0.27, 3.86, 0.53, 0.025, 0.04); k.rotation.z = q * 0.42; body.add(k); } // collar
   const head = new THREE.Group(); head.position.y = 4; body.add(head);
   const face = M('#ffffff');
-  const hb = box(1.5, 1.4, 1.4, sk, 0, 0.72, 0);
+  const hb = soft(1.5, 1.4, 1.4, sk, 0, 0.72, 0, 0.045, 0.14);
   hb.material = [sk, sk, sk, sk, face, sk];
-  head.add(hb);
+  head.add(hb); for (const q of [-1, 1]) head.add(soft(0.16, 0.36, 0.3, sk, q * 0.79, 0.68, 0.02, 0.03, 0.07)); // ears
   const hair = M(c.hair || '#1c1512');
   const custom = await loadImage(c.faceImage);
   const hat = new THREE.Group(), half = new THREE.Group(), eyes = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.4), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
@@ -373,12 +405,13 @@ async function makeCharacter(id, c) {
     else hat.add(box(1.1, 0.26, 0.24, hair, -0.2, 1.36, 0.74));
   }
   if (c.cap) { hat.add(box(1.7, 0.5, 1.6, M(c.cap), 0, 1.62, 0), box(1.3, 0.14, 0.8, M(c.cap), 0, 1.44, 1.05)); }
-  const phone = box(0.55, 0.95, 0.12, 0x16181d, 0, -1.9, 0.62);
+  const phone = box(0.55, 0.95, 0.12, 0x16181d, 0, -0.5, 0.46);
   phone.add(box(0.46, 0.8, 0.05, new THREE.MeshBasicMaterial({ color: 0x8fd8ff }), 0, 0, -0.06, 0));
-  armR.add(phone);
-  const bank = box(0.8, 1.3, 0.35, 0x2b6be0, 0, -2.1, 0.55); bank.add(box(0.5, 0.18, 0.05, new THREE.MeshBasicMaterial({ color: 0x5dff7a }), 0, 0.35, 0.2, 0), box(0.3, 0.2, 0.2, 0xd5dbe3, 0, 0.75, 0, 0.03));
-  const cut = new THREE.Group(); for (const q of [-1, 1]) { const b = box(0.12, 1.2, 0.1, 0xdfe6ea, q * 0.12, -2.5, 0.5, 0.03); b.rotation.z = q * 0.25; cut.add(b); }
-  armR.add(bank, cut);
+  const bank = box(0.75, 1.15, 0.34, 0x2b6be0, 0, -0.55, 0.56); bank.add(box(0.5, 0.18, 0.05, new THREE.MeshBasicMaterial({ color: 0x5dff7a }), 0, 0.35, 0.2, 0), box(0.3, 0.2, 0.2, 0xd5dbe3, 0, -0.65, 0, 0.03));
+  const cut = new THREE.Group(); cut.position.set(0, -0.62, 0);
+  for (const q of [-1, 1]) { const b = new THREE.Group(), ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 8, 16), toon(0xd23b3b)); ring.position.set(0, 0.06, 0); b.add(box(0.09, 0.62, 0.06, 0xdfe6ea, 0, -0.36, 0, 0.025), ring); b.position.x = q * 0.1; b.rotation.z = q * 0.2; cut.add(b); }
+  cut.blades = cut.children.slice();
+  armR.userData.hand.add(phone, bank, cut);
   const bc = document.createElement('canvas'); bc.width = 320; bc.height = 150;
   const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
   const battery = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, depthTest: true, toneMapped: false }));
@@ -396,11 +429,11 @@ for (const [id, c] of Object.entries(story.characters)) cast[id] = await makeCha
 const L = timing.lines, total = timing.duration;
 const events = [], shots = [], stickers = [];
 story.lines.forEach((ln, i) => {
-  const { start, end } = L[i], at = (k) => k === 'end' ? L[i].voiceEnd : start + (k || 0) * (end - start);
+  const { start, end } = L[i], at = (k) => k === 'end' ? L[i].voiceEnd : i === 0 && !k ? -1 : start + (k || 0) * (end - start); // the first line's opening is ready on the very first frame
   for (const e of ln.do || []) for (const who of e.who === 'all' ? Object.keys(cast) : [].concat(e.who || [])) events.push({ ...e, who, t: at(e.at) });
   for (const e of ln.do || []) if (!e.who) events.push({ ...e, t: at(e.at) });
-  for (const s of ln.shots || []) shots.push({ ...s, t: at(s.at) });
-  for (const s of ln.stickers || []) stickers.push({ ...s, t: at(s.at), len: s.len || 1.1 });
+  for (const s of ln.shots || []) shots.push({ ...s, t: Math.max(0, at(s.at)) });
+  for (const s of ln.stickers || []) stickers.push({ ...s, t: Math.max(0, at(s.at)), len: s.len || 1.1 });
 });
 events.sort((a, b) => a.t - b.t); shots.sort((a, b) => a.t - b.t);
 shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
@@ -408,7 +441,7 @@ shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
 const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function stateAt(t) {
   const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, dark: 0, tv: 'off', tvAt: null, tvSince: 0, chair: null };
-  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 0, frozen: 0 }; }
+  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 9, frozen: 0, prev: null }; }
   for (const e of events) {
     if (e.t > t) break;
     const k = ease((t - e.t) / (e.dur || 0.4));
@@ -426,7 +459,8 @@ function stateAt(t) {
       for (const p of ['face', 'show', 'phone', 'ball', 'plate', 'tape', 'hair', 'hold']) if (e[p] !== undefined) s[p] = e[p];
       if (e.ball !== undefined) s.kick = null;
       if (e.kick) s.kick = { to: e.kick, k: clamp((t - e.t) / (e.dur || 0.5)) };
-      if (e.pose) { s.pose = e.pose; s.since = t - e.t; if (e.pose !== 'freeze') s.frozen = 0; }
+      if (e.place) s.prev = null;
+      if (e.pose) { s.prev = e.place || e.pose === s.pose ? null : s.pose; s.pose = e.pose; s.since = t - e.t; if (e.pose !== 'freeze') s.frozen = 0; }
       if (e.pose === 'freeze') { s.frozen = k; s.face = 'frozen'; s.moving = 0; }
     } else {
       for (const p of ['tv', 'tvAt', 'chair']) if (e[p] !== undefined) world[p] = e[p];
@@ -447,51 +481,108 @@ function placeBall(ch, s) {
   else { b.position.set(...from); b.rotation.set(s.moving ? s.x + s.z : s.since * 3, a, 0); }
 }
 const ice = new THREE.Color(0x9fdcff);
+// one pose = arms [swing, sideways, elbow, forearm sideways], legs, head, height and lean
+const both = (x, z = 0, e = -0.15, f = 0) => ({ aL: [x, -z, e, -f], aR: [x, z, e, f] }); // z and f above 0 point away from the body
+function shape(name, since, moving, seed, t) {
+  const frozen = name === 'freeze', u = frozen ? 0 : t, breathe = Math.sin(u * 2.4 + seed) * 0.03, hop = (k, h) => Math.max(0, Math.sin(Math.min(1, since * k) * Math.PI)) * h;
+  const o = { ...both(breathe * 2, 0.06), leg: 0, legB: null, headX: breathe, headZ: 0, y: 0, lean: 0 }, set = (v) => Object.assign(o, v);
+  if (moving) {
+    const run = moving === 2, a = run ? 1.05 : 0.6, w = Math.sin(t * (run ? 15 : 8) + seed), e = run ? -1.3 : -0.35;
+    return set({ aL: [w * a, -0.05, e, 0], aR: [-w * a, 0.05, e, 0], leg: -w * a, y: Math.abs(Math.cos(t * (run ? 15 : 8) + seed)) * 0.16 * moving, lean: 0.09 * moving, headX: 0 });
+  }
+  const b22 = Math.sin(t * 22 + seed), b26 = Math.sin(t * 26);
+  switch (name) {
+    case 'phone': return set({ aR: [-0.5, 0, -1.35, -0.3], aL: [-0.1, -0.05, -0.2, 0], headX: 0.28 + breathe });
+    case 'wave': return set({ aR: [-2.75, 0.3, 0.05, 0.1 + Math.sin(u * 11) * 0.42], headX: 0, headZ: 0.08 });
+    case 'point': return set({ aR: [-1.5, 0.04, -0.06, 0] });
+    case 'cheer': return set({ ...both(-2.85, 0.2, -0.12 - 0.2 * Math.abs(Math.sin(u * 7 + seed)), 0.05), headX: 0, y: Math.abs(Math.sin(u * 7 + seed)) * 0.6 });
+    case 'shock': return set({ ...both(-0.45, 0.4, -1.15, 0.35), headX: 0, y: hop(4, 0.5) });
+    case 'slump': return set({ ...both(-0.28, 0, -0.2), headX: 0.1, lean: 0.2 });
+    case 'juggle': { // keeps the ball in the air, one touch every half second
+      const n = Math.floor(since / 0.5), hit = Math.max(0, Math.cos((since % 0.5) / 0.5 * Math.PI * 2));
+      return set({ leg: n % 2 ? -hit * 0.95 : 0.05, legB: n % 2 ? 0.05 : -hit * 0.95, ...both(0.1, 0.55, -0.5), headX: 0.22, y: 0.05 + hit * 0.08 });
+    }
+    case 'pushup': { const d = 0.5 + 0.5 * Math.sin(u * 9 + seed); return set({ lean: 1.42, y: 0.55 + d * 0.75, ...both(-1.45 - (1 - d) * 0.5, 0.1, 0), headX: -0.7 }); }
+    case 'dance': { const b = Math.sin(t * 9 + (seed % 2) * Math.PI); return set({ aL: [-2.2 + b * 0.7, -0.3, -0.5, 0], aR: [-2.2 - b * 0.7, 0.3, -0.5, 0], leg: b * 0.35, headX: 0, headZ: b * 0.14, y: Math.abs(b) * 0.35 }); }
+    case 'sleep': return set({ lean: -Math.PI / 2, y: 0.6, aL: [0, -0.5 - (seed % 3) * 0.3, -0.1, 0], aR: [0, 0.5 + (seed % 2) * 0.6, -0.1, 0], headX: 0 });
+    case 'kick': { const q = clamp(since / 0.35); return set({ leg: 0.3, legB: q < 1 ? lerp(0.9, -1.5, ease(q)) : lerp(-1.5, 0, ease((since - 0.35) / 0.4)), aL: [-0.6, -0.5, -0.5, 0], aR: [0.6, 0.4, -0.5, 0], lean: -0.12, headX: 0 }); }
+    case 'eat': { const q = 0.5 + 0.5 * Math.sin(u * 6); return set({ aL: [-0.35, 0, -1.05, 0.3], aR: [lerp(-0.75, -1.0, q), 0, lerp(-1.0, -1.65, q), -0.45], headX: 0.12 }); }
+    case 'panic': return set({ aL: [-2.5 + b22 * 0.3, -0.3, -0.55, 0], aR: [-2.5 - b22 * 0.3, 0.3, -0.55, 0], headX: 0, headZ: b22 * 0.12, y: Math.abs(b22) * 0.12, leg: b22 * 0.25 });
+    case 'rage': return set({ aL: [-0.6 + b26 * 0.16, -0.12, -1.45, 0.05], aR: [-0.6 - b26 * 0.16, 0.12, -1.45, -0.05], headX: -0.05, lean: 0.12, headZ: b26 * 0.05, y: hop(4, 0.45) });
+    case 'proud': return set({ ...both(0.15, 0.62, -0.3, -1.25), headX: -0.2 + breathe, lean: -0.08, y: hop(3, 0.2) }); // hands on the hips
+    case 'scared': { const b = Math.sin(t * 38 + seed) * 0.05; return set({ ...both(-0.7 + b, 0.02, -1.5, -0.12), headX: 0.06, headZ: b, y: Math.abs(b) * 0.5, lean: -0.05 }); }
+    case 'guilty': return set({ ...both(-0.3, 0, -1.0, -0.5), headX: 0.2, headZ: Math.sin(u * 2) * 0.06, lean: 0.06 });
+    case 'lean': return set({ ...both(-0.4, 0, -0.95, -0.1), headX: -0.18 + breathe, lean: 0.22 });
+    case 'mime': { const q = Math.floor(t * 3.2) % 4, b = Math.sin(t * 20) * 0.12, m = [[[-2.6, -0.4, -0.3, 0], [-0.9, 0.1, -1.0, 0]], [[-0.8, 0, -1.3, 0.3], [-2.6, 0.35, -0.3, 0]], [[-0.6, -0.6, -0.9, 0], [-1.1, 0.1, -0.7, 0]], [[-1.0, 0, -1.4, 0.2], [-0.7, 0.7, -0.8, 0]]][q];
+      return set({ aL: m[0].map((v, i) => i ? v : v + b), aR: m[1].map((v, i) => i ? v : v - b), headX: 0, headZ: [0.2, -0.2, 0.12, -0.12][q], y: q % 2 * 0.2 }); }
+    case 'sit': return set({ leg: -1.45, legB: -1.45, y: -0.15, ...both(-0.3, 0, -1.1) });
+    case 'sulk': return set({ leg: -1.45, legB: -1.45, y: -1.5, ...both(-0.55, 0, -1.1, -0.3), headX: 0.3 + breathe });
+    case 'snip': return set({ aR: [-1.95 + Math.sin(t * 16) * 0.05, 0, -0.2, 0], aL: [-0.9, 0, -0.8, 0.1], headX: 0.1 });
+    case 'shrug': { const q = ease(since * 4); return set({ ...both(-0.25 * q, 0.22 * q, -1.35 * q, 0.55 * q), headX: 0, headZ: 0.2 * q, y: 0.08 * q }); }
+    case 'talk': return set({ aR: [-0.45 + Math.sin(u * 5) * 0.12, 0.03, -1.1 + Math.sin(u * 5 + 1) * 0.3, 0], headX: 0, headZ: Math.sin(u * 3) * 0.05 });
+    case 'freeze': { const v = seed % 3; return set({ aL: [v === 0 ? -1.1 : 0.7, 0, -0.4, 0], aR: [v === 1 ? -1.9 : -1.2, 0.1, -0.4, 0], leg: 0.45, lean: 0.08, headX: 0 }); }
+  }
+  return o;
+}
+const mix = (a, b, k) => { const o = {}; a.legB ??= -a.leg; b.legB ??= -b.leg; for (const p in b) o[p] = Array.isArray(b[p]) ? b[p].map((v, i) => lerp(a[p][i], v, k)) : lerp(a[p], b[p], k); return o; };
+
+// ---------- arms never go through a body ----------
+const ARM = [ // [which part, half size, centre], measured on the model
+  ['up', [0.4, 0.56, 0.42], [0, -0.26, 0]], ['fore', [0.33, 0.42, 0.35], [0, -0.3, 0]], ['hand', [0.34, 0.26, 0.33], [0, -0.2, 0.02]]];
+const GRID = []; for (const x of [-1, 0, 1]) for (const y of [-1, -0.33, 0.33, 1]) for (const z of [-1, 0, 1]) if (x || z || Math.abs(y) === 1) GRID.push([x, y, z]);
+const V = new THREE.Vector3(), holding = (ch) => ch.cut.visible ? [0, -1.35, 0] : ch.bank.visible ? [0, -1.1, 0.6] : null;
+const solids = (ch, own) => [[ch.body, [0, 3, 0], [1, 1, 0.5]], [ch.head, [0, 0.85, -0.05], [0.84, 0.95, 0.8]], ...[ch.legL, ch.legR].map((l) => [l, [0, -0.95, 0.05], [0.47, 1, 0.5]])]
+  .map(([o, c, h]) => ({ m: o.matrixWorld.clone().invert(), c, h, own }));
+const resting = (ch) => [-1.43, 1.43].map((x) => ({ m: ch.body.matrixWorld.clone().invert(), c: [x, 2.75, 0], h: [0.4, 1.3, 0.42] })); // room for a hanging arm
+const armSolids = (ch) => [ch.armL, ch.armR].flatMap((g) => ARM.map(([p, h, c]) => ({ m: part(g, p).matrixWorld.clone().invert(), c, h })));
+const part = (g, p) => p === 'up' ? g : g.userData[p];
+function depth(g, list, extra) { // how deep this arm is inside anything in the list
+  g.updateMatrixWorld(true); let worst = 0;
+  const test = (o, x, y, z) => { for (const q of list) { V.set(x, y, z).applyMatrix4(o.matrixWorld).applyMatrix4(q.m); const d = Math.min(q.h[0] - Math.abs(V.x - q.c[0]), q.h[1] - Math.abs(V.y - q.c[1]), q.h[2] - Math.abs(V.z - q.c[2])); if (d > worst) worst = d; } };
+  for (const [p, h, c] of ARM) { const o = part(g, p); for (const [x, y, z] of GRID) test(o, c[0] + x * h[0], c[1] + y * h[1], c[2] + z * h[2]); }
+  if (extra) for (const k of [0.6, 0.8, 1]) test(g.userData.hand, extra[0], extra[1] * k, extra[2]);
+  return worst;
+}
+const setArm = (g, a) => { g.rotation.set(a[0], 0, a[1]); g.userData.fore.rotation.set(a[2], 0, a[3]); };
+const SLACK = 0.035; // touching is fine, going in is not
+function keepOut(list) {
+  for (const ch of list) ch.root.updateMatrixWorld(true);
+  const done = [], bodies = list.map((ch) => solids(ch)), log = globalThis.armLog;
+  list.forEach((ch, n) => {
+    const near = list.filter((c, j) => j > n && c.root.position.distanceTo(ch.root.position) < 7);
+    const rest = done.concat(near.flatMap(resting), bodies.filter((_, j) => j !== n && list[j].root.position.distanceTo(ch.root.position) < 7).flat());
+    for (const g of [ch.armL, ch.armR]) {
+      const side = g.userData.side, want = [...g.userData.want], extra = side > 0 ? holding(ch) : null;
+      let a = want; setArm(g, a);
+      const slide = (make, all) => { // the smallest change that gets the arm out
+        if (depth(g, all, extra) <= SLACK) return true;
+        let lo = 0, hi = null; for (let k = 1; k <= 12; k++) { setArm(g, make(k / 12)); if (depth(g, all, extra) <= SLACK) { hi = k / 12; break; } lo = k / 12; }
+        if (hi === null) { setArm(g, a); return false; }
+        for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; setArm(g, make(m)); if (depth(g, all, extra) <= SLACK) hi = m; else lo = m; }
+        a = make(hi); setArm(g, a); return true;
+      };
+      const from = a; slide((k) => [from[0], from[1] + side * k * 0.7, from[2], from[3]], bodies[n]); // first away from the own body
+      const all = bodies[n].concat(rest), b = a, down = [0, side * 0.03, -0.1, 0], up = [-2.95, side * 0.02, -0.1, 0], raised = b[0] < -1.6;
+      slide((k) => b.map((v, i) => lerp(v, (raised ? up : down)[i], k)), all) || slide((k) => b.map((v, i) => lerp(v, (raised ? down : up)[i], k)), all); // then away from other people
+      if (log) log.push([ch.id, side, depth(g, all, extra)]);
+    }
+    done.push(...armSolids(ch));
+  });
+}
 function pose(ch, s, t) {
   const seed = ch.id.charCodeAt(0) + ch.id.charCodeAt(ch.id.length - 1), frozen = s.pose === 'freeze';
-  const u = frozen ? 0 : t;
-  let aL = [0, 0], aR = [0, 0], leg = 0, legB = null, headX = 0, headZ = 0, y = 0, lean = 0;
-  const breathe = Math.sin(u * 2.4 + seed) * 0.03;
-  if (s.moving) {
-    const f = s.moving === 2 ? 15 : 8, a = s.moving === 2 ? 1.05 : 0.6, w = Math.sin(t * f + seed);
-    aL = [w * a, 0]; aR = [-w * a, 0]; leg = -w * a; y = Math.abs(Math.cos(t * f + seed)) * 0.16 * s.moving; lean = 0.09 * s.moving;
-  } else if (s.pose === 'phone') { aR = [-1.25, -0.3]; aL = [-0.2, 0]; headX = 0.28 + breathe; }
-  else if (s.pose === 'wave') { aR = [-2.9, 0.42 + Math.sin(u * 11) * 0.28]; headZ = 0.08; }
-  else if (s.pose === 'point') { aR = [-1.55, 0]; headX = breathe; }
-  else if (s.pose === 'cheer') { aL = [-2.9, -0.4]; aR = [-2.9, 0.4]; y = Math.abs(Math.sin(u * 7 + seed)) * 0.6; }
-  else if (s.pose === 'shock') { aL = [-0.7, -0.7]; aR = [-0.7, 0.7]; y = Math.max(0, Math.sin(Math.min(1, s.since * 4) * Math.PI)) * 0.5; }
-  else if (s.pose === 'slump') { aL = [-0.35, 0]; aR = [-0.35, 0]; headX = 0.1; lean = 0.2; }
-  else if (s.pose === 'juggle') { // keeps the ball in the air, one touch every half second
-    const n = Math.floor(s.since / 0.5), hit = Math.max(0, Math.cos((s.since % 0.5) / 0.5 * Math.PI * 2));
-    leg = n % 2 ? -hit * 0.95 : 0.05; legB = n % 2 ? 0.05 : -hit * 0.95; aL = [0.15, -0.6]; aR = [0.15, 0.6]; headX = 0.22; y = 0.05 + hit * 0.08;
-  } else if (s.pose === 'pushup') { const d = 0.5 + 0.5 * Math.sin(u * 9 + seed); lean = 1.42; y = 0.55 + d * 0.75; aL = [-1.45 - (1 - d) * 0.5, -0.1]; aR = [-1.45 - (1 - d) * 0.5, 0.1]; headX = -0.7; }
-  else if (s.pose === 'dance') { const b = Math.sin(t * 9 + (seed % 2) * Math.PI); aL = [-2.2 + b * 0.7, -0.35]; aR = [-2.2 - b * 0.7, 0.35]; leg = b * 0.35; headZ = b * 0.14; y = Math.abs(b) * 0.35; }
-  else if (s.pose === 'sleep') { lean = -Math.PI / 2; y = 0.6; aL = [0, -0.5 - (seed % 3) * 0.3]; aR = [0, 0.5 + (seed % 2) * 0.6]; }
-  else if (s.pose === 'kick') { const q = clamp(s.since / 0.35); leg = 0.3; legB = q < 1 ? lerp(0.9, -1.5, ease(q)) : lerp(-1.5, 0, ease((s.since - 0.35) / 0.4)); aL = [-0.6, -0.6]; aR = [0.6, 0.5]; lean = -0.12; }
-  else if (s.pose === 'eat') { const q = 0.5 + 0.5 * Math.sin(u * 6); aL = [-1.15, 0.25]; aR = [lerp(-1.1, -2.15, q), lerp(-0.1, -0.5, q)]; headX = 0.12; }
-  else if (s.pose === 'panic') { const b = Math.sin(t * 22 + seed); aL = [-2.7 + b * 0.35, -0.5]; aR = [-2.7 - b * 0.35, 0.5]; headZ = b * 0.12; y = Math.abs(b) * 0.12; leg = b * 0.25; }
-  else if (s.pose === 'rage') { const b = Math.sin(t * 26); aL = [-1.7 + b * 0.18, 0.15]; aR = [-1.7 - b * 0.18, -0.15]; headX = -0.05; lean = 0.14; headZ = b * 0.05; y = Math.max(0, Math.sin(Math.min(1, s.since * 4) * Math.PI)) * 0.45; }
-  else if (s.pose === 'proud') { aL = [0.35, -0.75]; aR = [0.35, 0.75]; headX = -0.2 + breathe; lean = -0.1; y = Math.max(0, Math.sin(Math.min(1, s.since * 3) * Math.PI)) * 0.2; }
-  else if (s.pose === 'scared') { const b = Math.sin(t * 38 + seed) * 0.05; aL = [-1.5, 0.35]; aR = [-1.5, -0.35]; headX = 0.06; headZ = b; y = Math.abs(b) * 0.5; lean = -0.05; }
-  else if (s.pose === 'guilty') { aL = [-0.75, 0.4]; aR = [-0.75, -0.4]; headX = 0.2; headZ = Math.sin(u * 2) * 0.06; lean = 0.06; }
-  else if (s.pose === 'lean') { lean = 0.26; aL = [-1.0, 0.2]; aR = [-1.0, -0.2]; headX = -0.18 + breathe; }
-  else if (s.pose === 'mime') { const q = Math.floor(t * 3.2) % 4, b = Math.sin(t * 20) * 0.12; aL = [[-2.8, -0.9], [-1.5, 0.5], [-1.2, -1.1], [-2.2, 0.4]][q].map((v) => v + b); aR = [[-1.5, 0.1], [-2.8, 0.7], [-1.6, -0.3], [-1.2, 1.0]][q].map((v) => v - b); headZ = [0.2, -0.2, 0.12, -0.12][q]; y = q % 2 * 0.2; }
-  else if (s.pose === 'sit') { leg = legB = -1.45; aL = [-0.55, 0]; aR = [-0.55, 0]; headX = breathe; }
-  else if (s.pose === 'sulk') { leg = legB = -1.45; y = -1.5; aL = [-0.9, 0.3]; aR = [-0.9, -0.3]; headX = 0.3 + breathe; }
-  else if (s.pose === 'snip') { aR = [-1.7 + Math.sin(t * 16) * 0.12, -0.25]; aL = [-1.3, 0.3]; headX = 0.15; }
-  else if (s.pose === 'shrug') { const q = ease(s.since * 4); aL = [-0.7 * q, -0.75 * q]; aR = [-0.7 * q, 0.75 * q]; headZ = 0.2 * q; y = 0.08 * q; }
-  else if (s.pose === 'talk') { aR = [-0.8 + Math.sin(u * 5) * 0.25, -0.1]; headZ = Math.sin(u * 3) * 0.05; }
-  else if (frozen) { const v = seed % 3; aL = [v === 0 ? -1.1 : 0.7, 0]; aR = [v === 1 ? -1.9 : -1.2, 0.2]; leg = 0.45; lean = 0.08; y = 0; }
-  else { aL = [breathe * 2, -0.05]; aR = [-breathe * 2, 0.05]; headX = breathe; }
+  let o = shape(s.pose, s.since, s.moving, seed, t);
+  if (s.prev && s.since < 0.16 && !s.moving) o = mix(shape(s.prev, 9, 0, seed, t), o, ease(s.since / 0.16)); // glide from the last pose into this one
+  const { aL, aR, leg, legB, headX, headZ, y, lean } = o;
   ch.root.position.set(s.x, 0, s.z);
   ch.root.rotation.y = THREE.MathUtils.degToRad(s.turn);
   ch.root.visible = s.show;
   ch.body.position.y = y; ch.body.rotation.x = lean;
-  ch.armL.rotation.set(aL[0], 0, aL[1]); ch.armR.rotation.set(aR[0], 0, aR[1]);
+  ch.armL.userData.want = aL; ch.armR.userData.want = aR; setArm(ch.armL, aL); setArm(ch.armR, aR); // keepOut() may move them
   ch.legL.rotation.x = leg; ch.legR.rotation.x = legB ?? -leg;
   ch.plate.visible = s.plate; placeBall(ch, s);
   ch.head.rotation.set(headX, 0, headZ);
-  ch.phone.visible = s.phone; ch.bank.visible = s.hold === 'powerbank'; ch.cut.visible = s.hold === 'scissors';
+  ch.phone.visible = s.phone; ch.bank.visible = s.hold === 'powerbank'; ch.cut.visible = s.hold === 'scissors'; ch.cut.blades.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * (0.16 + 0.14 * Math.sin(t * 22)); });
   ch.half.visible = s.hair === 'half'; ch.hat.visible = !ch.half.visible; ch.tape.visible = !!s.tape;
   let f = s.face;
   if (!['frozen', 'laugh', 'shock', 'proud'].includes(f) && (t + seed * 0.37) % 3.1 < 0.12) f = 'blink';
@@ -561,7 +652,7 @@ function chunkLine(i) {
   let t = start;
   return groups.map((g, j) => { const o = { text: g.join(' '), key: g.some((w) => keys.some((k) => w.includes(k))), t, end: t + (voiceEnd - start) * len[j] / sum }; t = o.end; return o; });
 }
-const captions = story.lines.flatMap((_, i) => chunkLine(i));
+const captions = story.lines.flatMap((l, i) => chunkLine(i).map((c) => ({ ...c, y: l.captionY })));
 function overlay(t) {
   const c = captions.find((g) => t >= g.t && t < g.end);
   if (c && job.captions) {
@@ -569,7 +660,7 @@ function overlay(t) {
     let size = H * (c.big ? 0.06 : 0.041);
     ctx.font = `900 ${size}px ${FONT}`;
     size *= Math.min(1, W * 0.86 / ctx.measureText(c.text).width) * pop;
-    outlined(c.text, W / 2, H * (story.captionY ?? (story.captions === 'word' ? 0.64 : 0.725)), size, c.key ? '#ffd52e' : '#fff');
+    outlined(c.text, W / 2, H * (c.y ?? story.captionY ?? (story.captions === 'word' ? 0.64 : 0.725)), size, c.key ? '#ffd52e' : '#fff');
   }
   for (const s of stickers) if (t >= s.t && t < s.t + s.len) {
     const k = clamp((t - s.t) / 0.16), pop = k < 1 ? 0.4 + 0.75 * k : 1.0;
@@ -582,6 +673,7 @@ function draw(t) {
   const { st, world } = stateAt(t);
   dark = world.dark; const live = dark < 0.5;
   for (const id in cast) pose(cast[id], st[id], t);
+  keepOut(Object.values(cast).filter((c) => c.root.visible));
   const shot = shots.findLast((s) => s.t <= t + 1e-6) || shots[0];
   aim(shot, t, st);
   const n = world.night;
