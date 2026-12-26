@@ -208,6 +208,51 @@ function partyStage(x, z) {
   scene.add(g); return g;
 }
 const props = { landline: phoneTable(gx + 1.9, gz + 2.6), goal: goalPosts(18, -4), party: partyStage(-8, -7) };
+// a TV, a barber chair and a lift: only visible when the story uses them
+function tvSet() {
+  const g = new THREE.Group(), c = document.createElement('canvas'); c.width = 512; c.height = 300;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const screen = new THREE.MeshBasicMaterial({ map: tex });
+  g.add(box(6.6, 4.1, 0.5, 0x1b1c22, 0, 4.3, 0)); g.add(box(5, 1.9, 1.4, 0x7a4a26, 0, 1.1, 0));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 3.6), screen); m.position.set(0, 4.3, 0.33); g.add(m);
+  scene.add(g); return { g, c: c.getContext('2d'), tex };
+}
+function tvDraw(c, show, since, t) {
+  const f = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }, dot = (x, y, q, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); };
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (show === 'off') { f(0, 0, 512, 300, '#07080c'); return; }
+  if (show === 'serial') { // a very dramatic close-up that keeps zooming in
+    f(0, 0, 512, 300, Math.floor(t * 5) % 7 === 0 ? '#fff2c9' : '#7a1f3d');
+    const z = 0.85 + (since % 1.1) * 0.35; c.setTransform(z, 0, 0, z, 256 - 256 * z, 150 - 150 * z);
+    f(150, 20, 212, 280, '#1c1210'); f(176, 60, 160, 170, '#c08358'); dot(256, 84, 8, '#c0182f');
+    for (const x of [218, 294]) { dot(x, 128, 17, '#fff'); dot(x, 131, 9, '#1d1512'); f(x - 5, 146 + (since * 60) % 46, 9, 20, '#7fd0ff'); }
+    c.strokeStyle = '#1d1512'; c.lineWidth = 8; c.beginPath(); c.moveTo(196, 110); c.lineTo(236, 96); c.moveTo(276, 96); c.lineTo(316, 110); c.stroke();
+    c.fillStyle = '#7a1020'; c.beginPath(); c.ellipse(256, 196, 22, 16, 0, 0, 7); c.fill(); return;
+  }
+  f(0, 0, 512, 300, '#2f9e4a'); for (let i = 0; i < 8; i += 2) f(i * 64, 0, 64, 300, '#38ad55');
+  f(96, 40, 320, 150, '#e9f4ff'); c.strokeStyle = '#b9c9d8'; c.lineWidth = 2; c.beginPath(); for (let i = 1; i < 16; i++) { c.moveTo(96 + i * 20, 40); c.lineTo(96 + i * 20, 190); } for (let i = 1; i < 8; i++) { c.moveTo(96, 40 + i * 20); c.lineTo(416, 40 + i * 20); } c.stroke();
+  c.strokeStyle = '#fff'; c.lineWidth = 12; c.strokeRect(96, 40, 320, 156);
+  const goal = show === 'goal', k = goal ? clamp(since / 0.3) : 0, kx = goal ? lerp(256, 190, k) : 256 + Math.sin(t * 5) * 26;
+  c.save(); c.translate(kx, 160); c.rotate(goal ? -k * 1.1 : 0); f(-18, -44, 36, 46, '#f2c230'); dot(0, -58, 16, '#a96a42'); f(-46, -46, 28, 12, '#f2c230'); f(18, -46, 28, 12, '#f2c230'); f(-16, 2, 13, 32, '#222'); f(3, 2, 13, 32, '#222'); c.restore();
+  const bx = goal ? lerp(256, 372, k) : 256, by = goal ? lerp(256, 84, k) : 256, br = goal ? lerp(24, 14, k) : 24; dot(bx, by, br, '#1a1a1a'); dot(bx, by, br - 3, '#fff'); dot(bx, by, br * 0.35, '#1a1a1a');
+  if (goal && k >= 1) { c.font = `900 ${74 + Math.sin(t * 18) * 8}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 20; c.lineJoin = 'round'; c.strokeStyle = '#111'; c.strokeText('ഗോൾ!', 256, 226); c.fillStyle = '#ffd52e'; c.fillText('ഗോൾ!', 256, 226); }
+}
+function barberChair() {
+  const g = new THREE.Group(); g.add(box(2.4, 0.4, 2, 0xb3261e, 0, 1.75, 0.1), box(2.4, 2.4, 0.4, 0xb3261e, 0, 3, -0.85), box(0.6, 1.5, 0.6, 0x8d939e, 0, 0.8, 0), box(2, 0.2, 2, 0x5c6670, 0, 0.12, 0));
+  for (const a of [-1.35, 1.35]) g.add(box(0.3, 0.3, 1.8, 0x8d939e, a, 2.5, 0.1));
+  scene.add(g); return g;
+}
+function liftRoom(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  g.add(box(6, 9, 0.3, 0x9aa7b8, 0, 4.5, -3), box(0.3, 9, 5, 0x7f8da0, -3, 4.5, -0.6), box(0.3, 9, 5, 0x7f8da0, 3, 4.5, -0.6), box(6, 0.2, 5, 0x4b4f5a, 0, 0.1, -0.6), box(6, 0.3, 5, 0xc9d2dd, 0, 8, -0.6));
+  for (const y of [2.6, 2.95]) g.add(box(5.6, 0.14, 0.2, 0xdfe6ea, 0, y, -2.7));
+  g.add(box(14, 26, 0.6, 0xd8b98a, -10, 13, 2), box(14, 26, 0.6, 0xd8b98a, 10, 13, 2), box(6.1, 18, 0.6, 0xd8b98a, 0, 17, 2));
+  g.add(box(1.1, 8, 0.25, 0xb9c3cf, -2.5, 4, 1.7), box(1.1, 8, 0.25, 0xb9c3cf, 2.5, 4, 1.7));
+  g.add(box(34, 0.12, 16, 0xb9a88c, 0, 0.02, 9.8, 0)); const n = sign('ലിഫ്റ്റ്', 3.4, 1, '#1d3b6b'); n.position.set(0, 8.9, 2.5); g.add(n);
+  scene.add(g); return g;
+}
+const tv = tvSet(), chair = barberChair(), lift = liftRoom(70, 60), tvLight = new THREE.PointLight(0x9fd0ff, 0, 40, 1.4);
+tvLight.position.set(0, 4.4, 1.5); tv.g.add(tvLight);
 function football() {
   const g = new THREE.Group();
   g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), toon(0xffffff)), new THREE.Mesh(new THREE.SphereGeometry(0.61, 24, 16), ink));
@@ -236,7 +281,7 @@ async function loadImage(url) {
 }
 const faceCache = {};
 function faceTexture(skin, kind, old) {
-  const key = skin + kind + old, open = kind.endsWith('+'); // + means the mouth is open
+  const key = skin + kind + old, shout = kind.endsWith('!'), open = shout || kind.endsWith('+'); // + means the mouth is open, ! wide open
   if (open) kind = kind.slice(0, -1);
   return faceCache[key] ||= canvasTexture(256, 256, (c) => {
     c.fillStyle = skin; c.fillRect(0, 0, 256, 256);
@@ -247,22 +292,45 @@ function faceTexture(skin, kind, old) {
     if (kind === 'blink' || kind === 'sleepy') { line(66, 118, 98, 118); line(158, 118, 190, 118); }
     else if (kind === 'laugh') { arc(82, 124, 17, Math.PI, 0); arc(174, 124, 17, Math.PI, 0); }
     else if (kind === 'frozen') { for (const x of [82, 174]) { line(x - 13, 103, x + 13, 129); line(x + 13, 103, x - 13, 129); } }
+    else if (kind === 'proud') { arc(82, 108, 17, 0, Math.PI); arc(174, 108, 17, 0, Math.PI); }
+    else if (kind === 'scared') { for (const x of [82, 174]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, 114, 27, 0, 7); c.fill(); c.lineWidth = 6; c.stroke(); c.fillStyle = '#1d1512'; c.beginPath(); c.arc(x, 116, 8, 0, 7); c.fill(); } }
     else { const r = kind === 'shock' ? 23 : 17; eye(82, r); eye(174, r); }
+    if (kind === 'cry') for (const x of [72, 184]) { c.fillStyle = '#7fd0ff'; c.beginPath(); c.roundRect(x - 9, 134, 18, 74, 9); c.fill(); c.fillStyle = '#1d1512'; }
+    if (kind === 'scared') { c.fillStyle = '#7fd0ff'; c.beginPath(); c.arc(226, 74, 11, 0, 7); c.moveTo(215, 71); c.lineTo(226, 46); c.lineTo(237, 71); c.fill(); c.fillStyle = '#1d1512'; }
     c.lineWidth = 8;
     if (kind === 'shock') { line(62, 74, 98, 68); line(158, 68, 194, 74); }
-    else if (kind === 'sad' || kind === 'sleepy') { line(62, 90, 98, 78); line(158, 78, 194, 90); }
+    else if (['sad', 'sleepy', 'cry', 'scared'].includes(kind)) { const q = kind === 'scared' ? -18 : 0; line(62, 90 + q, 98, 78 + q); line(158, 78 + q, 194, 90 + q); }
+    else if (kind === 'smug') { line(62, 92, 98, 94); line(158, 74, 194, 62); }
     else if (kind === 'angry') { line(62, 76, 98, 92); line(158, 92, 194, 76); }
     else if (kind !== 'frozen') { line(64, 82, 98, 80); line(158, 80, 192, 82); }
     c.lineWidth = 9;
-    if (open) { const big = kind === 'laugh' ? 34 : 27; c.beginPath(); c.arc(128, 166, big, 0, Math.PI); c.closePath(); c.fill(); c.fillStyle = '#d4574e'; c.beginPath(); c.ellipse(128, 166 + big * 0.68, big * 0.5, big * 0.24, 0, 0, 7); c.fill(); }
+    if (shout) { c.beginPath(); c.roundRect(82, 144, 92, 86, 26); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(92, 149, 72, 17, 6); c.fill(); c.fillStyle = '#d4574e'; c.beginPath(); c.ellipse(128, 212, 30, 14, 0, 0, 7); c.fill(); }
+    else if (open) { const big = kind === 'laugh' ? 34 : 27; c.beginPath(); c.arc(128, 166, big, 0, Math.PI); c.closePath(); c.fill(); c.fillStyle = '#d4574e'; c.beginPath(); c.ellipse(128, 166 + big * 0.68, big * 0.5, big * 0.24, 0, 0, 7); c.fill(); }
     else if (kind === 'shock') { c.beginPath(); c.ellipse(128, 188, 17, 23, 0, 0, 7); c.fill(); }
     else if (kind === 'laugh' || kind === 'talk') { c.beginPath(); c.arc(128, 168, kind === 'laugh' ? 34 : 22, 0, Math.PI); c.closePath(); c.fill(); c.fillStyle = '#d4574e'; c.beginPath(); c.ellipse(128, 190, 15, 7, 0, 0, 7); c.fill(); }
-    else if (kind === 'sad' || kind === 'sleepy') arc(128, 202, 25, Math.PI * 1.2, Math.PI * 1.8);
+    else if (kind === 'scared') { c.beginPath(); c.moveTo(94, 184); for (let i = 1; i < 7; i++) c.lineTo(94 + i * 11, 184 + (i % 2 ? -9 : 9)); c.stroke(); }
+    else if (kind === 'smug') { c.beginPath(); c.moveTo(100, 184); c.quadraticCurveTo(140, 196, 166, 166); c.stroke(); }
+    else if (kind === 'sad' || kind === 'sleepy' || kind === 'cry') arc(128, 202, 25, Math.PI * 1.2, Math.PI * 1.8);
     else if (kind === 'angry' || kind === 'frozen') line(104, 184, 152, 184);
     else arc(128, 158, 32, Math.PI * 0.2, Math.PI * 0.8);
     if (old) { c.lineWidth = 6; c.strokeStyle = '#2b2b33'; c.strokeRect(50, 90, 64, 54); c.strokeRect(142, 90, 64, 54); line(114, 114, 142, 114); }
   });
 }
+const eyeCache = {};
+function eyesTexture(kind) { // what is left of a face when the lights go out
+  const open = kind.endsWith('+') || kind.endsWith('!'), k = open ? kind.slice(0, -1) : kind;
+  return eyeCache[kind] ||= canvasTexture(256, 256, (c) => {
+    const shut = ['blink', 'laugh', 'proud', 'sleepy'].includes(k), R = ['shock', 'scared'].includes(k) ? 34 : 28;
+    for (const [x, d] of [[80, 1], [176, -1]]) {
+      if (shut) { c.strokeStyle = '#fff'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 20, 114); c.lineTo(x + 20, 114); c.stroke(); continue; }
+      c.save(); c.beginPath();
+      if (k === 'angry') { c.moveTo(x - 50 * d, 74); c.lineTo(x + 50 * d, 112); c.lineTo(x + 50 * d, 170); c.lineTo(x - 50 * d, 170); c.closePath(); c.clip(); c.beginPath(); }
+      c.arc(x, 114, R, 0, 7); c.fillStyle = '#fff'; c.fill(); c.fillStyle = '#0a0a12'; c.beginPath(); c.arc(x + (k === 'angry' ? 5 * d : 0), 118, k === 'scared' ? 8 : 12, 0, 7); c.fill(); c.restore();
+    }
+    if (open) { const h = kind.endsWith('!') ? 62 : 30; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(88, 170, 80, h, 12); c.fill(); c.fillStyle = '#0a0a12'; c.fillRect(96, 184, 64, h - 24 > 8 ? h - 28 : 4); }
+  });
+}
+let dark = 0;
 function batteryDraw(c, n) {
   c.clearRect(0, 0, 320, 150);
   const col = n > 50 ? '#35c759' : n > 15 ? '#ffc21a' : '#ff3b30';
@@ -293,17 +361,24 @@ async function makeCharacter(id, c) {
   head.add(hb);
   const hair = M(c.hair || '#1c1512');
   const custom = await loadImage(c.faceImage);
+  const hat = new THREE.Group(), half = new THREE.Group(), eyes = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.4), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+  eyes.position.set(0, 0.72, 0.76); half.add(box(0.84, 0.5, 1.56, hair, -0.42, 1.55, -0.02), box(0.84, 1.1, 0.34, hair, -0.42, 1.0, -0.72)); for (let i = 0; i < 3; i++) half.add(box(0.3, 0.4, 0.5, hair, -0.72 + i * 0.3, 1.9, 0.1));
+  const tape = box(1.0, 0.34, 0.06, 0xe9e4d4, 0, 0.42, 0.75, 0.02); tape.rotation.z = 0.06;
+  head.add(hat, half, eyes, tape);
   if (c.hairStyle !== 'none') {
-    head.add(box(1.66, 0.42, 1.56, hair, 0, 1.52, -0.02), box(1.66, 1.1, 0.34, hair, 0, 1.0, -0.72));
-    if (c.hairStyle === 'bun') head.add(box(0.8, 0.7, 0.6, hair, 0, 1.2, -1.1));
-    else if (c.hairStyle === 'long') { head.add(box(1.7, 1.9, 0.36, hair, 0, 0.35, -0.76)); for (const s of [-0.82, 0.82]) head.add(box(0.2, 1.3, 0.9, hair, s, 0.8, -0.25)); }
-    else if (c.hairStyle === 'spiky') for (let i = 0; i < 4; i++) { const p = box(0.42, 0.6, 0.6, hair, -0.6 + i * 0.4, 1.85, 0.2 - (i % 2) * 0.35); p.rotation.z = 0.3 - i * 0.2; head.add(p); }
-    else head.add(box(1.1, 0.26, 0.24, hair, -0.2, 1.36, 0.74));
+    hat.add(box(1.66, 0.42, 1.56, hair, 0, 1.52, -0.02), box(1.66, 1.1, 0.34, hair, 0, 1.0, -0.72));
+    if (c.hairStyle === 'bun') hat.add(box(0.8, 0.7, 0.6, hair, 0, 1.2, -1.1));
+    else if (c.hairStyle === 'long') { hat.add(box(1.7, 1.9, 0.36, hair, 0, 0.35, -0.76)); for (const s of [-0.82, 0.82]) hat.add(box(0.2, 1.3, 0.9, hair, s, 0.8, -0.25)); }
+    else if (c.hairStyle === 'spiky') for (let i = 0; i < 4; i++) { const p = box(0.42, 0.6, 0.6, hair, -0.6 + i * 0.4, 1.85, 0.2 - (i % 2) * 0.35); p.rotation.z = 0.3 - i * 0.2; hat.add(p); }
+    else hat.add(box(1.1, 0.26, 0.24, hair, -0.2, 1.36, 0.74));
   }
-  if (c.cap) { head.add(box(1.7, 0.5, 1.6, M(c.cap), 0, 1.62, 0), box(1.3, 0.14, 0.8, M(c.cap), 0, 1.44, 1.05)); }
+  if (c.cap) { hat.add(box(1.7, 0.5, 1.6, M(c.cap), 0, 1.62, 0), box(1.3, 0.14, 0.8, M(c.cap), 0, 1.44, 1.05)); }
   const phone = box(0.55, 0.95, 0.12, 0x16181d, 0, -1.9, 0.62);
   phone.add(box(0.46, 0.8, 0.05, new THREE.MeshBasicMaterial({ color: 0x8fd8ff }), 0, 0, -0.06, 0));
   armR.add(phone);
+  const bank = box(0.8, 1.3, 0.35, 0x2b6be0, 0, -2.1, 0.55); bank.add(box(0.5, 0.18, 0.05, new THREE.MeshBasicMaterial({ color: 0x5dff7a }), 0, 0.35, 0.2, 0), box(0.3, 0.2, 0.2, 0xd5dbe3, 0, 0.75, 0, 0.03));
+  const cut = new THREE.Group(); for (const q of [-1, 1]) { const b = box(0.12, 1.2, 0.1, 0xdfe6ea, q * 0.12, -2.5, 0.5, 0.03); b.rotation.z = q * 0.25; cut.add(b); }
+  armR.add(bank, cut);
   const bc = document.createElement('canvas'); bc.width = 320; bc.height = 150;
   const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
   const battery = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, depthTest: true, toneMapped: false }));
@@ -312,7 +387,7 @@ async function makeCharacter(id, c) {
   const plate = ricePlate(); body.add(plate); const ball = football();
   root.scale.setScalar(c.scale || 1);
   scene.add(root);
-  return { id, c, root, body, head, armL, armR, legL, legR, face, mats, phone, plate, ball, battery, bc, bt, skin, custom, level: null };
+  return { id, c, root, body, head, armL, armR, legL, legR, hat, half, eyes, tape, bank, cut, face, mats, phone, plate, ball, battery, bc, bt, skin, custom, level: null };
 }
 const cast = {};
 for (const [id, c] of Object.entries(story.characters)) cast[id] = await makeCharacter(id, c);
@@ -321,7 +396,7 @@ for (const [id, c] of Object.entries(story.characters)) cast[id] = await makeCha
 const L = timing.lines, total = timing.duration;
 const events = [], shots = [], stickers = [];
 story.lines.forEach((ln, i) => {
-  const { start, end } = L[i], at = (k) => start + (k || 0) * (end - start);
+  const { start, end } = L[i], at = (k) => k === 'end' ? L[i].voiceEnd : start + (k || 0) * (end - start);
   for (const e of ln.do || []) for (const who of e.who === 'all' ? Object.keys(cast) : [].concat(e.who || [])) events.push({ ...e, who, t: at(e.at) });
   for (const e of ln.do || []) if (!e.who) events.push({ ...e, t: at(e.at) });
   for (const s of ln.shots || []) shots.push({ ...s, t: at(s.at) });
@@ -332,8 +407,8 @@ shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
 
 const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function stateAt(t) {
-  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0 };
-  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, kick: null, moving: 0, since: 0, frozen: 0 }; }
+  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, dark: 0, tv: 'off', tvAt: null, tvSince: 0, chair: null };
+  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 0, frozen: 0 }; }
   for (const e of events) {
     if (e.t > t) break;
     const k = ease((t - e.t) / (e.dur || 0.4));
@@ -348,12 +423,17 @@ function stateAt(t) {
       }
       if (e.turn !== undefined) s.turn = lerp(s.turn, e.turn, k);
       if (e.battery !== undefined) s.battery = s.battery === null || e.battery === null ? e.battery : lerp(s.battery, e.battery, k);
-      for (const p of ['face', 'show', 'phone', 'ball', 'plate']) if (e[p] !== undefined) s[p] = e[p];
+      for (const p of ['face', 'show', 'phone', 'ball', 'plate', 'tape', 'hair', 'hold']) if (e[p] !== undefined) s[p] = e[p];
       if (e.ball !== undefined) s.kick = null;
       if (e.kick) s.kick = { to: e.kick, k: clamp((t - e.t) / (e.dur || 0.5)) };
       if (e.pose) { s.pose = e.pose; s.since = t - e.t; if (e.pose !== 'freeze') s.frozen = 0; }
       if (e.pose === 'freeze') { s.frozen = k; s.face = 'frozen'; s.moving = 0; }
-    } else for (const p of ['night', 'power', 'landline', 'goal', 'party']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
+    } else {
+      for (const p of ['tv', 'tvAt', 'chair']) if (e[p] !== undefined) world[p] = e[p];
+      if (e.tv) world.tvSince = t - e.t;
+      if (e.dark !== undefined) world.dark = e.dark;
+      for (const p of ['night', 'power', 'landline', 'goal', 'party']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
+    }
   }
   return { st, world };
 }
@@ -389,6 +469,17 @@ function pose(ch, s, t) {
   else if (s.pose === 'sleep') { lean = -Math.PI / 2; y = 0.6; aL = [0, -0.5 - (seed % 3) * 0.3]; aR = [0, 0.5 + (seed % 2) * 0.6]; }
   else if (s.pose === 'kick') { const q = clamp(s.since / 0.35); leg = 0.3; legB = q < 1 ? lerp(0.9, -1.5, ease(q)) : lerp(-1.5, 0, ease((s.since - 0.35) / 0.4)); aL = [-0.6, -0.6]; aR = [0.6, 0.5]; lean = -0.12; }
   else if (s.pose === 'eat') { const q = 0.5 + 0.5 * Math.sin(u * 6); aL = [-1.15, 0.25]; aR = [lerp(-1.1, -2.15, q), lerp(-0.1, -0.5, q)]; headX = 0.12; }
+  else if (s.pose === 'panic') { const b = Math.sin(t * 22 + seed); aL = [-2.7 + b * 0.35, -0.5]; aR = [-2.7 - b * 0.35, 0.5]; headZ = b * 0.12; y = Math.abs(b) * 0.12; leg = b * 0.25; }
+  else if (s.pose === 'rage') { const b = Math.sin(t * 26); aL = [-1.7 + b * 0.18, 0.15]; aR = [-1.7 - b * 0.18, -0.15]; headX = -0.05; lean = 0.14; headZ = b * 0.05; y = Math.max(0, Math.sin(Math.min(1, s.since * 4) * Math.PI)) * 0.45; }
+  else if (s.pose === 'proud') { aL = [0.35, -0.75]; aR = [0.35, 0.75]; headX = -0.2 + breathe; lean = -0.1; y = Math.max(0, Math.sin(Math.min(1, s.since * 3) * Math.PI)) * 0.2; }
+  else if (s.pose === 'scared') { const b = Math.sin(t * 38 + seed) * 0.05; aL = [-1.5, 0.35]; aR = [-1.5, -0.35]; headX = 0.06; headZ = b; y = Math.abs(b) * 0.5; lean = -0.05; }
+  else if (s.pose === 'guilty') { aL = [-0.75, 0.4]; aR = [-0.75, -0.4]; headX = 0.2; headZ = Math.sin(u * 2) * 0.06; lean = 0.06; }
+  else if (s.pose === 'lean') { lean = 0.26; aL = [-1.0, 0.2]; aR = [-1.0, -0.2]; headX = -0.18 + breathe; }
+  else if (s.pose === 'mime') { const q = Math.floor(t * 3.2) % 4, b = Math.sin(t * 20) * 0.12; aL = [[-2.8, -0.9], [-1.5, 0.5], [-1.2, -1.1], [-2.2, 0.4]][q].map((v) => v + b); aR = [[-1.5, 0.1], [-2.8, 0.7], [-1.6, -0.3], [-1.2, 1.0]][q].map((v) => v - b); headZ = [0.2, -0.2, 0.12, -0.12][q]; y = q % 2 * 0.2; }
+  else if (s.pose === 'sit') { leg = legB = -1.45; aL = [-0.55, 0]; aR = [-0.55, 0]; headX = breathe; }
+  else if (s.pose === 'sulk') { leg = legB = -1.45; y = -1.5; aL = [-0.9, 0.3]; aR = [-0.9, -0.3]; headX = 0.3 + breathe; }
+  else if (s.pose === 'snip') { aR = [-1.7 + Math.sin(t * 16) * 0.12, -0.25]; aL = [-1.3, 0.3]; headX = 0.15; }
+  else if (s.pose === 'shrug') { const q = ease(s.since * 4); aL = [-0.7 * q, -0.75 * q]; aR = [-0.7 * q, 0.75 * q]; headZ = 0.2 * q; y = 0.08 * q; }
   else if (s.pose === 'talk') { aR = [-0.8 + Math.sin(u * 5) * 0.25, -0.1]; headZ = Math.sin(u * 3) * 0.05; }
   else if (frozen) { const v = seed % 3; aL = [v === 0 ? -1.1 : 0.7, 0]; aR = [v === 1 ? -1.9 : -1.2, 0.2]; leg = 0.45; lean = 0.08; y = 0; }
   else { aL = [breathe * 2, -0.05]; aR = [-breathe * 2, 0.05]; headX = breathe; }
@@ -400,18 +491,20 @@ function pose(ch, s, t) {
   ch.legL.rotation.x = leg; ch.legR.rotation.x = legB ?? -leg;
   ch.plate.visible = s.plate; placeBall(ch, s);
   ch.head.rotation.set(headX, 0, headZ);
-  ch.phone.visible = s.phone;
+  ch.phone.visible = s.phone; ch.bank.visible = s.hold === 'powerbank'; ch.cut.visible = s.hold === 'scissors';
+  ch.half.visible = s.hair === 'half'; ch.hat.visible = !ch.half.visible; ch.tape.visible = !!s.tape;
   let f = s.face;
-  if (!['frozen', 'laugh', 'shock'].includes(f) && (t + seed * 0.37) % 3.1 < 0.12) f = 'blink';
+  if (!['frozen', 'laugh', 'shock', 'proud'].includes(f) && (t + seed * 0.37) % 3.1 < 0.12) f = 'blink';
   if (f === 'talk' && Math.sin(t * 17) < -0.2) f = 'smile';
   const li = L.findIndex((l) => t >= l.start && t < l.voiceEnd);
-  if (li >= 0 && story.lines[li].by === ch.id && !frozen) { // this character is speaking: the lips follow the voice
+  if (li >= 0 && [].concat(story.lines[li].by || []).includes(ch.id) && !frozen) { // this character is speaking: the lips follow the voice
     const loud = job.lips ? job.lips[Math.round(t * fps)] || 0 : L[li].hits ? (L[li].hits.some((h) => t - L[li].start >= h && t - L[li].start < h + 0.17) ? 1 : 0) : 0.5 + 0.5 * Math.sin(t * 24);
-    f = (f === 'talk' ? 'smile' : f) + (loud > 0.22 ? '+' : ''); if (f === 'blink+') f = 'smile+';
+    f = (f === 'talk' ? 'smile' : f) + (loud > 0.22 ? (story.lines[li].loud > 1 ? '!' : '+') : ''); if (f === 'blink+' || f === 'blink!') f = s.face + f.at(-1);
     ch.head.rotation.x -= Math.min(1, loud) * 0.07;
   }
   const map = ch.custom && !frozen ? ch.custom : faceTexture(ch.skin, f, !!ch.c.glasses);
   if (ch.face.map !== map) { ch.face.map = map; ch.face.needsUpdate = true; }
+  ch.eyes.visible = dark > 0.5; if (ch.eyes.visible) { const e = eyesTexture(s.tape ? f.replace(/[+!]$/, '') : f); if (ch.eyes.material.map !== e) { ch.eyes.material.map = e; ch.eyes.material.needsUpdate = true; } }
   for (const [m, base] of ch.mats) m.color.copy(base).lerp(ice, s.frozen * 0.62);
   ch.battery.visible = s.battery !== null;
   if (s.battery !== null && Math.round(s.battery) !== ch.level) { ch.level = Math.round(s.battery); batteryDraw(ch.bc.getContext('2d'), ch.level); ch.bt.needsUpdate = true; }
@@ -434,6 +527,7 @@ function aim(shot, t, st) {
   camera.lookAt(x, (shot.look ?? ly) * sc, z);
   const kick = (t - shot.t) < 0.2 && shot.kick ? (1 - (t - shot.t) / 0.2) * 0.05 : 0;
   camera.rotation.z += kick;
+  if (shot.shake) { camera.rotation.z += Math.sin(t * 71) * 0.012 * shot.shake; camera.rotation.x += Math.sin(t * 93) * 0.006 * shot.shake; }
   camera.updateProjectionMatrix();
   sun.target.position.set(x, 0, z);
   sun.position.set(x + 16, 34, z + 22);
@@ -450,9 +544,9 @@ function outlined(text, x, y, size, fill, weight = 900) {
 function chunkLine(i) {
   if (story.captions === 'word') { // one word at a time, like the short reels
     const { start, voiceEnd, hits } = L[i], ws = story.lines[i].text.split(/\s+/), ks = story.lines[i].keys || [];
-    if (hits) return hits.map((h, j) => ({ text: ws[j % ws.length], key: true, big: true, t: start + h, end: start + (hits[j + 1] ?? h + 0.34) - 0.03 }));
+    if (hits) return hits.map((h, j) => ({ text: ws[j % ws.length], key: true, big: true, t: start + h, end: start + (hits[j + 1] ?? h + 0.5) - 0.03 }));
     const len = ws.map((w) => w.length + (/[.,!?]$/.test(w) ? 4 : 2)), sum = len.reduce((a, b) => a + b, 0); let t = start;
-    return ws.map((w, j) => { const o = { text: w.replace(/[.,]$/, ''), key: ks.some((k) => w.includes(k)), t, end: t + (voiceEnd - start) * len[j] / sum }; t = o.end; return o; });
+    return ws.map((w, j) => { const o = { text: w.replace(/[.,]+$/, ''), key: ks.some((k) => w.includes(k)), t, end: t + (voiceEnd - start) * len[j] / sum }; t = o.end; return o; });
   }
   const words = story.lines[i].text.split(/\s+/), keys = story.lines[i].keys || [], { start, voiceEnd } = L[i];
   const groups = []; let cur = [];
@@ -475,7 +569,7 @@ function overlay(t) {
     let size = H * (c.big ? 0.06 : 0.041);
     ctx.font = `900 ${size}px ${FONT}`;
     size *= Math.min(1, W * 0.86 / ctx.measureText(c.text).width) * pop;
-    outlined(c.text, W / 2, H * (story.captions === 'word' ? 0.64 : 0.725), size, c.key ? '#ffd52e' : '#fff');
+    outlined(c.text, W / 2, H * (story.captionY ?? (story.captions === 'word' ? 0.64 : 0.725)), size, c.key ? '#ffd52e' : '#fff');
   }
   for (const s of stickers) if (t >= s.t && t < s.t + s.len) {
     const k = clamp((t - s.t) / 0.16), pop = k < 1 ? 0.4 + 0.75 * k : 1.0;
@@ -486,6 +580,7 @@ function overlay(t) {
 // ---------- draw one frame ----------
 function draw(t) {
   const { st, world } = stateAt(t);
+  dark = world.dark; const live = dark < 0.5;
   for (const id in cast) pose(cast[id], st[id], t);
   const shot = shots.findLast((s) => s.t <= t + 1e-6) || shots[0];
   aim(shot, t, st);
@@ -494,12 +589,16 @@ function draw(t) {
   scene.fog = new THREE.Fog(scene.background, 60, 190);
   sun.intensity = lerp(2.6, 1.35, n); sun.color.set(0xfff4e0).lerp(new THREE.Color(0xb4c6ff), n);
   sky.intensity = lerp(1.7, 1.35, n); sky.color.set(0xffffff).lerp(new THREE.Color(0xa9b8f0), n);
-  const lit = new THREE.Color(n > 0.4 ? (world.power > 0.5 ? 0xffd873 : 0x1a2340) : 0xbfe3f2);
+  const lit = new THREE.Color(n > 0.4 ? (world.power > 0.5 && live ? 0xffd873 : 0x1a2340) : 0xbfe3f2);
   windowGlow.color.copy(lit);
-  for (const m of lamp) m.color.set(n > 0.4 ? (world.power > 0.5 ? 0xffe9a0 : 0x3a4256) : 0xf4f0dc);
+  for (const m of lamp) m.color.set(n > 0.4 ? (world.power > 0.5 && live ? 0xffe9a0 : 0x3a4256) : 0xf4f0dc);
   props.landline.visible = world.landline > 0.5; props.goal.visible = world.goal > 0.5; props.party.visible = world.party > 0.5;
-  bulbs.forEach((m, i) => m.color.setHSL(((i * 0.17 + Math.floor(t * 4) * 0.23) % 1), 0.95, 0.6));
-  if (world.party > 0.5 && n > 0.4 && shot.on !== undefined && (Array.isArray(shot.on) ? shot.on[0] : st[shot.on].x) < 2) sky.color.lerp(new THREE.Color().setHSL((Math.floor(t * 4) * 0.23) % 1, 0.9, 0.7), 0.55);
+  tv.g.visible = !!world.tvAt && !shot.hideTv; chair.visible = !!world.chair;
+  if (world.tvAt) { tv.g.position.set(world.tvAt[0], 0, world.tvAt[1]); const on = live ? world.tv : 'off'; tvDraw(tv.c, on, world.tvSince, t); tv.tex.needsUpdate = true; tvLight.intensity = on === 'off' ? 0 : 26 + Math.sin(t * 13) * 4; }
+  if (world.chair) chair.position.set(world.chair[0], 0, world.chair[1]);
+  bulbs.forEach((m, i) => live ? m.color.setHSL(((i * 0.17 + Math.floor(t * 4) * 0.23) % 1), 0.95, 0.6) : m.color.set(0x23242b));
+  if (!live) { sun.intensity = 0.16; sky.intensity = 0.2; scene.background.set(0x05070f); scene.fog.color.set(0x05070f); tvLight.intensity = 0; }
+  if (live && world.party > 0.5 && n > 0.4 && shot.on !== undefined && (Array.isArray(shot.on) ? shot.on[0] : st[shot.on].x) < 2) sky.color.lerp(new THREE.Color().setHSL((Math.floor(t * 4) * 0.23) % 1, 0.9, 0.7), 0.55);
   renderer.render(scene, camera);
   ctx.drawImage(gl, 0, 0, W, H);
   overlay(t);

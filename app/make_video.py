@@ -124,7 +124,7 @@ class Voice:
             if best is None or off < best[0]: best = (off, x)
             if ended and 0.4 * want <= n <= 2.2 * want:
                 p, lively = melody(x)
-                same = not pitch or not p or abs(12 * math.log2(p / pitch)) < 5
+                same = not pitch or not p or abs(12 * math.log2(p / pitch)) < (10 if "shouting" in text or "pitch_high" in text else 5)  # a shout is naturally higher
                 good.append((same, min(lively, 6.0) + min(want / n, 1.6), x))  # moving pitch and quick speech both sound energetic
                 if len(good) >= takes: break
         if good:
@@ -210,7 +210,7 @@ def make_voice(story, folder, work, redo=False):
         who, words = storyteller(folder, engine, talk)
         tag = hashlib.sha256(who.read_bytes()).hexdigest()
     for i, line in enumerate(story["lines"], 1):
-        by = line.get("by", ""); shift = float(people.get(by, {}).get("voice", 0))  # semitones: other people sound like someone else
+        by = line.get("by", ""); by = by if isinstance(by, str) else "+".join(by); shift = float(people.get(by, {}).get("voice", 0))  # semitones: other people sound like someone else
         if ready[i]:
             clips.append(trim(read_audio(ready[i]))); print(f"  line {i:02d}: using {ready[i].name}"); last.pop(by, None); continue
         text, seed, before = spoken(line), int(line.get("seed", cfg.get("seed", 7))), last.get(by)  # before = this person's last line: (its words, its wav file)
@@ -227,18 +227,31 @@ def make_voice(story, folder, work, redo=False):
             x = v.say(text, seed, ref, ref_words, f"line {i}", TAKES, pitch)
             write_wav(cache, x); print(f"  line {i:02d}: {len(x) / RATE:.1f} s of speech, made in {time.time() - t:.0f} s", flush=True)
         x = trim(read_audio(cache))
-        if line.get("chant"): x = chant(x, line["chant"])
+        if line.get("chant"): x = chant(x, rhythm(line))
         elif not line.get("solo"): last[by] = (re.sub(r"<\|.*?\|>", "", text), cache)
+        if line.get("many"): x = many(x)
         clips.append(x)
-    return [c if l.get("chant") else tempo(tighten(c, 0.35 if "pause|>" in spoken(l) else 0.13), float(cfg.get("tempo", 1.12))) for c, l in zip(clips, story["lines"])]
+    return [c if l.get("chant") else tempo(tighten(c, 0.35 if "pause|>" in spoken(l) else 0.13), float(l.get("tempo", cfg.get("tempo", 1.12)))) for c, l in zip(clips, story["lines"])]
 
 
-def hits(count):
-    """Breath rhythm: three quick ones, a short gap, three more."""
-    return [0.3 * i + 0.35 * (i // 3) for i in range(count)]
+def hits(count, every=0.3):
+    """Chant rhythm: three quick ones, a short gap, three more. "every" = seconds from one to the next."""
+    return [every * i + 0.35 * (i // 3) for i in range(count)]
 
 
-def chant(x, count):
+def rhythm(line):
+    return hits(line["chant"], float(line.get("every", 0.3)))
+
+
+def many(x):
+    """One shout becomes a small crowd: copies with other pitches, slightly apart."""
+    out = np.zeros(len(x) + int(RATE * 0.3), np.float32)
+    for k, late, v in ((1, 0, 1), (0.84, 0.03, 0.7), (1.19, 0.045, 0.7), (0.92, 0.075, 0.55), (1.3, 0.06, 0.45)):
+        y = resample(x, RATE * k) * v; q = int(late * RATE); y = y[: len(out) - q]; out[q:q + len(y)] += y
+    return trim(out / 1.8)
+
+
+def chant(x, at):
     """Takes the clearest single shout and repeats it in rhythm."""
     hop = int(RATE * 0.01); e = level(x, hop); on = e > 0.14 * e.max(); parts, i = [], 0
     while i < len(on):
@@ -246,11 +259,12 @@ def chant(x, count):
         while j < len(on) and on[j:j + 4].any(): j += 1
         if j > i: parts.append((i, j))
         i = j + 1
-    good = [q for q in parts if 10 <= q[1] - q[0] <= 34] or [(q[0], min(q[1], q[0] + 27)) for q in parts]
+    room = (min(b - a for a, b in zip(at, at[1:])) if len(at) > 1 else 0.7) + 0.04; lo, hi = (10, 34) if room < 0.4 else (18, int(room * 100))
+    good = [q for q in parts if lo <= q[1] - q[0] <= hi] or [(q[0], min(q[1], q[0] + int(hi * 0.8))) for q in parts]
     a, b = max(good, key=lambda q: float((e[q[0]:q[1]] ** 2).sum()))
     one = x[max(0, a - 1) * hop: b * hop].copy(); n = int(RATE * 0.008)
     one[:n] *= np.linspace(0, 1, n); one[-3 * n:] *= np.linspace(1, 0, 3 * n)
-    at = hits(count); out = np.zeros(int((at[-1] + 0.34) * RATE), np.float32)
+    out = np.zeros(int((at[-1] + room) * RATE), np.float32)
     for k, t in enumerate(at):  # small changes, so it does not sound like a machine
         y = resample(one, RATE * (1, 1.03, 0.97)[k % 3]) * (1, 0.88, 0.96)[k % 3]; q = int(t * RATE); y = y[: len(out) - q]; out[q:q + len(y)] += y
     return out
@@ -330,7 +344,7 @@ def beat(timing, story, voice):
 
 def guess_lengths(story):
     """Rough speech lengths, for previews without a voice."""
-    return [hits(x["chant"])[-1] + 0.34 if x.get("chant") else expected(x["text"]) * 0.88 for x in story["lines"]]
+    return [rhythm(x)[-1] + float(x.get("every", 0.3)) + 0.04 if x.get("chant") else expected(x["text"]) * 0.88 for x in story["lines"]]
 
 
 def timeline(lengths, gaps):
@@ -372,6 +386,15 @@ def effect(kind, folder):
     if kind == "party":
         notes = (220, 262, 330, 262, 294, 349, 330, 262); t = T(0.2)
         return spread(3.0, [(k * 0.5, thump(0.2, 60)) for k in range(6)] + [(k * 0.25, 0.13 * np.sign(np.sin(2 * np.pi * notes[k % 8] * t)) * np.exp(-t * 14)) for k in range(12)])
+    if kind == "powerup":
+        t = T(0.8); return 0.3 * np.sin(2 * np.pi * (160 * t + 420 * t * t)) * np.minimum(1, (0.8 - t) * 8) + 0.25 * np.sin(2 * np.pi * 1320 * t) * (t > 0.5) * np.exp(-(t - 0.5).clip(0) * 9)
+    if kind == "switch":
+        t = T(0.05); return 0.9 * r.normal(size=len(t)) * np.exp(-t * 150)
+    if kind == "heart": return 1.5 * spread(2.6, [(k * 0.65 + d, thump(0.2, 52) * v) for k in range(4) for d, v in ((0, 1), (0.2, 0.7))])
+    if kind == "sting":
+        t = T(1.3); return 0.16 * sum(np.tanh(3 * np.sin(2 * np.pi * f * t)) for f in (147, 175, 208, 294)) * np.exp(-t * 2.2) * np.minimum(1, t * 90)
+    if kind == "tape":
+        t = T(0.35); return 0.55 * np.diff(r.normal(size=len(t) + 1)) * (0.4 + 0.6 * t / 0.35) * np.minimum(1, (0.35 - t) * 40)
     raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
 
 
@@ -394,7 +417,7 @@ def mix(story, timing, clips, folder):
     loud = [max(1e-4, float(np.sqrt(np.mean(c ** 2)))) for c in clips]
     for line, c, l, v in zip(story["lines"], clips, timing["lines"], loud):
         c = c / v * 0.17 * float(np.clip((v / np.median(loud)) ** 0.5, 0.75, 1.3))  # quiet lines stay a little quieter
-        if line.get("chant"): c = c * 1.45
+        c = c * float(line.get("loud", 1.45 if line.get("chant") else 1))
         s = int(l["start"] * RATE); a[s:s + len(c)] += c
     voice = a.copy()
     for line, l in zip(story["lines"], timing["lines"]):
@@ -405,7 +428,7 @@ def mix(story, timing, clips, folder):
     for line, l in zip(story["lines"], timing["lines"]):
         for e in line.get("do", []):
             if "sfx" in e:
-                x = effect(e["sfx"], folder) * 0.45; s = int((l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
+                x = effect(e["sfx"], folder) * 0.45; s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
                 x = x[: len(a) - s]; a[s:s + len(x)] += x.astype(np.float32)
     a = a + beat(timing, story, voice)
     a = np.tanh(a * 1.25)
@@ -527,7 +550,8 @@ def check(story, folder):
         for t in re.findall(r"<\|(.*?)\|>", spoken(l)):
             k, _, v = t.partition(":")
             if v not in TAGS.get(k, "").split(): bad.append(f"line {i}: unknown voice tag '{t}'")
-        if l.get("by") and l["by"] not in people: bad.append(f"line {i}: unknown speaker '{l['by']}'")
+        for w in [l["by"]] if isinstance(l.get("by", []), str) else l.get("by", []):
+            if w not in people: bad.append(f"line {i}: unknown speaker '{w}'")
         if l.get("around") not in (None, "party", "night", "crowd"): bad.append(f"line {i}: around must be party, night or crowd")
         if l.get("beat", 1) not in (0, 1, 2, 3): bad.append(f"line {i}: beat must be 0, 1, 2 or 3")
         for e in l.get("do", []):
@@ -623,7 +647,7 @@ def make(folder, a):
     clips = [] if quiet else make_voice(story, folder, work, a.new_voice)
     timing = timeline(guess_lengths(story) if quiet else [len(c) / RATE for c in clips], [float(l.get("pause", story.get("voice", {}).get("gap", 0.12))) for l in story["lines"]])
     for line, l in zip(story["lines"], timing["lines"]):
-        if line.get("chant"): l["hits"] = hits(line["chant"])
+        if line.get("chant"): l["hits"] = rhythm(line)
     audio = mix(story, timing, clips, folder)
     lips = np.zeros(int(timing["duration"] * RATE) + RATE, np.float32)
     for c, l in zip(clips, timing["lines"]): i = int(l["start"] * RATE); lips[i:i + len(c)] = c / max(1e-4, float(np.percentile(np.abs(c), 99)))

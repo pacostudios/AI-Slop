@@ -7,7 +7,8 @@ A story is one folder inside "stories":
      voice\         optional recordings: line01.wav, line02.wav ...
      sounds\        optional sound effects: door.wav, crowd.mp3 ...
 
-In story.json, "at" is a moment in a line: 0 = its start, 0.5 = halfway, 1 = its end.
+In story.json, "at" is a moment in a line: 0 = its start, 0.5 = halfway, 1 = its end,
+"end" = the moment the voice stops.
 
 CHARACTERS
   skin, shirt, pants, shoes, hair, cap, stripe   colours like "#f07a26"
@@ -42,6 +43,9 @@ SHORT REEL STYLE (see 03-huss-biryani)
     by      who is speaking: the lips move with the voice
     chant   6 = repeat one short shout six times in rhythm (huss huss huss)
     around  background sound: party, night or crowd
+    every   seconds between two shouts of a chant (0.3 short words, 0.72 "power")
+    many    true = a whole crowd says it; "by" can then be a list of people
+    loud    1.5 = shouted, 0.8 = quiet         tempo  speed of this line only
   Talk calmly, shout only the chant, and leave 0.6 of silence before the joke.
 
 MAKE IT SOUND TOLD, NOT READ
@@ -72,6 +76,17 @@ PICTURES AND ACTIONS IN A LINE
               kick, whistle, crowd, party,
               or the name of a file in the story's sounds folder
   stickers  big text on screen: text, x, y, size, color, len (seconds)
+
+MORE FOR FUNNY SCENES (see 04-power-cut)
+  faces  scared, cry, proud, smug
+  poses  panic, rage, proud, scared, guilty, lean, mime, sit, sulk, snip, shrug
+  who +  tape: true (mouth taped)   hair: "half"   hold: "scissors" or "powerbank"
+  no who dark 0 or 1 (power cut: only the eyes glow)
+         tvAt [x, z] and tv: serial, match, goal, off     chair [x, z]
+  shots  shake: 1 = trembling camera     hideTv: true
+  sfx    powerup, switch, heart, sting, tape
+  lift at [70, 59.6]
+  "captionY": 0.73 at the top of story.json moves the captions down
 
 PLACES: town square [0, 0], party [-8, -2], goal [18, -4],
         tea shop [-13, -8], phone shop [9, -8],
