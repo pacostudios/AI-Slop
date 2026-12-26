@@ -97,6 +97,7 @@ class Voice:
         if not (MODEL / "model.safetensors").is_file(): raise SystemExit("The voice is not installed. Run \"1 - SETUP\" first.")
         if not torch.cuda.is_available(): raise SystemExit("The voice needs an NVIDIA graphics card with a recent driver.")
         print("Loading the voice (about a minute the first time)...", flush=True)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))  # the portable Python does not look here by itself
         from higgs_voice import Higgs
         try:
             self.h = Higgs(MODEL)

@@ -59,6 +59,7 @@ class HiggsModel(nn.Module):
 
 def load_model(folder, device, dtype):
     cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+    import transformers.models.qwen3.modeling_qwen3  # noqa: F401  must load before "meta" mode, or torch 2.8 fails
     with torch.device("meta"):
         m = HiggsModel(cfg)
     want, got = {n for n, _ in m.named_parameters()}, set()
