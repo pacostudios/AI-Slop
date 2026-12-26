@@ -102,6 +102,14 @@ MORE FOR FUNNY SCENES (see 04-power-cut)
                  fireworks 0 or 1 (with confetti)
          who +   up: height (with dur = fly there)   rocket: 1 on the back, 2 burning
          pose fly        sfx tick, bell, rocket, fireworks
+  "sets": true at the top (with "rich") adds Thiruvananthapuram, see 08-santa-late:
+         East Fort [130, 0], Thampanoor bus stand [-130, 0], Kovalam beach [-130, -120]
+         no who: xmas 0 or 1 (stars and a tree in the town)
+                 "prop": auto, sleigh or gift, "to": [x, height, z, turn], "dur": 1
+                 gift also: "open": 1          "show": false = away
+         character: santaHat, trim, sack, mundu, shades, snack: true
+                    "moustache": "#222222", "towel": "#d8232f"
+         sfx horn, bells, waves, magic
   In a character: "caption": "#ffb347" = own caption colour, "shirtText": "2026",
          "beard": "#ffffff", "partyHat": "#ff4f9a", "suitcase": true
   In a character: "villain": true = steel mask, green cloak, stethoscope

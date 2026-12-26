@@ -421,6 +421,10 @@ def effect(kind, folder):
         def boom(): t = T(0.9); n = r.normal(size=len(t)); return (1.7 * np.convolve(n, np.ones(60) / 60, "same") * np.exp(-t * 6) + 0.6 * np.sin(2 * np.pi * (52 * t + 1.2 * (1 - np.exp(-t * 30)))) * np.exp(-t * 9)) * np.minimum(1, t * 300)
         def crackle(): t = T(0.8); return 0.35 * r.normal(size=len(t)) * (r.random(len(t)) > 0.985) * np.exp(-t * 2.5)
         return spread(3.6, [(k, boom() * v) for k, v in ((0.0, 1), (0.42, .7), (0.8, .9), (1.35, .6), (1.7, 1), (2.3, .7))] + [(k + 0.25, crackle()) for k in (0.0, 0.8, 1.7, 2.3)])
+    if kind == "horn": return spread(0.75, [(k, 0.32 * np.tanh(2.5 * (np.sin(2 * np.pi * 415 * T(0.26)) + 0.7 * np.sin(2 * np.pi * 523 * T(0.26)))) * np.minimum(1, T(0.26) * 90) * np.minimum(1, (0.26 - T(0.26)) * 60)) for k in (0, 0.36)])
+    if kind == "bells": return spread(1.9, [(k * 0.15, 0.13 * sum(np.sin(2 * np.pi * f * T(0.35)) * np.exp(-T(0.35) * d) for f, d in ((3150, 14), (4420, 18), (5870, 24)))) for k in range(10)])
+    if kind == "waves": t = T(3.0); n = np.convolve(r.normal(size=len(t)), np.ones(14) / 14, "same"); return 0.9 * n * np.sin(np.pi * t / 3.0) ** 2
+    if kind == "magic": return spread(1.6, [(k * 0.07, 0.17 * np.sin(2 * np.pi * f * T(0.8)) * np.exp(-T(0.8) * 5)) for k, f in enumerate((784, 988, 1175, 1568, 1976, 2349, 3136))])
     raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
 
 
