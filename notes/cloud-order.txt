@@ -1,0 +1,6 @@
+# The order for GitHub's computers. Changing and pushing this file starts them.
+# mode: check = a few pictures and a voice sample. video = the whole video. off = nothing.
+story = 29-santa-honda
+mode = check
+width = 1080
+samples = 3

@@ -1001,6 +1001,7 @@ def make_all(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("story", nargs="?"); ap.add_argument("--preview", type=float); ap.add_argument("--silent", action="store_true")
+    ap.add_argument("--part", help="3/20 = draw only every 20th picture, starting with number 3, so that many computers can share one video"); ap.add_argument("--few", type=int, help="with --part: only this many pictures, for a test")
     ap.add_argument("--width", type=int, help="720 = smaller and faster, 1080 = full size"); ap.add_argument("--samples", type=int, help="2 = faster, 8 = smoother movement")
     ap.add_argument("--stills"); ap.add_argument("--voice-only", action="store_true"); ap.add_argument("--new-voice", action="store_true")
     ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--subtitles", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--skip-live", action="store_true")
@@ -1066,16 +1067,17 @@ def make(folder, a):
     for line, l in zip(story["lines"], timing["lines"]):
         if line.get("chant"): l["hits"] = rhythm(line)
     if story.get("outro"): timing["card"] = timing["duration"] - 0.6; timing["duration"] = timing["card"] + float(story["outro"].get("len", 3))  # the end card
-    if not a.stills: print("Mixing the sound. This can take a few minutes without a new line, please wait...", flush=True)
-    audio = mix(story, timing, clips, folder)
+    share = getattr(a, "part", None)
+    if not a.stills and not share: print("Mixing the sound. This can take a few minutes without a new line, please wait...", flush=True)
+    audio = None if share else mix(story, timing, clips, folder)
     lips = np.zeros(int(timing["duration"] * RATE) + RATE, np.float32)
     for c, l in zip(clips, timing["lines"]): i = int(l["start"] * RATE); lips[i:i + len(c)] = c / max(1e-4, float(np.percentile(np.abs(c), 99)))
     if a.voice_only:
         write_wav(out / f"{folder.name}-voice.wav", audio); print(f"Voice saved: stories\\{folder.name}\\{folder.name}-voice.wav  ({timing['duration']:.0f} s)"); return
     small = bool(a.preview or a.stills)
     w, h, fps = (540, 960, 30) if small else (1080, 1920, 30)
-    if not small and (a.width or on_cpu()): w = a.width or 720; h = w * 16 // 9  # without a graphics card a lighter picture, unless asked otherwise
-    if story.get("film") and (a.samples or (on_cpu() and not a.stills)): story["film"]["samples"] = a.samples or 2
+    if not small and (a.width or on_cpu() or share): w = a.width or 720; h = w * 16 // 9  # without a graphics card a lighter picture, unless asked otherwise
+    if story.get("film") and (a.samples or ((on_cpu() or share) and not a.stills)): story["film"]["samples"] = a.samples or 2
     if story.get("wide"): w, h = h, w  # for YouTube
     seconds = min(timing["duration"], a.preview or 1e9)
     job = {"story": story, "timing": timing, "width": w, "height": h, "fps": fps, "frames": math.ceil(seconds * fps),
@@ -1087,13 +1089,17 @@ def make(folder, a):
     print(f"Drawing {seconds:.0f} seconds of video...", flush=True)
     name = f"{folder.name}{'-preview' if a.preview else ''}{'-silent' if a.silent else ''}{'-clean' if a.no_captions else ''}.mp4"
     part = work / ("part-" + name)
-    enc = Encoder(part, w, h, fps)
-    if on_cpu():  # hours instead of minutes: every picture is kept, so the same command continues after a break
+    enc = None if share else Encoder(part, w, h, fps)
+    if on_cpu() or share:  # hours instead of minutes: every picture is kept, so the same command continues after a break
         key = hashlib.sha256(json.dumps([job["story"], job["timing"], w, h, job["captions"], job["lips"], [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "app/web").glob("*.js"))]], sort_keys=True, default=str).encode()).hexdigest()[:10]
         keep = work / f"frames-{key}"; keep.mkdir(exist_ok=True); file = lambda i: keep / f"{i:05d}.jpg"
         def save(i, b): t = file(i).with_suffix(".part"); t.write_bytes(b); os.replace(t, file(i))
         todo = [i for i in range(job["frames"]) if not file(i).is_file()]; print(f"{job['frames'] - len(todo)} of {job['frames']} pictures are already drawn ({w} x {h})", flush=True)
+        if share:
+            k, n = map(int, share.split("/")); todo = [i for i in todo if i % n == k - 1]
+            if a.few: todo = todo[len(todo) // 3:][:a.few]
         if todo: render({**job, "stills": [i / fps for i in todo]}, folder, lambda i, b: save(todo[i], b))
+        if share: print(f"Part {share} is drawn: {len(todo)} pictures in {time.time() - t0:.0f} s"); return
         for i in range(job["frames"]): enc.frame(i, file(i).read_bytes())
     else: render(job, folder, enc.frame)
     enc.finish(audio[: int(seconds * RATE)])

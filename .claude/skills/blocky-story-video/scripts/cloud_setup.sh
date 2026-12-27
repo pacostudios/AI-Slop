@@ -5,7 +5,7 @@
 set -u
 SUDO=; [ "$(id -u)" = 0 ] || SUDO=sudo
 fc-list :lang=ml | grep -q . || { $SUDO apt-get update -qq; $SUDO apt-get install -y -qq fontconfig fonts-noto-core >/dev/null; }
-python3 -c "import numpy, scipy, av" 2>/dev/null || python3 -m pip install -q --break-system-packages numpy scipy av || python3 -m pip install -q numpy scipy av
+python3 -c "import numpy, scipy, av" 2>/dev/null || python3 -m pip install -q --break-system-packages numpy==2.5.5 scipy av==19.1.0 || python3 -m pip install -q numpy==2.5.5 scipy av==19.1.0
 fc-list :lang=ml | grep -q . && echo "Malayalam font: ok" || echo "Malayalam font: MISSING, captions would be empty boxes"
 python3 -c "import numpy, scipy, av; print('Python packages: ok')" || echo "Python packages: MISSING"
 B=${BROWSER_PATH:-$(command -v google-chrome || command -v chromium || true)}; [ -n "$B" ] && echo "Browser: $B" || echo "Browser: MISSING, set BROWSER_PATH"

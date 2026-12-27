@@ -12,7 +12,7 @@ How to make a video, from idea to post, and how to set up a PC: the skill `.clau
 | 29-santa-honda | Finished, 30 s, no end card so that it loops. |
 | 27-kochi-power-3 | Belongs to Power Naadu. Made on the friend's PC so the narrator stays the same. |
 
-The finished videos (stories 10, 28, 29, 30) are on the Releases page: https://github.com/pacostudios/AI-Slop/releases/tag/blox-machan-videos-1. mp4 files are never committed. Which videos are live: `VIDEO LIST.xlsx`.
+The finished videos (stories 10, 28, 29, 30) are only on the owner's devices, NOT on GitHub, because they are not posted yet. Do not upload them until the owner asks. Which videos are live: `VIDEO LIST.xlsx`.
 
 ## The rules for every new video
 - Channel: Blox Machan (YouTube and Instagram). About 1 minute, never over 1:30.

@@ -1,0 +1,135 @@
+# Makes a story video on GitHub's computers, so that a phone is enough.
+# Start it by changing notes/cloud-order.txt, or on GitHub: Actions > Make a story video > Run workflow.
+name: Make a story video
+on:
+  workflow_dispatch:
+    inputs:
+      story: {description: "Story folder, for example 29-santa-honda", required: true}
+      mode: {description: "check = a few pictures and a voice sample, video = the whole video", type: choice, options: [check, video], default: check}
+      width: {description: "Width of the picture", type: choice, options: ["1080", "720"], default: "1080"}
+      samples: {description: "Smoothness of movement, 1 to 8 (more is slower)", default: "3"}
+  push:
+    paths: [notes/cloud-order.txt]
+permissions:
+  contents: read
+concurrency:
+  group: make-video-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SKILL: .claude/skills/blocky-story-video/scripts
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      story: ${{ steps.order.outputs.story }}
+      mode: ${{ steps.order.outputs.mode }}
+      width: ${{ steps.order.outputs.width }}
+      samples: ${{ steps.order.outputs.samples }}
+      parts: ${{ steps.order.outputs.parts }}
+      count: ${{ steps.order.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: order
+        env:
+          I_STORY: ${{ inputs.story }}
+          I_MODE: ${{ inputs.mode }}
+          I_WIDTH: ${{ inputs.width }}
+          I_SAMPLES: ${{ inputs.samples }}
+        run: |
+          get() { sed -n "s/^$1 *= *//p" notes/cloud-order.txt | tr -d '\r' | head -1; }
+          story=${I_STORY:-$(get story)}; mode=${I_MODE:-$(get mode)}; width=${I_WIDTH:-$(get width)}; samples=${I_SAMPLES:-$(get samples)}
+          [[ "$story" =~ ^[A-Za-z0-9-]+$ && -f "stories/$story/story.json" ]] || { echo "::error::There is no story called '$story'"; exit 1; }
+          [[ "$mode" =~ ^(check|video|off)$ && "$width" =~ ^(720|1080)$ && "$samples" =~ ^[1-8]$ ]] || { echo "::error::Wrong mode, width or samples"; exit 1; }
+          n=20; [ "$mode" = video ] || n=3
+          { echo "story=$story"; echo "mode=$mode"; echo "width=$width"; echo "samples=$samples"; echo "count=$n"; echo "parts=[$(seq -s, 1 $n)]"; } | tee -a "$GITHUB_OUTPUT"
+      - if: steps.order.outputs.mode != 'off'
+        uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - if: steps.order.outputs.mode != 'off'
+        name: Speak the lines that have no recording
+        env:
+          STORY: ${{ steps.order.outputs.story }}
+          MODE: ${{ steps.order.outputs.mode }}
+        run: |
+          bash $SKILL/cloud_setup.sh --voices
+          M=models/light/ml_IN-google-medium.onnx
+          python $SKILL/light_voice.py "$STORY" --model $M
+          mkdir -p out/voice; cp stories/$STORY/voice/line*.* out/voice/
+          if [ "$MODE" = check ]; then
+            mkdir -p sample; cp stories/$STORY/story.json sample/; python $SKILL/light_voice.py sample --model $M --only 2,5,9
+            mkdir -p check; cp sample/voice/*.wav check/; python $SKILL/voice_map.py check/*.wav | tee check/voice-map.txt
+          fi
+      - if: steps.order.outputs.mode != 'off'
+        uses: actions/upload-artifact@v7
+        with: {name: voice, path: out/voice, retention-days: 7}
+      - if: steps.order.outputs.mode == 'check'
+        uses: actions/upload-artifact@v7
+        with: {name: voice-sample, path: check, retention-days: 7}
+
+  draw:
+    needs: prepare
+    if: needs.prepare.outputs.mode != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.prepare.outputs.parts) }}
+    env:
+      STORY: ${{ needs.prepare.outputs.story }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v8
+        with: {name: voice, path: "stories/${{ needs.prepare.outputs.story }}/voice"}
+      - run: bash $SKILL/cloud_setup.sh
+      - name: Draw this computer's share
+        env:
+          PART: ${{ matrix.part }}/${{ needs.prepare.outputs.count }}
+          FEW: ${{ needs.prepare.outputs.mode == 'check' && '--few 3' || '' }}
+        run: python app/make_video.py "$STORY" --part "$PART" $FEW --width ${{ needs.prepare.outputs.width }} --samples ${{ needs.prepare.outputs.samples }}
+      - uses: actions/upload-artifact@v7
+        with: {name: "pictures-${{ matrix.part }}", path: "work/${{ needs.prepare.outputs.story }}/frames-*", retention-days: 3, compression-level: 0}
+
+  finish:
+    needs: [prepare, draw]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      STORY: ${{ needs.prepare.outputs.story }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v8
+        with: {name: voice, path: "stories/${{ needs.prepare.outputs.story }}/voice"}
+      - uses: actions/download-artifact@v8
+        with: {pattern: pictures-*, path: pictures}
+      - run: bash $SKILL/cloud_setup.sh
+      - name: Join pictures and sound
+        env:
+          MODE: ${{ needs.prepare.outputs.mode }}
+          W: ${{ needs.prepare.outputs.width }}
+          N: ${{ needs.prepare.outputs.samples }}
+        run: |
+          mkdir -p "work/$STORY" result
+          names=$(find pictures -type d -name 'frames-*' -printf '%f\n' | sort -u); echo "picture folders: $names"
+          [ "$(echo "$names" | grep -c .)" -le 1 ] || { echo "::error::The computers did not agree on the same video"; exit 1; }
+          D=$(find pictures -name '*.jpg' -printf '%h\n' | head -1 | grep -o 'frames-.*' || true); mkdir -p "work/$STORY/${D:-frames-none}"
+          find pictures -name '*.jpg' -exec cp -t "work/$STORY/$D" {} +
+          if [ "$MODE" = check ]; then
+            python - <<'P'
+          import sys, glob, av; sys.path.insert(0, ".claude/skills/blocky-story-video/scripts"); import sheet
+          t = [sheet.small(next(av.open(f).decode(video=0)), 360, 640) for f in sorted(glob.glob("work/*/frames-*/*.jpg"))]; sheet.save(t, "result/check.jpg", 5); print(len(t), "pictures")
+          P
+            cp "$(find pictures -name '*.jpg' | sort | head -1)" result/one-full-picture.jpg
+          else
+            python app/make_video.py "$STORY" --width "$W" --samples "$N"
+            cp stories/$STORY/$STORY.mp4 stories/$STORY/$STORY-*.srt stories/$STORY/$STORY-post.txt result/
+            python $SKILL/check_video.py "result/$STORY.mp4" --out result/check.jpg
+          fi
+      - uses: actions/upload-artifact@v7
+        with: {name: "${{ needs.prepare.outputs.mode == 'video' && 'finished-video' || 'check' }}", path: result, retention-days: 7}
