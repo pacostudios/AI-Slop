@@ -2,7 +2,7 @@
 
 python make_video.py [story folder name] [--preview SECONDS] [--silent] [--stills 1.0,5.5] [--voice-only] [--new-voice]
 """
-import argparse, hashlib, json, math, os, re, subprocess, sys, threading, time, traceback, warnings, wave
+import argparse, hashlib, json, math, os, re, subprocess, sys, threading, time, traceback, warnings, wave, functools
 from fractions import Fraction
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,6 +16,7 @@ ROOT = APP.parent
 WORK = ROOT / "work"
 MODEL = ROOT / "models" / "higgs-tts-3-4b"
 NARRATOR = ROOT / "narrator"
+HUSS = ROOT / "assets" / "audio" / "hus-hus-hus.mp3"  # the channel's own shout
 SOUNDS = (".wav", ".mp3", ".m4a", ".ogg", ".opus", ".aac", ".flac")
 CREDIT = "This audio was created with Boson AI's Higgs Audio - https://www.boson.ai/higgs-audio"
 RATE = 44100
@@ -222,6 +223,7 @@ def make_voice(story, folder, work, redo=False):
         key = (by if own else "", shift)
         if ready[i]:
             clips.append(trim(read_audio(ready[i]))); print(f"  line {i:02d}: using {ready[i].name}"); last.pop(by, None); continue
+        if line.get("huss"): clips.append(huss(line, float(people.get(by, {}).get("voice", 0)))); print(f"  line {i:02d}: using {HUSS.name}"); continue
         text, seed, before = spoken(line), int(line.get("seed", cfg.get("seed", 7))), last.get(by)  # before = this person's last line: (its words, its wav file)
         cache = work / "voice" / f"line{i:02d}-{hashlib.sha256(json.dumps([text, me_tag, me_words, seed, shift, before and before[0], TAKES, PICKER]).encode()).hexdigest()[:12]}.wav"
         if redo or not cache.exists():
@@ -249,7 +251,52 @@ def hits(count, every=0.3):
 
 
 def rhythm(line):
+    if line.get("huss"): return huss_beats(line["chant"])[0]
     return hits(line["chant"], float(line.get("every", 0.3)))
+
+
+def use_huss(story):
+    """Loud, quick "huss huss huss" lines play the channel's own recording. "huss": false keeps the AI voice; slow lines (whisper, crying) keep it too."""
+    for line in story["lines"]:
+        words = re.sub(r"[^\w\s\u0d00-\u0d7f]", " ", line["text"]).split()
+        fits = words and all(w == "ഹസ്" for w in words) and float(line.get("every", 0.3)) <= 0.4
+        line["huss"] = bool(HUSS.is_file() and fits and line.get("huss", True))
+        if line["huss"] and not line.get("chant"): line["chant"] = max(3, len(words)); line.setdefault("thump", False)
+
+
+@functools.lru_cache(None)
+def huss_parts():
+    """Finds the single shouts in the recording: (sound, where each starts)."""
+    x = trim(read_audio(HUSS)); hop = RATE // 200; e = level(x, hop); e = e / e.max(); at, low = [], True
+    for i, v in enumerate(e):
+        if low and v > 0.4: at.append(max(0, i - 4) * hop); low = False
+        elif v < 0.12: low = True
+    if len(at) < 3: raise SystemExit(f"{HUSS.name} needs at least three separate shouts.")
+    return x, at
+
+
+def huss_beats(count):
+    """When each shout starts, and which one it is; longer chants start the recording again."""
+    x, at = huss_parts(); n = len(at)
+    return [(at[i % n] - at[0] + i // n * (len(x) + RATE // 4)) / RATE for i in range(count)], [i % n for i in range(count)]
+
+
+def huss(line, shift=0.0):
+    """The recording for one line. Other people are higher or lower, a crowd is several people; every shout stays on its beat."""
+    x, at = huss_parts(); when, which = huss_beats(line["chant"]); ends = at[1:] + [len(x)]
+    out = np.zeros(int(chant_length(line) * RATE), np.float32); n = RATE // 250
+    crowd = ((1, 0, 1), (0.84, 0.02, 0.7), (1.19, 0.03, 0.7), (0.92, 0.045, 0.55), (1.3, 0.035, 0.45)) if line.get("many") else ((2 ** (shift / 12), 0, 1),)
+    for k, late, v in crowd:
+        for t, w in zip(when, which):
+            y = x[at[w]: min(ends[w], at[w] + int(RATE * 0.45))]; y = (resample(y, RATE * k) if k != 1 else y).copy()
+            y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n); q = int((t + late) * RATE); y = y[: len(out) - q]; out[q:q + len(y)] += y * v
+    return out / (1.8 if line.get("many") else 1)
+
+
+def chant_length(line):
+    """How long a chant line lasts. With the recording it is never shorter than the shouts, nor than the scene was planned."""
+    every = float(line.get("every", 0.3)); n = hits(line["chant"], every)[-1] + every + 0.04
+    return max(n, rhythm(line)[-1] + 0.32) if line.get("huss") else n
 
 
 def many(x):
@@ -361,7 +408,7 @@ def beat(timing, story, voice):
 
 def guess_lengths(story):
     """Rough speech lengths, for previews without a voice."""
-    return [rhythm(x)[-1] + float(x.get("every", 0.3)) + 0.04 if x.get("chant") else expected(x["text"]) * 0.88 for x in story["lines"]]
+    return [chant_length(x) if x.get("chant") else expected(x["text"]) * 0.88 for x in story["lines"]]
 
 
 def timeline(lengths, gaps):
@@ -616,11 +663,34 @@ def pick(name):
     return packs[int(n) - 1]
 
 
+def load(folder):
+    """Reads a story. A story with "join": [part folders] becomes one long story made of those parts."""
+    story = json.loads((folder / "story.json").read_text(encoding="utf-8-sig"))
+    if not story.get("join"): return story
+    parts, lines, people, looks = [], [], {}, {}
+    for name in story["join"]:
+        d = ROOT / "stories" / name
+        if not (d / "story.json").is_file(): raise SystemExit(f"Part not found: stories\\{name}")
+        q = json.loads((d / "story.json").read_text(encoding="utf-8-sig")); parts.append(d)
+        for k, c in q["characters"].items(): people.setdefault(k, {**c, "show": False}); looks[k] = c
+        clean = [{"at": 0, "dur": 0.01, "night": 0, "cold": 0, "rain": 0, "xmas": 0, "dark": 0, "fireworks": 0}]  # every part starts on an empty stage
+        clean += [{"at": 0, "prop": e["prop"], "show": False} for l in lines for e in l.get("do", []) if e.get("prop")]
+        for k in people:
+            c = q["characters"].get(k, {"show": False})
+            clean.append({"at": 0, "who": k, "place": c.get("pos", [0, 40]), "turn": c.get("turn", 0), "up": 0, "size": 1, "dur": 0.01, "pose": c.get("pose", "idle"), "face": c.get("face", "smile"), "show": c.get("show", True), "phone": c.get("phone", True), "hold": None, "trail": 0, "spark": 0, "smoke": 0, "rocket": 0, "tag": None})
+        q["lines"][0]["do"] = clean + q["lines"][0].get("do", []); lines += q["lines"]
+    first = json.loads((parts[0] / "story.json").read_text(encoding="utf-8-sig")); first.pop("outro", None)
+    return {**first, **story, "characters": people, "lines": lines, "parts": parts}
+
+
 def fingerprint(folder):
     """Changes when the script, pictures, sounds or recordings of a story change."""
     files = [folder / "story.json", *(f for d in ("images", "sounds", "voice") for f in sorted((folder / d).rglob("*")) if f.is_file())]
     h = hashlib.sha256()
     for f in files: h.update(f.relative_to(folder).as_posix().encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+    story = load(folder); use_huss(story)
+    for d in story.get("parts", []): h.update(fingerprint(d).encode())
+    if any(l["huss"] for l in story["lines"]): h.update(HUSS.read_bytes())
     return h.hexdigest()
 
 
@@ -672,16 +742,21 @@ def main():
 
 
 def make(folder, a):
-    story = json.loads((folder / "story.json").read_text(encoding="utf-8-sig"))
-    check(story, folder)
+    story = load(folder); parts = story.pop("parts", None)
+    check(story, folder); use_huss(story)
     work, out = WORK / folder.name, folder  # the video is saved next to its story
     work.mkdir(parents=True, exist_ok=True)
     print(f"Story: {folder.name}", flush=True)
     quiet = a.silent or bool(a.stills)
-    clips = [] if quiet else make_voice(story, folder, work, a.new_voice)
+    clips = []
+    if not quiet and parts:  # the same recordings as in the parts, so nothing is spoken twice
+        for d in parts:
+            q = load(d); check(q, d); use_huss(q); w = WORK / d.name; w.mkdir(parents=True, exist_ok=True); clips += make_voice(q, d, w, a.new_voice)
+    elif not quiet: clips = make_voice(story, folder, work, a.new_voice)
     timing = timeline(guess_lengths(story) if quiet else [len(c) / RATE for c in clips], [float(l.get("pause", story.get("voice", {}).get("gap", 0.12))) for l in story["lines"]])
     for line, l in zip(story["lines"], timing["lines"]):
         if line.get("chant"): l["hits"] = rhythm(line)
+    if story.get("outro"): timing["card"] = timing["duration"] - 0.6; timing["duration"] = timing["card"] + float(story["outro"].get("len", 3))  # the end card
     audio = mix(story, timing, clips, folder)
     lips = np.zeros(int(timing["duration"] * RATE) + RATE, np.float32)
     for c, l in zip(clips, timing["lines"]): i = int(l["start"] * RATE); lips[i:i + len(c)] = c / max(1e-4, float(np.percentile(np.abs(c), 99)))
@@ -689,6 +764,7 @@ def make(folder, a):
         write_wav(out / f"{folder.name}-voice.wav", audio); print(f"Voice saved: stories\\{folder.name}\\{folder.name}-voice.wav  ({timing['duration']:.0f} s)"); return
     small = bool(a.preview or a.stills)
     w, h, fps = (540, 960, 30) if small else (1080, 1920, 30)
+    if story.get("wide"): w, h = h, w  # for YouTube
     seconds = min(timing["duration"], a.preview or 1e9)
     job = {"story": story, "timing": timing, "width": w, "height": h, "fps": fps, "frames": math.ceil(seconds * fps),
            "stills": [float(x) for x in a.stills.split(",")] if a.stills else None, "captions": not a.no_captions,

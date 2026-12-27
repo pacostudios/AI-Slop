@@ -46,6 +46,9 @@ SHORT REEL STYLE (see 03-huss-biryani)
   In a line:
     by      who is speaking: the lips move with the voice
     chant   6 = repeat one short shout six times in rhythm (huss huss huss)
+            A line with only "ഹസ്! ഹസ്! ഹസ്!" plays the real recording
+            assets\audio\hus-hus-hus.mp3 (its own rhythm). The AI voice is used
+            when "every" is above 0.4 (whisper, crying) or with "huss": false
     around  background sound: party, night or crowd
     every   seconds between two shouts of a chant (0.3 short words, 0.72 "power")
     many    true = a whole crowd says it; "by" can then be a list of people
@@ -120,6 +123,34 @@ MORE FOR FUNNY SCENES (see 04-power-cut)
          "beard": "#ffffff", "partyHat": "#ff4f9a", "suitcase": true
   In a character: "villain": true = steel mask, green cloak, stethoscope
   "captionY": 0.73 at the top of story.json moves the captions down
+
+HEROES (see 21-one-minute-1, needs "look": "rich" and "sets": true)
+  In a character: "bolt" = colour of the lightning, makes it a hero. Also colours:
+         yoke, sash, hood, wings, cape, knot, gloves
+         "mask": "band #d8232f", "cowl #d3121f" or "full #0c0d11 #4ab4ff" (eye colour)
+         "holds": true = can hold things
+  who +  trail: 16 (lightning behind a runner, 0 = off)   spark: 1   smoke: 1
+         hold: "ice", "melt" or "tea"     poses hold, ready, halt
+         up: -2.5 = down in the pothole
+  no who "prop": pothole, finish, strike (lightning from the sky), "to": [x, 0, z, turn]
+         zap: "#9fd4ff" = a flash over the picture
+
+END CARD (last 3 seconds, see 21-one-minute-1)
+  At the top of story.json:
+  "outro": {"title": "ഭാഗം 2 കാണണോ?", "note": "ഭാഗം 2 പ്രൊഫൈലിൽ!", "len": 3}
+         also: like, follow (the words on the two buttons), name (channel name)
+
+NEW LOOK (see 21, 22 and 23): "look": "studio" and "sets": true
+  Round heads, real hair, a Kerala town at dusk, wet ground. Old stories keep "rich".
+  Places in this look: town square, Amma's house (x 31) and Thampanoor bus stand (x -130).
+  Also in a character: "cuffs" = colour of the wrist guards, "lashes": true
+  no who "cold": 1 = the frozen town turns blue, 0 = normal
+         "prop": "seat" = Amma's chair and two glasses of tea
+
+FULL VIDEO from parts (see 24-one-minute-full/story.json)
+  "join": ["21-one-minute-1", "22-one-minute-2"]  = the part folders, in order
+  "wide": true = lying picture for YouTube, leave it out for a standing one
+  "outro" = the end card. The end cards of the parts are left out.
 
 PLACES: town square [0, 0], party [-8, -2], goal [18, -4],
         tea shop [-13, -8], phone shop [9, -8],
