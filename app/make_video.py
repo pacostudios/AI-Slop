@@ -2,7 +2,7 @@
 
 python make_video.py [story folder name] [--preview SECONDS] [--silent] [--stills 1.0,5.5] [--voice-only] [--new-voice]
 """
-import argparse, hashlib, json, math, os, re, subprocess, sys, threading, time, traceback, warnings, wave, functools
+import shutil, tempfile, argparse, hashlib, json, math, os, re, subprocess, sys, threading, time, traceback, warnings, wave, functools
 from fractions import Fraction
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -571,7 +571,8 @@ def pan(x, p):
 
 
 def band(x, lo, hi):
-    f = np.fft.rfftfreq(len(x), 1 / RATE); g = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4); return np.fft.irfft(np.fft.rfft(x) * g, len(x))
+    n = -(-len(x) // 65536) * 65536 if len(x) > 400000 else len(x)  # a round length: many times faster for a long story
+    f = np.fft.rfftfreq(n, 1 / RATE); g = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4); return np.fft.irfft(np.fft.rfft(x, n) * g, n)[: len(x)]
 
 
 def room(x, kind):
@@ -703,7 +704,7 @@ TYPES = {".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".
 class Studio:
     """Serves the 3D page on this PC only, and collects the finished frames."""
     def __init__(self, job, folder, on_frame):
-        self.finished, self.error, self.count, self.last = threading.Event(), None, 0, time.time()
+        self.finished, self.error, self.count, self.last, self.opened = threading.Event(), None, 0, time.time(), False
         me = self
 
         class H(BaseHTTPRequestHandler):
@@ -715,6 +716,7 @@ class Studio:
             def do_GET(self):
                 p = unquote(urlparse(self.path).path)
                 if p == "/api/job":
+                    me.opened, me.last = True, time.time()
                     return self.reply(200, json.dumps(job).encode(), "application/json")
                 base, rel = (folder, p[7:]) if p.startswith("/story/") else (APP / "web", p.lstrip("/") or "index.html")
                 f = (base / rel).resolve()
@@ -751,23 +753,52 @@ def find_browser():
     raise SystemExit("Microsoft Edge was not found. Install Edge or Chrome, then try again.")
 
 
+def leash(p):
+    """Closing this window also closes the hidden browser. A forgotten one would block the next video."""
+    try:
+        import ctypes
+        from ctypes import wintypes as w
+        class Basic(ctypes.Structure): _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("flags", w.DWORD), ("c", ctypes.c_size_t), ("d", ctypes.c_size_t), ("e", w.DWORD), ("f", ctypes.c_size_t), ("g", w.DWORD), ("h", w.DWORD)]
+        class Limits(ctypes.Structure): _fields_ = [("basic", Basic), ("io", ctypes.c_uint64 * 6), ("m", ctypes.c_size_t * 4)]
+        k = ctypes.WinDLL("kernel32", use_last_error=True); k.CreateJobObjectW.restype = w.HANDLE; k.CreateJobObjectW.argtypes = [ctypes.c_void_p, w.LPCWSTR]
+        k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]; k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
+        job, x = k.CreateJobObjectW(None, None), Limits(); x.basic.flags = 0x2000  # everything in the job ends when this program ends
+        k.SetInformationJobObject(job, 9, ctypes.byref(x), ctypes.sizeof(x)); k.AssignProcessToJobObject(job, int(p._handle))
+        return job
+    except Exception: return None  # only a comfort: drawing works without it
+
+
 def render(job, folder, on_frame):
     s = Studio(job, folder, on_frame)
-    exe = find_browser()
-    p = subprocess.Popen([str(exe), "--headless=new", f"--user-data-dir={WORK / 'browser'}", "--no-first-run", "--no-default-browser-check",
-                          "--disable-extensions", "--disable-sync", "--disable-background-networking", "--ignore-gpu-blocklist", "--mute-audio",
-                          "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--window-size=800,900", s.url],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    exe = find_browser(); WORK.mkdir(parents=True, exist_ok=True)
+    for old in WORK.glob("browser-*"):  # left by a window that was closed, at least a day ago
+        if time.time() - old.stat().st_mtime > 86400: shutil.rmtree(old, ignore_errors=True)
     total, shown, t0 = len(job["stills"] or range(job["frames"])), 0, time.time()
     try:
-        while not s.finished.wait(1):
-            if s.count - shown >= 150:
-                shown = s.count; print(f"  {shown} of {total} frames, about {(total - shown) * (time.time() - t0) / shown:.0f} s left", flush=True)
-            if time.time() - s.last > 120: s.error = "The 3D page stopped answering for 2 minutes."; break
-    finally:
-        # stops only the browser started here, with its own profile
-        subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
-        s.server.shutdown()
+        for go in range(3):  # its own browser folder every time, so an older browser can never be in the way
+            home = Path(tempfile.mkdtemp(prefix="browser-", dir=WORK)); began = s.last = time.time()
+            p = subprocess.Popen([str(exe), "--headless=new", f"--user-data-dir={home}", "--no-first-run", "--no-default-browser-check",
+                                  "--disable-extensions", "--disable-sync", "--disable-background-networking", "--ignore-gpu-blocklist", "--mute-audio",
+                                  "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--window-size=800,900", s.url],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            held = leash(p)
+            try:
+                while not s.finished.wait(1):
+                    if not s.opened and (p.poll() is not None or time.time() - began > 60): break
+                    if s.count - shown >= 150:
+                        shown = s.count; print(f"  {shown} of {total} frames, about {(total - shown) * (time.time() - t0) / shown:.0f} s left", flush=True)
+                    if time.time() - s.last > 120: s.error = "The 3D page stopped answering for 2 minutes."; break
+            finally:
+                # stops only the browser started here, with its own folder
+                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+                for _ in range(10):
+                    shutil.rmtree(home, ignore_errors=True)
+                    if not home.exists(): break
+                    time.sleep(0.3)
+            if s.opened or s.error: break
+            print("  The hidden browser did not open the page" + (", trying again..." if go < 2 else "."), flush=True)
+        else: s.error = "The hidden browser did not start. Restart the PC and try again."
+    finally: s.server.shutdown()
     if s.error: raise SystemExit("Drawing failed: " + s.error)
     if s.count != total: raise SystemExit(f"Drawing stopped early: {s.count} of {total} frames.")
 
@@ -966,6 +997,7 @@ def make(folder, a):
     for line, l in zip(story["lines"], timing["lines"]):
         if line.get("chant"): l["hits"] = rhythm(line)
     if story.get("outro"): timing["card"] = timing["duration"] - 0.6; timing["duration"] = timing["card"] + float(story["outro"].get("len", 3))  # the end card
+    if not a.stills: print("Mixing the sound. This can take a few minutes without a new line, please wait...", flush=True)
     audio = mix(story, timing, clips, folder)
     lips = np.zeros(int(timing["duration"] * RATE) + RATE, np.float32)
     for c, l in zip(clips, timing["lines"]): i = int(l["start"] * RATE); lips[i:i + len(c)] = c / max(1e-4, float(np.percentile(np.abs(c), 99)))
