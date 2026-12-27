@@ -152,6 +152,15 @@ BACKGROUND MUSIC: assets/audio/bgm.mp3 plays in every story, quiet under the voi
   "bgm": 0 in one line = silence in that line (good for a sad moment)
   To change the tune, put another bgm.mp3 in assets/audio
 
+WIDE SOUND (see 09-marks): "sound": "wide" in a story
+  Voices and sounds come from where people stand, each place has its own quiet
+  background and echo, and the music lies around the voices.
+  "hush": [0, 1] in a line = the music stops for the whole line, [0, 0.45] = only the
+  start of it. The music comes back with its first beat. Good before a punchline.
+  "sfx": "boom" = a big drum. "way": -1 next to a "whoosh" = it flies right to left.
+
+CAMERA DISTANCE for the whole story: "back": 1.35 = 35% further away, leave it out for normal
+
 VIDEO LIST.xlsx: write Yes under Live when a video is posted, save, close and push
   Live videos are not made again by "3 - MAKE ALL VIDEOS" and "4 - MAKE ONE MINUTE".
   "MAKE THIS VIDEO" in a story folder still makes that story.

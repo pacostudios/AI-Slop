@@ -26,19 +26,19 @@ os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONUTF8="
 
 
 # ---------- voice ----------
-def read_audio(path, rate=RATE):
+def read_audio(path, rate=RATE, wide=False):
     import av
     with av.open(str(path)) as f:
-        rs = av.AudioResampler(format="flt", layout="mono", rate=rate)
+        rs = av.AudioResampler(format="flt", layout="stereo" if wide else "mono", rate=rate)
         parts = [o.to_ndarray().ravel() for fr in f.decode(audio=0) for o in rs.resample(fr)]
         parts += [o.to_ndarray().ravel() for o in rs.resample(None)]
-    return np.concatenate(parts).astype(np.float32)
+    x = np.concatenate(parts).astype(np.float32); return x.reshape(-1, 2) if wide else x
 
 
 def write_wav(path, x):
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+        w.setnchannels(x.ndim); w.setsampwidth(2); w.setframerate(RATE)
         w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
 
 
@@ -378,14 +378,16 @@ def air(x, amount=0.05):
 BGM = ROOT / "assets" / "audio" / "bgm.mp3"
 
 
-def tune(timing, story, voice):
+def tune(timing, story, voice, x=None, marks=()):
     """The channel's own music, quiet under the voice. "bgm": 0.5 in a story = half as loud, 0 = none. The same in one line changes that line."""
     k = float(story.get("bgm", 1))
     if not k or not BGM.is_file(): return 0
-    x, n, B = read_audio(BGM), len(voice), int(RATE * 25.6); f = int(RATE * 0.03)  # 5 rounds of 5.12 s, then from the top
+    x, n, B = read_audio(BGM) if x is None else x, len(voice), int(RATE * 25.6); f = int(RATE * 0.03)  # 5 rounds of 5.12 s, then from the top
     if len(x) < B + f: B = len(x) - f
     ring = x[:B].copy(); w = np.linspace(0, 1, f); ring[:f] = ring[:f] * w + x[B:B + f] * (1 - w)
     m = np.resize(ring, n); m[: min(B, n)][:f] = x[: min(f, n)]
+    for a, b in marks: m[b:] = np.resize(ring, n)[: max(0, n - b)]  # back in with the first beat
+    for a, b in marks: q = min(int(RATE * 0.05), b - a); m[a:a + q] *= np.linspace(1, 0, q)[: len(m[a:a + q])]; m[a + q:b] = 0
     env = np.ones(n, np.float32)
     for line, l in zip(story["lines"], timing["lines"]): env[int(l["start"] * RATE): int(l["end"] * RATE)] = float(line.get("bgm", 1))
     at = np.arange(-(-n // 240)) * 240; soft = np.ones(151) / 151; slow = np.convolve(np.pad(env[at], 75, "edge"), soft, "valid")
@@ -452,6 +454,8 @@ def effect(kind, folder):
         t = T(0.14); return 0.5 * np.sin(2 * np.pi * (320 * t + 1500 * t * t)) * np.exp(-t * 26)
     if kind in ("down", "powerdown"):
         s = 0.7 if kind == "down" else 1.2; t = T(s); return 0.33 * np.sin(2 * np.pi * (520 * t - 440 / s / 2 * t * t)) * (1 - t / s)
+    if kind == "boom":  # a big drum for a punchline
+        t = T(1.1); n = np.convolve(r.normal(size=len(t)), np.ones(50) / 50, "same"); return 0.95 * np.sin(2 * np.pi * (46 * t + 2.4 * (1 - np.exp(-t * 26)))) * np.exp(-t * 4.2) + 0.9 * n * np.exp(-t * 11)
     if kind == "whoosh":
         t = T(0.55); n = np.convolve(r.normal(size=len(t)), np.ones(24) / 24, "same"); return 0.9 * n * np.sin(np.pi * t / 0.55) ** 2
     if kind == "ring":
@@ -510,7 +514,139 @@ def around(kind, start, n):
     return x.astype(np.float32)
 
 
+# ---------- wide sound: "sound": "wide" in a story ----------
+PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60))
+
+
+def walk(story, timing):
+    """Where everybody is and what the camera sees: [start sample, place, function that tells left (-1) or right (1)]."""
+    cast = story.get("characters", {}); pos = {k: list(c.get("pos", [0, 0])) for k, c in cast.items()}; turn = {k: float(c.get("turn") or 0) for k, c in cast.items()}
+    out = []
+    for line, l in zip(story["lines"], timing["lines"]):
+        when = lambda e: l["voiceEnd"] if e.get("at") == "end" else l["start"] + float(e.get("at", 0)) * (l["end"] - l["start"])
+        steps = sorted([(when(e), 0, e) for e in line.get("do", [])] + [(when(s), 1, s) for s in line.get("shots", [])], key=lambda q: q[:2])
+        for t, shot, e in steps:
+            if not shot:
+                who = e.get("who") or []; who = list(cast) if who == "all" else [who] if isinstance(who, str) else who
+                for w in who:
+                    if w not in pos: continue
+                    to = e.get("place", e.get("to"))
+                    if to: pos[w] = list(to[:2])
+                    if "turn" in e: turn[w] = float(e["turn"])
+                continue
+            on = e.get("on", "")
+            x, z = on if isinstance(on, list) else pos.get(on, [0, 0]); a = math.radians((0 if isinstance(on, list) else e.get("fixed", turn.get(on, 0))) + e.get("yaw", 18))
+            d = float(e.get("dist") or {"face": 8.6, "close": 10, "medium": 12.5, "full": 16, "low": 10, "top": 20, "prop": 6.2}.get(e.get("cam", "medium"), 19.5)) * float(story.get("back", 1))
+            def side(w, here={k: tuple(v) for k, v in pos.items()}, x=x, z=z, a=a, d=d):
+                if w not in here: return 0.0
+                u, v = here[w][0] - x, here[w][1] - z; deep = d - (u * math.sin(a) + v * math.cos(a))
+                return float(np.clip((u * math.cos(a) - v * math.sin(a)) / (max(deep, 2) * (0.6 if story.get("wide") else 0.2)), -1, 1))
+            out.append((int(t * RATE), next((n for n, px, pz in PLACES if abs(x - px) < 45 and abs(z - pz) < 45), "town"), side))
+    return out or [(0, "town", lambda w: 0.0)]
+
+
+def glide(n, steps, ms=40):
+    """A value that changes at some moments, without clicks. steps: (sample, value)."""
+    v = np.zeros(n, np.float32)
+    for i, x in steps: v[max(0, i):] = x
+    k = max(1, int(RATE * ms / 1000)); c = np.cumsum(np.pad(v.astype(np.float64), (k // 2 + 1, k), "edge")); return ((c[k:k + n] - c[:n]) / k).astype(np.float32)
+
+
+def pan(x, p):
+    """Mono to left and right with the same power. p: -1 left, 0 middle, 1 right."""
+    a = (np.clip(p, -1, 1) + 1) * np.pi / 4; return np.stack([x * np.cos(a), x * np.sin(a)], 1).astype(np.float32) * 1.4142
+
+
+def band(x, lo, hi):
+    f = np.fft.rfftfreq(len(x), 1 / RATE); g = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4); return np.fft.irfft(np.fft.rfft(x) * g, len(x))
+
+
+def room(x, kind):
+    """The echo of a place. x: left and right."""
+    wet, sec, dark, first = {"home": (0.20, 0.32, 3800, 5), "hall": (0.26, 0.8, 3200, 14), "moon": (0.22, 1.3, 1800, 25), "fort": (0.15, 0.6, 3600, 17), "beach": (0.05, 0.2, 3000, 20)}.get(kind, (0.10, 0.42, 3400, 13))
+    n = int(RATE * sec); t = np.arange(n) / RATE; r = np.random.default_rng(11); m = 1 << (len(x) + n).bit_length(); out = np.zeros_like(x); mid = x.mean(1)
+    for c in (0, 1):  # a little different left and right: that is what makes it feel wide
+        h = band(r.normal(size=n), 220, dark) * np.exp(-t * 6.9 / sec); h[: int(RATE * first / 1000)] = 0; h *= 0.8 / np.sqrt((h ** 2).sum())
+        for k in range(4): h[int(RATE * first / 1000 * (1 + k * 0.7 + 0.13 * c))] += 0.35 * 0.7 ** k
+        out[:, c] = np.fft.irfft(np.fft.rfft(0.7 * mid + 0.3 * x[:, c], m) * np.fft.rfft(h, m), m)[: len(x)] * wet
+    return out
+
+
+def scenery(kind, n):
+    """The quiet sound of a place, left and right."""
+    r, t = np.random.default_rng(21), np.arange(n) / RATE; out = np.zeros((n, 2), np.float32)
+    slow = lambda every, lo=0.0: np.interp(t, np.arange(0, t[-1] + 2 * every, every), r.uniform(lo, 1, int(t[-1] / every) + 3)[: len(np.arange(0, t[-1] + 2 * every, every))])
+    def cricket(f, every, on, rate, v, p):
+        b = (t + p) % every; gate = np.clip(np.minimum(b, on - b) * 60, 0, 1) * (0.5 + 0.5 * np.sin(2 * np.pi * rate * t)) ** 2
+        return pan(v * np.sin(2 * np.pi * f * t) * gate * (0.55 + 0.45 * slow(2.3)), p)
+    def far_people(v):
+        for p in (-0.9, -0.4, 0.5, 0.95):  # words that cannot be understood
+            f0 = r.uniform(110, 230); f = f0 * (1 + 0.12 * (slow(0.35) - 0.5)); s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / RATE)) * 0.5 + 0.35 * r.normal(size=n)
+            out[:] += pan(v * band(s, 350, 1100) * np.clip(slow(0.13) * 1.6 - 0.5, 0, 1) * np.clip(slow(1.9) * 2 - 0.7, 0, 1), p)
+    def wind(v, hi):
+        for c in (0, 1): w = band(r.normal(size=n), 60, hi); out[:, c] += v * w / np.sqrt((w ** 2).mean()) * (0.6 + 0.4 * slow(3.1))
+    if kind == "home":
+        wind(0.0035, 260); out[:] += cricket(3900, 1.1, 0.4, 27, 0.0022, 0.8)  # crickets outside the window
+        b = t % 1.0; tick = np.where((t % 2) < 1, 2300, 1900); out[:] += pan(0.05 * np.sin(2 * np.pi * tick * t) * np.exp(-b * 130), -0.6)  # the wall clock
+    elif kind == "beach":
+        for c, q in ((0, 0.0), (1, 1.4)): w = band(r.normal(size=n), 120, 2600); out[:, c] += 0.035 * w / np.sqrt((w ** 2).mean()) * (0.25 + 0.75 * np.clip(np.sin(2 * np.pi * (t + q) / 7.5), 0, 1) ** 1.5)
+    elif kind == "moon": out[:] += pan(0.012 * (np.sin(2 * np.pi * 55 * t) + 0.6 * np.sin(2 * np.pi * 82.7 * t)) * (0.6 + 0.4 * slow(4)), 0)
+    elif kind == "hall": wind(0.005, 300)
+    else:
+        wind(0.005, 420); far_people(0.04 if kind == "bus" else 0.026)
+        out[:] += cricket(4300, 0.9, 0.42, 31, 0.011, -0.75) + cricket(4720, 1.27, 0.5, 26, 0.008, 0.85) + cricket(3650, 2.1, 0.7, 22, 0.005, 0.2)
+        if kind == "bus": out[:] += pan(0.012 * np.tanh(2 * np.sin(2 * np.pi * 47 * t + 0.6 * np.sin(2 * np.pi * 11 * t))), 0.5)
+    return out
+
+
+def hush_marks(story, timing):
+    """"hush": [0, 1] in a line = the music stops dead for that part of the line and comes back with its first beat."""
+    out = []
+    for line, l in zip(story["lines"], timing["lines"]):
+        if line.get("hush"): a, b = line["hush"]; out.append(tuple(int((l["start"] + q * (l["end"] - l["start"])) * RATE) for q in (a, b)))
+    return out
+
+
+def wide_mix(story, timing, clips, folder):
+    """Voices and sounds stand where they are in the picture, every place has its own air and echo, and the music lies around the voices."""
+    n = int(timing["duration"] * RATE) + RATE * 2; dry = np.zeros((n, 2), np.float32); voice = np.zeros(n, np.float32); flat = np.zeros((n, 2), np.float32)
+    shots = walk(story, timing); place = lambda ms, name: glide(n, [(0, float(shots[0][1] == name))] + [(i, float(p == name)) for i, p, _ in shots], ms)
+    def put(bus, s, x): x = x[: max(0, n - s)]; bus[s:s + len(x)] += x
+    clips = [punch(c, story.get("voice", {}).get("style") == "talk") for c in clips]; loud = [max(1e-4, float(np.sqrt(np.mean(c ** 2)))) for c in clips]
+    for line, c, l, v in zip(story["lines"], clips, timing["lines"], loud):
+        c = c / v * 0.17 * float(np.clip((v / np.median(loud)) ** 0.5, 0.75, 1.3)) * float(line.get("loud", 1.45 if line.get("chant") else 1)); s = int(l["start"] * RATE); put(voice, s, c)
+        by = line.get("by", ""); by = by if isinstance(by, str) else "+"
+        if line.get("many"):  # the crowd stands from left to right
+            put(dry, s, pan(c * 0.8, 0))
+            for k, late, p in ((0.94, 0.021, -0.9), (1.07, 0.034, 0.9), (0.88, 0.055, -0.45), (1.13, 0.047, 0.5)): put(dry, s + int(late * RATE), pan(resample(c, RATE * k).astype(np.float32) * 0.36, p))
+        else:
+            where = [(i - s, 0.42 * f(by)) for i, _, f in shots]; put(dry, s, pan(c, glide(len(c), [q for q in where if q[0] < len(c)] or [(0, 0.0)], 60)))
+    for line, l in zip(story["lines"], timing["lines"]):
+        i, m = int(l["start"] * RATE), int((l["end"] - l["start"]) * RATE)
+        if line.get("around"): put(flat, i, pan(around(line["around"], l["start"], m), 0))
+        for t in l.get("hits", []) if line.get("thump", True) else []: put(flat, i + int(t * RATE), pan(effect("kick", folder) * 0.32, 0))
+        for e in line.get("do", []):
+            if "sfx" not in e: continue
+            x = effect(e["sfx"], folder) * 0.45; s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
+            if e["sfx"] in ("whoosh", "rocket"): p = np.linspace(-0.85, 0.85, len(x)) * float(e.get("way", 1))  # flies past; "way": -1 = from right to left
+            else: w = e.get("who"); p = 0.6 * [f for i, _, f in shots if i <= s + 9][-1](w) if isinstance(w, str) and any(i <= s + 9 for i, _, _ in shots) else 0
+            put(dry, s, pan(x, p))
+    out = dry + flat; marks = hush_marks(story, timing)
+    still = 1 + 0.9 * glide(n, [q for a, b in marks for q in ((a, 1.0), (b, 0.0))], 200)[:, None]  # crickets come forward when the music stops
+    for name in sorted({p for _, p, _ in shots}):
+        k = place(20, name)[:, None]; out += room(dry * k, name) + scenery(name, n) * place(250, name)[:, None] * still * {"town": 1.8, "fort": 1.8, "home": 1.6, "hall": 1.6}.get(name, 1)
+    if story.get("bgm", 1) and BGM.is_file():
+        lr = read_audio(BGM, wide=True); mid, side = lr.mean(1), (lr[:, 0] - lr[:, 1]) / 2; q = int(RATE * 0.011)
+        extra = band(np.concatenate([np.zeros(q, np.float32), mid[:-q]]), 350, 9000).astype(np.float32); side = 1.2 * side + 0.45 * extra  # goes away in mono, so a phone speaker still gets the full tune
+        m, d = tune(timing, story, voice, mid, marks), tune(timing, story, voice, side, marks); out += np.stack([m + d, m - d], 1)
+    b = beat(timing, story, voice)
+    if not np.isscalar(b): out += pan(b, 0)
+    end = int(timing["duration"] * RATE); q = int(RATE * 0.5); out[end - q:end] *= np.linspace(1, 0, q)[:, None]
+    return np.tanh(out[:end] * 1.25).astype(np.float32)
+
+
 def mix(story, timing, clips, folder):
+    if story.get("sound") == "wide": return wide_mix(story, timing, clips, folder)
     a = np.zeros(int(timing["duration"] * RATE) + RATE * 2, np.float32)
     talk = story.get("voice", {}).get("style") == "talk"
     clips = [punch(c, talk) for c in clips]
@@ -633,7 +769,7 @@ class Encoder:
         rs = self.av.AudioResampler(format="fltp", layout="stereo", rate=48000)
         pts = 0
         for s in range(0, len(audio), RATE):
-            fr = self.av.AudioFrame.from_ndarray(audio[None, s:s + RATE].astype(np.float32), format="flt", layout="mono")
+            fr = self.av.AudioFrame.from_ndarray(audio[s:s + RATE].reshape(1, -1).astype(np.float32), format="flt", layout="stereo" if audio.ndim == 2 else "mono")
             fr.sample_rate, fr.pts = RATE, pts; pts += fr.samples
             for o in rs.resample(fr):
                 for p in self.a.encode(o): self.f.mux(p)

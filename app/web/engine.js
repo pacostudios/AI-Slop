@@ -911,7 +911,7 @@ function aim(shot, t, st) {
   if (Array.isArray(shot.on)) [x, z] = shot.on;
   else { const s = st[shot.on]; sc = (cast[shot.on].c.scale || 1) * (shot.grow === false ? 1 : s.size); x = s.x; z = s.z; up = s.y; turn = shot.fixed === undefined ? s.turn : shot.fixed; }
   const k = clamp((t - shot.t) / Math.max(0.01, shot.end - shot.t)), push = shot.push ?? 0.08;
-  const d = (shot.dist || d0) * (1 - push * ease(k)), a = THREE.MathUtils.degToRad(turn + (shot.yaw ?? 18) + (shot.orbit || 0) * ease(k));
+  const d = (shot.dist || d0) * (story.back || 1) * (1 - push * ease(k)), a = THREE.MathUtils.degToRad(turn + (shot.yaw ?? 18) + (shot.orbit || 0) * ease(k));
   camera.position.set(x + Math.sin(a) * d, up + (shot.height ?? cy) * sc, z + Math.cos(a) * d);
   camera.fov = shot.fov || fov;
   camera.lookAt(x, up + (shot.look ?? ly) * sc, z);
