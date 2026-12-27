@@ -1088,7 +1088,7 @@ def make(folder, a):
     if a.voice_only:
         write_wav(out / f"{folder.name}-voice.wav", audio); print(f"Voice saved: stories\\{folder.name}\\{folder.name}-voice.wav  ({timing['duration']:.0f} s)"); return
     small = bool(a.preview or a.stills)
-    w, h, fps = (540, 960, 30) if small else (1080, 1920, 30)
+    w, h, fps = (540, 960, 30) if small and not (a.stills and a.width == 1080) else (1080, 1920, 30)
     if not small and (a.width or on_cpu() or share): w = a.width or 720; h = w * 16 // 9  # without a graphics card a lighter picture, unless asked otherwise
     if story.get("film") and (a.samples or ((on_cpu() or share) and not a.stills)): story["film"]["samples"] = a.samples or 2
     if story.get("wide"): w, h = h, w  # for YouTube
