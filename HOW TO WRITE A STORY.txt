@@ -172,6 +172,12 @@ FULL VIDEO from parts (see 24-one-minute-full/story.json)
   "wide": true = lying picture for YouTube, leave it out for a standing one
   "outro" = the end card. The end cards of the parts are left out.
 
+POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": "studio" and "sets": true
+  Places: Kochi street [-250, 0], ceremony hall [300, 300] (statue at the far end, students touch the stone at [300, 288])
+  who +  spark: 1 = shows the power. In a character: "power": fire, ice, speed or dead   "mosquito": true
+  no who statue 0-1 (its eyes light up)   swarm 0-1 (red eyes)   cheer 0-1 (the crowd jumps)   empty 1 = no students
+  sfx buzz, swarm, slap, fire
+
 PLACES: town square [0, 0], party [-8, -2], goal [18, -4],
         tea shop [-13, -8], phone shop [9, -8],
         bus stop [-21, -3], Grandma's house [31, 0]

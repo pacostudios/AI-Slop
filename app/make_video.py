@@ -456,6 +456,13 @@ def effect(kind, folder):
         s = 0.7 if kind == "down" else 1.2; t = T(s); return 0.33 * np.sin(2 * np.pi * (520 * t - 440 / s / 2 * t * t)) * (1 - t / s)
     if kind == "boom":  # a big drum for a punchline
         t = T(1.1); n = np.convolve(r.normal(size=len(t)), np.ones(50) / 50, "same"); return 0.95 * np.sin(2 * np.pi * (46 * t + 2.4 * (1 - np.exp(-t * 26)))) * np.exp(-t * 4.2) + 0.9 * n * np.exp(-t * 11)
+    if kind in ("buzz", "swarm"):  # one mosquito, or thousands of them coming closer
+        t = T(2.4 if kind == "buzz" else 3.6); wing = lambda f, p: np.tanh(2.2 * np.sin(2 * np.pi * (f * t + 9 * np.sin(2 * np.pi * 0.9 * t + p) / 6.3 + 0.5 * np.sin(2 * np.pi * 5.3 * t + p))))
+        if kind == "buzz": return 0.2 * wing(560, 0) * (0.35 + 0.65 * np.sin(np.pi * t / 1.2) ** 2) * np.minimum(1, t * 12) * np.minimum(1, (2.4 - t) * 6)
+        return 0.6 * sum(wing(f, f) for f in r.uniform(380, 760, 14)) / 14 * (t / 3.6) ** 1.5 * np.minimum(1, (3.6 - t) * 5)
+    if kind == "slap": t = T(0.16); return 1.1 * r.normal(size=len(t)) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40)
+    if kind == "fire":
+        t = T(1.5); n = r.normal(size=len(t)); low = np.convolve(n, np.ones(60) / 60, "same"); return (3.2 * low + 0.5 * n * (r.random(len(t)) > 0.992)) * np.minimum(1, t * 14) * np.exp(-t * 1.6)
     if kind == "whoosh":
         t = T(0.55); n = np.convolve(r.normal(size=len(t)), np.ones(24) / 24, "same"); return 0.9 * n * np.sin(np.pi * t / 0.55) ** 2
     if kind == "ring":
@@ -515,7 +522,7 @@ def around(kind, start, n):
 
 
 # ---------- wide sound: "sound": "wide" in a story ----------
-PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60))
+PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300))
 
 
 def walk(story, timing):
@@ -563,7 +570,7 @@ def band(x, lo, hi):
 
 def room(x, kind):
     """The echo of a place. x: left and right."""
-    wet, sec, dark, first = {"home": (0.20, 0.32, 3800, 5), "hall": (0.26, 0.8, 3200, 14), "moon": (0.22, 1.3, 1800, 25), "fort": (0.15, 0.6, 3600, 17), "beach": (0.05, 0.2, 3000, 20)}.get(kind, (0.10, 0.42, 3400, 13))
+    wet, sec, dark, first = {"home": (0.20, 0.32, 3800, 5), "hall": (0.26, 0.8, 3200, 14), "ceremony": (0.24, 1.25, 3400, 22), "kochi": (0.09, 0.4, 3400, 15), "moon": (0.22, 1.3, 1800, 25), "fort": (0.15, 0.6, 3600, 17), "beach": (0.05, 0.2, 3000, 20)}.get(kind, (0.10, 0.42, 3400, 13))
     n = int(RATE * sec); t = np.arange(n) / RATE; r = np.random.default_rng(11); m = 1 << (len(x) + n).bit_length(); out = np.zeros_like(x); mid = x.mean(1)
     for c in (0, 1):  # a little different left and right: that is what makes it feel wide
         h = band(r.normal(size=n), 220, dark) * np.exp(-t * 6.9 / sec); h[: int(RATE * first / 1000)] = 0; h *= 0.8 / np.sqrt((h ** 2).sum())
@@ -591,7 +598,12 @@ def scenery(kind, n):
     elif kind == "beach":
         for c, q in ((0, 0.0), (1, 1.4)): w = band(r.normal(size=n), 120, 2600); out[:, c] += 0.035 * w / np.sqrt((w ** 2).mean()) * (0.25 + 0.75 * np.clip(np.sin(2 * np.pi * (t + q) / 7.5), 0, 1) ** 1.5)
     elif kind == "moon": out[:] += pan(0.012 * (np.sin(2 * np.pi * 55 * t) + 0.6 * np.sin(2 * np.pi * 82.7 * t)) * (0.6 + 0.4 * slow(4)), 0)
-    elif kind == "hall": wind(0.005, 300)
+    elif kind in ("hall", "ceremony"): wind(0.005, 300)
+    elif kind == "kochi":  # engines everywhere and somebody always on the horn
+        wind(0.012, 300); far_people(0.02)
+        for f, p in ((41, -0.8), (53, 0.7), (67, 0.1)): out[:] += pan(0.012 * np.tanh(2 * np.sin(2 * np.pi * f * t + 0.8 * np.sin(2 * np.pi * f / 5 * t))) * (0.4 + 0.6 * slow(1.7)), p)
+        for k in range(int(t[-1] / 1.3) + 1):
+            f, at, s = r.choice((370, 415, 440, 523)), k * 1.3 + r.uniform(0, 0.8), r.choice((0.12, 0.2, 0.45)); g = np.clip(np.minimum(t - at, at + s - t) * 70, 0, 1); out[:] += pan(0.02 * np.tanh(2 * (np.sin(2 * np.pi * f * t) + 0.7 * np.sin(2 * np.pi * f * 1.26 * t))) * g, r.uniform(-1, 1))
     else:
         wind(0.005, 420); far_people(0.04 if kind == "bus" else 0.026)
         out[:] += cricket(4300, 0.9, 0.42, 31, 0.011, -0.75) + cricket(4720, 1.27, 0.5, 26, 0.008, 0.85) + cricket(3650, 2.1, 0.7, 22, 0.005, 0.2)
@@ -632,6 +644,7 @@ def wide_mix(story, timing, clips, folder):
             if "sfx" not in e: continue
             x = effect(e["sfx"], folder) * 0.45; s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
             if e["sfx"] in ("whoosh", "rocket"): p = np.linspace(-0.85, 0.85, len(x)) * float(e.get("way", 1))  # flies past; "way": -1 = from right to left
+            elif e["sfx"] == "buzz": p = 0.9 * np.sin(np.arange(len(x)) / RATE * 4.2) * float(e.get("way", 1))  # from ear to ear
             else: w = e.get("who"); p = 0.6 * [f for i, _, f in shots if i <= s + 9][-1](w) if isinstance(w, str) and any(i <= s + 9 for i, _, _ in shots) else 0
             put(dry, s, pan(x, p))
     out = dry + flat; marks = hush_marks(story, timing)

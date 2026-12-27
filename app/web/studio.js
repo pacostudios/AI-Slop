@@ -1,6 +1,6 @@
 // The "studio" look: round heads with real eyes, sculpted hair, cloth, a Kerala town at dusk and wet ground that mirrors everything.
 // engine.js loads this file only for stories with "look": "studio".
-export default ({ THREE, renderer, scene, camera, story, W, H, keep, old = [], rooms = [], movers, sun, sky: fill }) => {
+export default ({ THREE, renderer, scene, camera, story, W, H, keep, old = [], rooms = [], movers, sun, sky: fill, series }) => {
 const PI = Math.PI, lamps = [], areas = []; let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const mat = (color, o = {}) => { const { clearcoat, clearcoatRoughness, sheen, sheenColor, sheenRoughness, ...q } = o; return new THREE.MeshStandardMaterial({ color, roughness: 0.48, ...q }); };
@@ -192,7 +192,7 @@ const hairFor = (hat, c, m) => {
   if (c.cap) { hat.add(put(rounded(1.72, 0.8, 0.6, 0.28, 1, 1, 8), m, 0, 0.86, -0.63)); const k = mat(c.cap), g = new THREE.SphereGeometry(0.97, 40, 24, 0, 7, 0, 1.5); g.scale(1.03, 0.8, 1.04); const b = new THREE.CylinderGeometry(0.72, 0.76, 0.1, 40); hat.add(put(g, k, 0, 1.26, -0.02), put(b, k, 0, 1.38, 0.9, 0.12), put(new THREE.SphereGeometry(0.1, 14, 10), k, 0, 2.04, -0.02)); return; }
   if (c.hairStyle === 'spiky') return swept(hat, m, c.mask ? 0 : 0.42);
   cap();
-  if (c.hairStyle === 'bun' || c.hairStyle === 'long') { for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) L([[s * 0.04, 1.62 - i * 0.05, 0.42 - i * 0.24], [s * 0.42, 1.52, 0.68 - i * 0.24], [s * 0.82, 1.24, 0.52 - i * 0.26], [s * 0.94, 0.8, 0.2 - i * 0.24]], 0.2, 0.5); if (c.hairStyle === 'long') for (let i = 0; i < 4; i++) L([[s * 0.78, 1.3, 0.1 - i * 0.24], [s * 0.98, 0.6, -0.1 - i * 0.2], [s * 0.92, -0.2, -0.3 - i * 0.14], [s * 0.7, -0.9, -0.5 - i * 0.08]], 0.23, 0.6); } if (c.hairStyle === 'bun') { hat.add(put(new THREE.SphereGeometry(0.46, 28, 20), m, 0, 1.05, -1.12)); for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; hat.add(put(new THREE.SphereGeometry(0.1, 10, 8), mat(0xfffaf0), Math.cos(a) * 0.46, 1.05 + Math.sin(a) * 0.46, -0.98)); } } return; }
+  if (['bun', 'long', 'pony'].includes(c.hairStyle)) { for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) L([[s * 0.04, 1.62 - i * 0.05, 0.42 - i * 0.24], [s * 0.42, 1.52, 0.68 - i * 0.24], [s * 0.82, 1.24, 0.52 - i * 0.26], [s * 0.94, 0.8, 0.2 - i * 0.24]], 0.2, 0.5); if (c.hairStyle === 'long') for (let i = 0; i < 4; i++) L([[s * 0.78, 1.3, 0.1 - i * 0.24], [s * 0.98, 0.6, -0.1 - i * 0.2], [s * 0.92, -0.2, -0.3 - i * 0.14], [s * 0.7, -0.9, -0.5 - i * 0.08]], 0.23, 0.6); } if (c.hairStyle === 'bun') { hat.add(put(new THREE.SphereGeometry(0.46, 28, 20), m, 0, 1.05, -1.12)); for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; hat.add(put(new THREE.SphereGeometry(0.1, 10, 8), mat(0xfffaf0), Math.cos(a) * 0.46, 1.05 + Math.sin(a) * 0.46, -0.98)); } } return; }
   for (let i = 0; i < 6; i++) { const x = lerp(-0.7, 0.66, i / 5); L([[x, 1.62, -0.1], [x + 0.03, 1.74, 0.4], [x + 0.12, 1.56, 0.8 - Math.abs(x) * 0.3], [x + 0.2, 1.3, 0.9 - Math.abs(x) * 0.35]], 0.21); } for (const s of [-1, 1]) hat.add(put(rounded(0.18, 0.5, 0.4, 0.08, 1, 1, 6), m, s * 0.86, 1.06, 0.1));
 };
 const lid = (m, grow) => { const q = put(new THREE.CylinderGeometry(0.5 + grow, 0.52 + grow, 0.02, 48), m, 0, HH - 0.008, 0); q.scale.z = 0.93; return q; };
@@ -229,5 +229,7 @@ const move = (ch, s, t, leg) => {
   if (ch.mundu) ch.mundu.scale.set(1, 1, 1 + 0.5 * Math.abs(Math.sin(leg)));
   if (ch.cloth) { const P = ch.cloth.geometry.attributes.position, fast = s.moving ? 1 : 0, u0 = s.pose === 'freeze' ? 0 : t, th = fast ? 1.15 : 0.28, w = fast ? 22 : 2.6, amp = fast ? 0.32 : 0.12; for (let i = 0; i < P.count; i++) { const u = ch.capeSeed[i * 3], v = 0.5 - ch.capeSeed[i * 3 + 1], wave = Math.sin(v * 5 - u0 * w + u * 2) * amp * v, len = v * 3.15; P.setXYZ(i, u * (1.8 + v * 1.3), -len * Math.cos(th) + wave * Math.sin(th), -0.08 - len * Math.sin(th) + wave * Math.cos(th) * 0.8 - 0.06 + Math.cos(u * 17 + v * 2) * 0.08 * (0.3 + v)); } P.needsUpdate = true; ch.cloth.geometry.computeVertexNormals(); }
 };
+const more = series?.({ story, THREE, PI, V3, lerp, clamp, mat, put, canvas, rounded, band, lock, scarf, merge, place, G, rb, cyl, surface, plaster, wood, blocks, brown, dark, iron, white, brass, lit, shine, lamp, sign, windowAt, palm, plant, bus, auto, pole, scene, camera, rnd, halo, sun, fill, rim, warm, pool, FONT }); // a series can bring its own places and people
+if (more) return { mirror, face, frame: (w, t, live, o) => { frame(w, t, live, o); more.frame(w, t, o); }, dress: (ch, M, torso) => { dress(ch, M, torso); more.dress(ch, M); }, move: (ch, s, t, leg) => { move(ch, s, t, leg); more.move(ch, s, t); } };
 return { frame, mirror, face, dress, move };
 };
