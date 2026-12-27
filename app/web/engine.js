@@ -911,10 +911,11 @@ function aim(shot, t, st) {
   if (Array.isArray(shot.on)) [x, z] = shot.on;
   else { const s = st[shot.on]; sc = (cast[shot.on].c.scale || 1) * (shot.grow === false ? 1 : s.size); x = s.x; z = s.z; up = s.y; turn = shot.fixed === undefined ? s.turn : shot.fixed; }
   const k = clamp((t - shot.t) / Math.max(0.01, shot.end - shot.t)), push = shot.push ?? 0.08;
-  const d = (shot.dist || d0) * (shot.back ?? story.back ?? 1) * (1 - push * ease(k)), a = THREE.MathUtils.degToRad(turn + (shot.yaw ?? 18) + (shot.orbit || 0) * ease(k));
-  camera.position.set(x + Math.sin(a) * d, up + (shot.height ?? cy) * sc, z + Math.cos(a) * d);
+  const d = (shot.dist || d0) * (shot.back ?? story.back ?? 1) * (1 - push * (shot.steady ? k : ease(k))), a = THREE.MathUtils.degToRad(turn + (shot.yaw ?? 18) + (shot.orbit || 0) * (shot.steady ? k : ease(k)));
+  const m = shot.steady ? k : ease(k), side = (shot.slide || 0) * (m - 0.5); x += Math.cos(a) * side; z -= Math.sin(a) * side; // slide: metres sideways, rise: camera up, tilt: look up, roll: degrees
+  camera.position.set(x + Math.sin(a) * d, up + ((shot.height ?? cy) + (shot.rise || 0) * m) * sc, z + Math.cos(a) * d);
   camera.fov = shot.fov || fov;
-  camera.lookAt(x, up + (shot.look ?? ly) * sc, z);
+  camera.lookAt(x, up + ((shot.look ?? ly) + (shot.tilt || 0) * m) * sc, z); if (shot.roll) camera.rotation.z += THREE.MathUtils.degToRad(shot.roll) * (m - 0.5);
   const kick = (t - shot.t) < 0.2 && shot.kick ? (1 - (t - shot.t) / 0.2) * 0.05 : 0;
   camera.rotation.z += kick;
   if (shot.shake) { camera.rotation.z += Math.sin(t * 71) * 0.012 * shot.shake; camera.rotation.x += Math.sin(t * 93) * 0.006 * shot.shake; }
@@ -969,8 +970,21 @@ function endCard(t) {
   if (o.note) at(540, 1330, pop(0.55), () => word(o.note, 62, '#fff'));
   at(540, 1440, pop(0.65), () => word(o.name || 'Power Naadu | പവർ നാട്', 46, '#9fd4ff'));
 }
+// ---------- a list on the whole screen while a shot runs: "card": {"title", "rows": [[text, letter, colour]], "mark": row number} ----------
+function listCard(o, q) {
+  const U = H / 1920, X0 = (W - 1080 * U) / 2, k = ease(q / 0.2), n = o.rows.length, rh = Math.min(150, 940 / n), top = 330;
+  ctx.save(); ctx.filter = `blur(${12 * U}px)`; ctx.drawImage(gl, -30 * U, -30 * U, W + 60 * U, H + 60 * U); ctx.restore(); ctx.fillStyle = 'rgba(12,14,52,.72)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(X0, 0); ctx.scale(U, U); const z = 0.94 + 0.06 * k + q * 0.012; ctx.translate(540, 800); ctx.scale(z, z); ctx.translate(-540, -800);
+  ctx.beginPath(); ctx.roundRect(70, top - 170, 940, n * rh + 210, 44); ctx.fillStyle = '#1b2160'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#ffd52e'; ctx.stroke();
+  const word = (s, x, y, size, col, al, max) => { ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = al; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, x, y, max); };
+  word(o.title, 540, top - 90, 78, '#ffd52e', 'center', 860);
+  o.rows.forEach(([a, b, col], i) => { const v = ease((q - 0.05 - i * 0.07) / 0.18), y = top + rh * (i + 0.5), hot = o.mark === i + 1 && q > (o.markAt ?? 0.7); if (v <= 0) return; ctx.save(); ctx.globalAlpha = v; ctx.translate((1 - v) * 160, 0); ctx.beginPath(); ctx.roundRect(110, y - rh * 0.43, 860, rh * 0.86, 22); ctx.fillStyle = hot ? '#c8202c' : i % 2 ? '#2a3180' : '#242a70'; ctx.fill(); word(a, 150, y + 4, rh * 0.46, '#fff', 'left', 600); ctx.beginPath(); ctx.arc(890, y, rh * 0.36, 0, 7); ctx.fillStyle = col; ctx.fill(); word(b, 890, y + 5, rh * 0.5, '#111', 'center', rh * 0.6); ctx.restore(); });
+  if (o.mark && q > (o.markAt ?? 0.7)) { const y = top + rh * (o.mark - 0.5), v = clamp((q - (o.markAt ?? 0.7)) / 0.16); ctx.beginPath(); ctx.ellipse(540, y, 470 * (1.5 - 0.5 * v), rh * 0.62 * (1.5 - 0.5 * v), -0.03, 0, 7); ctx.lineWidth = 14; ctx.strokeStyle = `rgba(255,80,70,${v})`; ctx.stroke(); }
+  ctx.restore();
+}
 function overlay(t) {
   if (story.outro && t >= timing.card) return endCard(t);
+  const on = shots.findLast((s) => s.t <= t + 1e-6); if (on?.card) listCard(on.card, t - on.t);
   const c = captions.find((g) => t >= g.t && t < g.end);
   if (c && job.captions) {
     const pop = 1 + 0.12 * (1 - clamp((t - c.t) / 0.1));
