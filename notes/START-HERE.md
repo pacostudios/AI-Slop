@@ -1,6 +1,7 @@
 # Continue from anywhere
 
 Read this first in a new Claude session (claude.ai/code with this repository, or any PC).
+How to make a video, from idea to post, and how to set up a PC: the skill `.claude/skills/blocky-story-video`. The owner's rules: `CLAUDE.md`. First command in a cloud session: `bash .claude/skills/blocky-story-video/scripts/cloud_setup.sh`.
 
 ## Where things stand (27 December 2026)
 | Story | State |
@@ -22,8 +23,9 @@ The finished mp4 files are NOT in this repository. Which videos are live: `VIDEO
 
 ## What works without the home PC
 - Writing scripts, characters and places: anywhere.
-- Drawing: needs Windows with Edge or Chrome today. Linux (claude.ai/code) needs the browser path in `app/make_video.py` changed and a Malayalam font. Not tested.
+- Drawing: fast on Windows with a graphics card. Without one the maker also draws, but slowly (20 to 45 minutes for 30 seconds of video on the home PC), and it continues after a break. Linux support is written but not tested. Details: `references/local-setup.md` in the skill.
 - New voices: need an NVIDIA GPU with about 10 GB free. Google Colab: T4 GPU. Not tested.
+- Voices without a graphics card: small Malayalam voices (Piper, 38 speakers), explained in `references/voice.md` of the skill. The tool is written, but it has not spoken real Malayalam yet.
 - The narrator's own recording is not in the repository (private). Without it, new lines get a different voice. Take `narrator` along on a USB stick or in private storage.
 - Saved voices of stories 28 and 29 are in `stories/<name>/voice`, so both can be drawn again without a GPU for voices.
 

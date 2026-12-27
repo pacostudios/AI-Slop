@@ -10,3 +10,4 @@ setup/requirements.txt text eol=lf
 *.jpg binary
 *.wav binary
 *.mp3 binary
+*.sh text eol=lf

@@ -51,5 +51,5 @@ R.line(.35,[sh(0,[X,513],0,21,8,11.4,50,.2)],
  [do(0,"first",face="scared"),do(0,power=0,dur=.15),do(0,roomEyes=0,dur=.15),*sfx(0,"powerdown"),put("head",X,506.4,0,.35,up=9.4,pose="idle",face="angry",size=1.25),*sfx(.35,"boom")],hush=[0,("e",.35)],loud=1.25)
 # 15 run
 R.line(.25,[sh(0,"first",0,8.4,3.7,3.9,36,.3,zoom=.75,shake=.8)],[do(0,"first",turn=0,face="shock"),do(0,power=1,dur=.1),*sfx(0,"gasp")],hush=[0,("e",.25)],loud=1.1)
-R.save(series="school",outro={"title":"ഭാഗം 2 ഉടൻ!","note":"ബെൽ അടിച്ചത് ആരാ? ഫോളോ ചെയ്യൂ!","len":2.2,"name":"Blox Machan | ബ്ലോക്സ് മച്ചാൻ"},
+R.save(series="school",outro={"title":"ഭാഗം 2 കാണണോ?","note":"ഭാഗം 2-ന് ലൈക്ക് + ഫോളോ!","len":3,"name":"Blox Machan | ബ്ലോക്സ് മച്ചാൻ"},
  post="ഈ നാട്ടിൽ സ്കൂൾ നടക്കും. ശരിക്കും നടക്കും! 🏫👣\nലേറ്റ് ആയാൽ വിഴുങ്ങും! നിങ്ങൾ ഇന്ന് ലേറ്റ് ആയിരുന്നോ? കമന്റ് ചെയ്യൂ 👇\nഭാഗം 2 ഉടൻ!\n\n#malayalamcomedy #malayalamreels #hushushus #inthistown #bloxmachan")

@@ -1,0 +1,56 @@
+BLOCKY STORY VIDEO MAKER (Malayalam)
+====================================
+Needs: Windows 10 or 11 (64-bit), NVIDIA card with 12 GB memory and a recent
+driver, Microsoft Edge or Chrome, 25 GB free space (SSD is best).
+
+SETUP, only once
+1. In GitHub Desktop, clone the repository to a short path, for example
+   D:\StoryVideos (or copy this whole folder there).
+2. Double-click "1 - SETUP (once)", read the voice terms and type Y.
+   It downloads about 12.9 GB INTO THIS FOLDER. If the internet drops, run it
+   again. Finished voice files are not downloaded twice.
+3. Wait for READY. It saves a short sample in videos\voice-test.wav
+
+CHOOSE THE NARRATOR, only once
+"2 - Choose narrator" makes four voices. Listen and type the number you like.
+That voice then tells every story. Run it again for four new voices.
+
+MAKE A VIDEO (close games and other heavy apps first)
+1. In GitHub Desktop press "Fetch origin", then "Pull".
+2. Open "stories", then the folder of the story you want.
+3. Double-click "MAKE THIS VIDEO" in that folder. It makes only that story.
+4. The finished video is saved in the same folder and starts playing.
+
+MAKE ALL VIDEOS that are new or changed
+Double-click "3 - MAKE ALL VIDEOS". Videos marked Live in VIDEO LIST.xlsx are
+left as they are. You can stop and start it again, finished ones are kept.
+
+ONE FOLDER FOR EACH VIDEO
+Each folder in "stories" is one video: its script, pictures, sounds and, when it
+is made, the finished video. The voice, your narrator and the finished videos
+stay on this PC and are not uploaded to GitHub.
+
+IF SOMETHING SOUNDS WRONG
+- One bad line: add "seed": 8 to that line in story.json (any number).
+- The whole voice sounds flat: listen to narrator\storyteller.wav. Every line
+  copies its energy. Delete that file and storyteller.txt, choose another
+  narrator, or record your own, told with real feeling (see below).
+- Too slow or fast: change "tempo" (1.2 is 20% faster).
+- Your own narrator: save 10 to 20 seconds of clear speech as
+  narrator\my-voice.wav (mp3 and m4a work too). Tell it like a story to a
+  friend, because every line copies that mood. Put the exact words in
+  narrator\my-voice.txt for a closer match. Only your own voice, or one you
+  have clear permission to copy.
+- You can also record lines yourself: stories\<story>\voice\line01.wav
+
+BEFORE POSTING
+- REQUIRED: copy the text from <story>-post.txt in the story folder into the
+  post. It has the credit that the voice licence asks for. Keep it easy to see.
+- Turn on the AI label. The video already has its own
+  beat. For a trending song instead, set "music": {"volume": 0} in story.json.
+- Do not use the Roblox name or logo as if the video were official.
+
+TO REMOVE EVERYTHING: delete this folder.
+
+LICENCES: voice Higgs TTS 3 (Boson AI, free for creators with credit), voice
+engine adapted from Higgs_v3-TTS-ComfyUI (MIT), 3D library three.js (MIT).

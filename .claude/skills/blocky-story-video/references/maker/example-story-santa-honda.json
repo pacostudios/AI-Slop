@@ -1,0 +1,1487 @@
+{
+ "title": "സാന്റയുടെ ഹോ ഹോ ഹോയുടെ രഹസ്യം",
+ "language": "ml",
+ "tune": "phonk-ho",
+ "look": "studio",
+ "film": {
+  "samples": 8,
+  "shutter": 0.15
+ },
+ "sound": "wide",
+ "sets": true,
+ "captions": "word",
+ "captionY": 0.73,
+ "music": {
+  "volume": 0
+ },
+ "voice": {
+  "style": "talk",
+  "seed": 7,
+  "tempo": 1.0,
+  "gap": 0.12
+ },
+ "characters": {
+  "unni": {
+   "pos": [
+    700,
+    330
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#b9784f",
+   "shirt": "#f07a26",
+   "pants": "#2c3e63",
+   "shoes": "#ffffff",
+   "hairStyle": "spiky",
+   "caption": "#ffb25e"
+  },
+  "appu": {
+   "pos": [
+    700,
+    330
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#a96a42",
+   "shirt": "#2fa866",
+   "pants": "#4a4a55",
+   "shoes": "#d23b3b",
+   "cap": "#f2c230",
+   "voice": -2.5,
+   "caption": "#7dff9a"
+  },
+  "santa": {
+   "pos": [
+    700,
+    330
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#e0a27c",
+   "shirt": "#d01f2e",
+   "pants": "#d01f2e",
+   "shoes": "#1b1b1f",
+   "hair": "#f5f3ee",
+   "hairStyle": "none",
+   "beard": "#f5f3ee",
+   "santaHat": true,
+   "trim": true,
+   "driver": true,
+   "voice": -2.5,
+   "caption": "#ff8a8a"
+  },
+  "deer": {
+   "pos": [
+    700,
+    330
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#8a5a34",
+   "deer": true,
+   "shirt": "#8a5a34",
+   "pants": "#8a5a34",
+   "shoes": "#3a2418",
+   "hairStyle": "none",
+   "voice": -1,
+   "caption": "#ffd76a"
+  }
+ },
+ "series": "santa",
+ "post": "സാന്റ എന്തിനാ എപ്പോഴും ഹോ ഹോ ഹോ എന്ന് പറയുന്നത്? 🎅🚗\nഇപ്പോഴാ മനസ്സിലായത്! നിങ്ങൾ കരുതിയത് എന്തായിരുന്നു? കമന്റ് ചെയ്യൂ 👇\n\n#malayalamcomedy #malayalamreels #hushushus #inthistown #bloxmachan",
+ "lines": [
+  {
+   "by": "santa",
+   "text": "ഹോ! ഹോ! ഹോ!",
+   "en": "Ho! Ho! Ho!",
+   "keys": [
+    "ഹോ"
+   ],
+   "tone": [
+    "emotion:elation",
+    "prosody:pitch_low"
+   ],
+   "pause": 0.15,
+   "bgm": 0,
+   "loud": 1.25,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "santa",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 15,
+     "height": 1.3,
+     "look": 6.2,
+     "fov": 50,
+     "push": 0.2,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "all",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "night": 1,
+     "dur": 0.01
+    },
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "car": {
+      "x": 700,
+      "y": 0,
+      "z": 316,
+      "turn": 0,
+      "cover": 1,
+      "lamps": 0,
+      "orbit": 0,
+      "ring": 0,
+      "drift": 0,
+      "write": 0,
+      "gifts": 0,
+      "roll": 0,
+      "pitch": 0,
+      "speed": 0,
+      "smoke": 0,
+      "shiver": 0,
+      "cool": 0,
+      "snowed": 0,
+      "ride": 0
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "santa",
+     "place": [
+      700,
+      330
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "proud",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "sfx": "musicbox"
+    },
+    {
+     "at": 0.0,
+     "sfx": "bells"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "unni",
+   "text": "സാന്റാ... എന്തിനാ എപ്പോഴും ഹോ ഹോ ഹോ?",
+   "en": "Santa... why is it always ho ho ho?",
+   "keys": [
+    "ഹോ"
+   ],
+   "tone": [
+    "emotion:confusion",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.2,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      699.6,
+      331
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 19,
+     "height": 5,
+     "look": 4.8,
+     "fov": 44,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.3096,
+     "on": "unni",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 10.5,
+     "height": 4.8,
+     "look": 4.9,
+     "fov": 38,
+     "push": 0.12
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "santa",
+     "turn": 10,
+     "dur": 0.01,
+     "pose": "idle",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      696.4,
+      332
+     ],
+     "turn": 24,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "wave",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      703.8,
+      332
+     ],
+     "turn": -24,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "smile"
+    },
+    {
+     "at": 0.3096,
+     "who": "santa",
+     "show": false
+    },
+    {
+     "at": 0.3096,
+     "who": "unni",
+     "pose": "shrug",
+     "turn": 4,
+     "face": "squint"
+    },
+    {
+     "at": 0.0,
+     "sfx": "pop"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "appu",
+   "text": "തണുത്തിട്ടാണോ?",
+   "en": "Is it because you're cold?",
+   "keys": [
+    "തണുത്തിട്ടാണോ"
+   ],
+   "tone": [
+    "emotion:confusion",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.45,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "appu",
+     "cam": "wide",
+     "yaw": -4,
+     "dist": 11,
+     "height": 4.8,
+     "look": 4.8,
+     "fov": 38,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.7059,
+     "on": "santa",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 10.5,
+     "height": 4.9,
+     "look": 5.1,
+     "fov": 38,
+     "push": 0.05
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "turn": 0,
+     "dur": 0.01,
+     "pose": "scared",
+     "face": "scared"
+    },
+    {
+     "at": 0.7059,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.7059,
+     "who": "santa",
+     "show": true,
+     "turn": -22,
+     "dur": 0.01,
+     "face": "squint"
+    },
+    {
+     "at": 0.7908,
+     "who": "santa",
+     "turn": 22,
+     "dur": 0.16
+    },
+    {
+     "at": 0.902,
+     "who": "santa",
+     "turn": 0,
+     "dur": 0.12
+    },
+    {
+     "at": 0.7059,
+     "sfx": "wrong"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "unni",
+   "text": "ചിരിക്കുന്നതാണോ?",
+   "en": "Are you laughing?",
+   "keys": [
+    "ചിരിക്കുന്നതാണോ"
+   ],
+   "tone": [
+    "emotion:amusement",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.45,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "unni",
+     "cam": "wide",
+     "yaw": 4,
+     "dist": 11,
+     "height": 4.8,
+     "look": 4.8,
+     "fov": 38,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.7152,
+     "on": "santa",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 9.6,
+     "height": 4.9,
+     "look": 5.1,
+     "fov": 37,
+     "push": 0.05
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "santa",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": true,
+     "turn": 0,
+     "dur": 0.01,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.7152,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.7152,
+     "who": "santa",
+     "show": true,
+     "turn": 22,
+     "dur": 0.01,
+     "face": "squint"
+    },
+    {
+     "at": 0.7975,
+     "who": "santa",
+     "turn": -22,
+     "dur": 0.16
+    },
+    {
+     "at": 0.9051,
+     "who": "santa",
+     "turn": 0,
+     "dur": 0.12
+    },
+    {
+     "at": 0.7152,
+     "sfx": "wrong"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "santa",
+   "text": "മോനേ... അത് ചിരിയല്ല.",
+   "en": "Son... that is not a laugh.",
+   "keys": [
+    "ചിരിയല്ല"
+   ],
+   "tone": [
+    "emotion:determination",
+    "prosody:pitch_low"
+   ],
+   "pause": 1.0,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "santa",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 11.5,
+     "height": 4.9,
+     "look": 5.0,
+     "fov": 38,
+     "push": 0.3
+    },
+    {
+     "steady": 1,
+     "at": 0.7028,
+     "on": [
+      699.4,
+      322
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 29,
+     "height": 5,
+     "look": 4.6,
+     "fov": 50,
+     "push": 0.2
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "santa",
+     "turn": 0,
+     "dur": 0.01,
+     "pose": "idle",
+     "face": "smug"
+    },
+    {
+     "at": 0.7203,
+     "sfx": "beep"
+    },
+    {
+     "at": 0.7028,
+     "who": "santa",
+     "show": true,
+     "place": [
+      696.6,
+      328
+     ],
+     "turn": 14,
+     "dur": 0.01,
+     "pose": "point",
+     "face": "smug"
+    },
+    {
+     "at": 0.7727,
+     "dur": 0.12,
+     "car": {
+      "lamps": 1
+     }
+    },
+    {
+     "at": 0.7902,
+     "sfx": "heart"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "santa",
+   "text": "ഹോ... ഹോ... ഹോ...",
+   "en": "Ho... ho... ho...",
+   "keys": [
+    "ഹോ"
+   ],
+   "tone": [
+    "emotion:determination",
+    "prosody:pitch_low",
+    "prosody:speed_slow"
+   ],
+   "pause": 0.3,
+   "hush": [
+    0.0,
+    1.0
+   ],
+   "loud": 1.2,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      700,
+      316
+     ],
+     "cam": "wide",
+     "yaw": 10,
+     "dist": 26,
+     "height": 3,
+     "look": 4.6,
+     "fov": 46,
+     "push": 0.14,
+     "shake": 0.7,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.3065,
+     "on": "santa",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 9.8,
+     "height": 4.8,
+     "look": 5.0,
+     "fov": 36,
+     "push": 0.12,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.579,
+     "on": [
+      700,
+      316
+     ],
+     "cam": "wide",
+     "yaw": -10,
+     "dist": 22,
+     "height": 2.4,
+     "look": 4.4,
+     "fov": 46,
+     "push": 0.16,
+     "shake": 1.1,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "santa",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "sfx": "starter"
+    },
+    {
+     "at": 0.0,
+     "dur": 0.1,
+     "car": {
+      "shiver": 1,
+      "smoke": 0.5
+     }
+    },
+    {
+     "at": 0.1703,
+     "dur": 0.1,
+     "car": {
+      "lamps": 0.3
+     }
+    },
+    {
+     "at": 0.281,
+     "dur": 0.1,
+     "car": {
+      "lamps": 1
+     }
+    },
+    {
+     "at": 0.3065,
+     "who": "santa",
+     "show": true,
+     "turn": 0,
+     "dur": 0.01,
+     "pose": "sit",
+     "face": "angry"
+    },
+    {
+     "at": 0.579,
+     "who": "santa",
+     "show": false
+    },
+    {
+     "at": 0.4683,
+     "dur": 0.1,
+     "car": {
+      "lamps": 0.3
+     }
+    },
+    {
+     "at": 0.596,
+     "dur": 0.1,
+     "car": {
+      "lamps": 1.3
+     }
+    },
+    {
+     "at": 0.8515,
+     "dur": 0.05,
+     "car": {
+      "shiver": 0
+     }
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "santa",
+   "text": "ഹോണ്ടാാാാാ!",
+   "en": "Hondaaaaa!",
+   "keys": [
+    "ഹോണ്ടാാാാാ"
+   ],
+   "tone": [
+    "emotion:elation",
+    "style:shouting"
+   ],
+   "pause": 8.33,
+   "bgm": 2.6,
+   "loud": 1.6,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      700,
+      318
+     ],
+     "cam": "wide",
+     "yaw": -16,
+     "dist": 30,
+     "height": 3.6,
+     "look": 5.4,
+     "fov": 56,
+     "push": 0.32,
+     "kick": true,
+     "zoom": 0.86,
+     "shake": 1.2
+    },
+    {
+     "steady": 1,
+     "at": 0.1667,
+     "on": [
+      860,
+      302
+     ],
+     "cam": "wide",
+     "yaw": 16,
+     "dist": 29,
+     "height": 3.2,
+     "look": 5,
+     "fov": 54,
+     "push": 0.12,
+     "orbit": -32,
+     "shake": 0.5
+    },
+    {
+     "steady": 1,
+     "at": 0.3333,
+     "on": [
+      700,
+      308
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 60,
+     "height": 58,
+     "look": 0,
+     "fov": 44,
+     "push": 0.05,
+     "roll": 6,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.5,
+     "on": [
+      700,
+      318
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 31,
+     "height": 8,
+     "look": 9,
+     "fov": 64,
+     "push": 0.14,
+     "shake": 0.6,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.6667,
+     "on": [
+      858.2,
+      300
+     ],
+     "cam": "wide",
+     "yaw": 3,
+     "dist": 13.5,
+     "height": 7.2,
+     "look": 7.0,
+     "fov": 40,
+     "push": 0.1
+    },
+    {
+     "steady": 1,
+     "at": 0.8333,
+     "on": [
+      702,
+      304
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 38,
+     "height": 3,
+     "look": 20,
+     "fov": 52,
+     "push": 0.04,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "zap": "#ffffff"
+    },
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "car": {
+      "x": 700,
+      "y": 0,
+      "z": 318,
+      "turn": 0,
+      "cover": 1,
+      "lamps": 1,
+      "orbit": 0,
+      "ring": 0,
+      "drift": 0,
+      "write": 0,
+      "gifts": 0,
+      "roll": 0,
+      "pitch": 0,
+      "speed": 0,
+      "smoke": 1,
+      "shiver": 1,
+      "cool": 1,
+      "snowed": 0,
+      "ride": 1
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "santa",
+     "place": [
+      700,
+      318
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "deer",
+     "place": [
+      700,
+      318
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.0021,
+     "dur": 0.95,
+     "line": 1,
+     "car": {
+      "cover": 0
+     }
+    },
+    {
+     "at": 0.0,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.0,
+     "sfx": "engine"
+    },
+    {
+     "at": 0.1667,
+     "dur": 0.01,
+     "car": {
+      "x": 860,
+      "z": 300,
+      "speed": 1,
+      "cover": 0,
+      "shiver": 0.2
+     }
+    },
+    {
+     "at": 0.1667,
+     "who": "santa",
+     "place": [
+      858,
+      300
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smug"
+    },
+    {
+     "at": 0.1667,
+     "who": "deer",
+     "place": [
+      860,
+      300
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.1667,
+     "sfx": "whoosh"
+    },
+    {
+     "at": 0.3333,
+     "dur": 0.01,
+     "car": {
+      "x": 700,
+      "z": 318,
+      "speed": 0,
+      "ring": 1,
+      "orbit": 0,
+      "drift": 30,
+      "roll": 4,
+      "write": 0,
+      "smoke": 1.3
+     }
+    },
+    {
+     "at": 0.3333,
+     "who": "santa",
+     "place": [
+      700,
+      318
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "laugh"
+    },
+    {
+     "at": 0.3333,
+     "who": "deer",
+     "place": [
+      700,
+      318
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.3354,
+     "dur": 1.5,
+     "line": 1,
+     "car": {
+      "orbit": 1.02
+     }
+    },
+    {
+     "at": 0.3646,
+     "dur": 1.2,
+     "line": 1,
+     "car": {
+      "write": 3
+     }
+    },
+    {
+     "at": 0.3333,
+     "sfx": "skid"
+    },
+    {
+     "at": 0.5,
+     "dur": 0.01,
+     "car": {
+      "orbit": 0,
+      "ring": 0,
+      "drift": 0,
+      "roll": 0,
+      "pitch": 0,
+      "y": 0,
+      "x": 700,
+      "z": 317,
+      "turn": 180,
+      "write": 0,
+      "gifts": 0,
+      "smoke": 0.6,
+      "shiver": 0.5
+     }
+    },
+    {
+     "at": 0.5021,
+     "dur": 1.56,
+     "line": 1,
+     "car": {
+      "gifts": 3.4
+     }
+    },
+    {
+     "at": 0.5021,
+     "sfx": "thup"
+    },
+    {
+     "at": 0.5437,
+     "sfx": "thup"
+    },
+    {
+     "at": 0.5854,
+     "sfx": "thup"
+    },
+    {
+     "at": 0.6271,
+     "sfx": "thup"
+    },
+    {
+     "at": 0.5729,
+     "sfx": "magic"
+    },
+    {
+     "at": 0.6667,
+     "dur": 0.01,
+     "car": {
+      "x": 860,
+      "z": 300,
+      "turn": 0,
+      "speed": 1,
+      "shiver": 0,
+      "gifts": 0,
+      "smoke": 1
+     }
+    },
+    {
+     "at": 0.6667,
+     "who": "santa",
+     "place": [
+      858,
+      300
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smug"
+    },
+    {
+     "at": 0.6667,
+     "who": "deer",
+     "place": [
+      860,
+      300
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "proud"
+    },
+    {
+     "at": 0.6667,
+     "sfx": "horn"
+    },
+    {
+     "at": 0.8333,
+     "dur": 0.01,
+     "car": {
+      "x": 723,
+      "y": 16,
+      "z": 302,
+      "turn": -90,
+      "speed": 0.6,
+      "pitch": 20,
+      "smoke": 0.5
+     }
+    },
+    {
+     "at": 0.8333,
+     "who": "santa",
+     "place": [
+      700,
+      302
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "laugh"
+    },
+    {
+     "at": 0.8333,
+     "who": "deer",
+     "place": [
+      700,
+      302
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.8354,
+     "dur": 1.5,
+     "line": 1,
+     "car": {
+      "x": 686,
+      "y": 22,
+      "pitch": -14
+     }
+    },
+    {
+     "at": 0.8333,
+     "sfx": "bells"
+    },
+    {
+     "at": 0.8333,
+     "sfx": "whoosh"
+    }
+   ],
+   "stickers": [
+    {
+     "at": 0.0021,
+     "text": "ഹോണ്ടാാാ!",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 0.07,
+     "len": 1.45,
+     "color": "#ffffff"
+    },
+    {
+     "at": 0.5,
+     "text": "HO HO HO",
+     "x": 0.5,
+     "y": 0.17,
+     "size": 0.09,
+     "len": 1.4,
+     "color": "#ff5a5a"
+    }
+   ]
+  },
+  {
+   "by": "unni",
+   "text": "അപ്പോ... റെയിൻഡിയർ?",
+   "en": "Then... what about the reindeer?",
+   "keys": [
+    "റെയിൻഡിയർ"
+   ],
+   "tone": [
+    "emotion:confusion",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.3,
+   "bgm": 0.45,
+   "hush": [
+    0.0,
+    0.3409
+   ],
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      699.2,
+      328
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 33,
+     "height": 5.4,
+     "look": 4.6,
+     "fov": 48,
+     "push": 0.12,
+     "kick": true,
+     "shake": 0.8
+    },
+    {
+     "steady": 1,
+     "at": 0.5682,
+     "on": "unni",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 10.5,
+     "height": 4.8,
+     "look": 4.9,
+     "fov": 38,
+     "push": 0.1
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "car": {
+      "x": 694,
+      "y": 0,
+      "z": 316,
+      "turn": 52,
+      "cover": 0,
+      "lamps": 1,
+      "orbit": 0,
+      "ring": 0,
+      "drift": 0,
+      "write": 0,
+      "gifts": 0,
+      "roll": 0,
+      "pitch": 0,
+      "speed": 0,
+      "smoke": 0,
+      "shiver": 0,
+      "cool": 1,
+      "snowed": 1,
+      "ride": 1
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "santa",
+     "place": [
+      694,
+      316
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smug"
+    },
+    {
+     "at": 0.0,
+     "who": "deer",
+     "place": [
+      694,
+      316
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "smug"
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      702,
+      330
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "shock"
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      706,
+      329
+     ],
+     "turn": -8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "shock"
+    },
+    {
+     "at": 0.0114,
+     "dur": 0.3,
+     "line": 1,
+     "car": {
+      "x": 695,
+      "z": 318
+     }
+    },
+    {
+     "at": 0.0,
+     "sfx": "skid"
+    },
+    {
+     "at": 0.0,
+     "sfx": "plop"
+    },
+    {
+     "at": 0.5682,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.5682,
+     "who": "unni",
+     "face": "left"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "deer",
+   "text": "ഞാനിപ്പോ പാസഞ്ചറാ.",
+   "en": "I'm a passenger now.",
+   "keys": [
+    "പാസഞ്ചറാ"
+   ],
+   "tone": [
+    "emotion:contentment",
+    "prosody:pitch_low"
+   ],
+   "pause": 0.5,
+   "bgm": 0.45,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      695.759,
+      318
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 12,
+     "height": 8.4,
+     "look": 8.6,
+     "fov": 38,
+     "push": 0.12
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "car": {
+      "turn": 0,
+      "x": 695,
+      "z": 318,
+      "snowed": 0
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "deer",
+     "face": "smug"
+    },
+    {
+     "at": 0.0,
+     "sfx": "window"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "santa",
+   "text": "ഹോ... ഹോ... ഹോ...",
+   "en": "Ho... ho... ho...",
+   "keys": [
+    "ഹോ"
+   ],
+   "tone": [
+    "emotion:sadness",
+    "prosody:speed_slow"
+   ],
+   "pause": 0.4,
+   "hush": [
+    0.0,
+    0.8447
+   ],
+   "loud": 1.1,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      713.5,
+      325
+     ],
+     "cam": "wide",
+     "yaw": -32,
+     "dist": 17,
+     "height": 8.4,
+     "look": 8,
+     "fov": 46,
+     "push": 0.2,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.3328,
+     "on": [
+      693.2,
+      318
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 14,
+     "height": 8,
+     "look": 7.4,
+     "fov": 40,
+     "push": 0.16,
+     "shake": 0.7
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "car": {
+      "cool": 1
+     }
+    },
+    {
+     "at": 0.0,
+     "sfx": "click"
+    },
+    {
+     "at": 0.0266,
+     "zap": "#ffffff"
+    },
+    {
+     "at": 0.3328,
+     "dur": 0.01,
+     "car": {
+      "cool": 0,
+      "shiver": 1,
+      "lamps": 0.4,
+      "smoke": 0.4
+     }
+    },
+    {
+     "at": 0.3328,
+     "who": "santa",
+     "face": "cry"
+    },
+    {
+     "at": 0.0,
+     "sfx": "stall"
+    },
+    {
+     "at": 0.7099,
+     "dur": 0.1,
+     "car": {
+      "lamps": 0.1
+     }
+    }
+   ],
+   "stickers": [
+    {
+     "at": 0.0444,
+     "text": "ഓവർ സ്പീഡ്! പിഴ ₹1500",
+     "x": 0.5,
+     "y": 0.2,
+     "size": 0.036,
+     "len": 1.9,
+     "color": "#ff5a5a"
+    }
+   ]
+  }
+ ]
+}

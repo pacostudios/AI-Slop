@@ -19,11 +19,13 @@ $voiceDir = Join-Path $Root 'models\higgs-tts-3-4b'
 if (Test-Path -LiteralPath $voiceDir) { $need -= [math]::Floor((Get-ChildItem -LiteralPath $voiceDir -File | Measure-Object Length -Sum).Sum / 1e9) }
 if (Test-Path -LiteralPath (Join-Path $Root 'python\Lib\site-packages\torch\lib\torch_cuda.dll')) { $need -= 10 }
 if ($free -lt $need -and -not $SkipVoice) { throw "At least $need GB of free space is needed on this drive." }
-$smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
-if (-not $smi) { throw 'No NVIDIA driver found. Install the latest NVIDIA driver first.' }
-$gpu = @(& nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits)[0] -split ',\s*'
-Write-Host "  Graphics card: $($gpu[0]), $($gpu[1]) MB"
-if ([int]$gpu[1] -lt 11500) { throw 'The voice needs a graphics card with 12 GB of memory.' }
+if (-not $SkipVoice) {  # only the voice needs the graphics card
+    $smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+    if (-not $smi) { throw 'No NVIDIA driver found. Install the latest NVIDIA driver first.' }
+    $gpu = @(& nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits)[0] -split ',\s*'
+    Write-Host "  Graphics card: $($gpu[0]), $($gpu[1]) MB"
+    if ([int]$gpu[1] -lt 11500) { throw 'The voice needs a graphics card with 12 GB of memory.' }
+}
 
 if (-not $Yes) {
     Write-Host ''

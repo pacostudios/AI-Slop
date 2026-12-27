@@ -758,6 +758,14 @@ class Studio:
 
 
 def find_browser():
+    if os.environ.get("BROWSER_PATH"): return Path(os.environ["BROWSER_PATH"])
+    if os.name != "nt":  # Linux, for example a Claude session in the cloud
+        for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"):
+            if shutil.which(n): return Path(shutil.which(n))
+        for d in (os.environ.get("PLAYWRIGHT_BROWSERS_PATH"), Path.home() / ".cache/ms-playwright", "/ms-playwright", "/opt/pw-browsers"):
+            found = sorted(Path(d).glob("chromium-*/chrome-linux*/chrome")) if d else []
+            if found: return found[-1]
+        raise SystemExit("No Chrome or Chromium was found. Install one, or set BROWSER_PATH to it.")
     tail = [r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe"]
     for t in tail:
         for v in ("ProgramFiles(x86)", "ProgramFiles", "LocalAppData"):
@@ -781,6 +789,9 @@ def leash(p):
     except Exception: return None  # only a comfort: drawing works without it
 
 
+def on_cpu(): return os.name != "nt" or bool(os.environ.get("DRAW_ON_CPU"))  # no graphics card: much slower, same picture
+
+
 def render(job, folder, on_frame):
     s = Studio(job, folder, on_frame)
     exe = find_browser(); WORK.mkdir(parents=True, exist_ok=True)
@@ -792,18 +803,23 @@ def render(job, folder, on_frame):
             home = Path(tempfile.mkdtemp(prefix="browser-", dir=WORK)); began = s.last = time.time()
             p = subprocess.Popen([str(exe), "--headless=new", f"--user-data-dir={home}", "--no-first-run", "--no-default-browser-check",
                                   "--disable-extensions", "--disable-sync", "--disable-background-networking", "--ignore-gpu-blocklist", "--mute-audio",
-                                  "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--window-size=800,900", s.url],
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                  "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--window-size=800,900",
+                                  *(["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if on_cpu() else []), *(["--no-sandbox", "--disable-dev-shm-usage"] if os.name != "nt" else []), s.url],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=os.name != "nt")
             held = leash(p)
             try:
                 while not s.finished.wait(1):
-                    if not s.opened and (p.poll() is not None or time.time() - began > 60): break
-                    if s.count - shown >= 150:
+                    if not s.opened and (p.poll() is not None or time.time() - began > (300 if on_cpu() else 60)): break
+                    if s.count - shown >= (20 if on_cpu() else 150):
                         shown = s.count; print(f"  {shown} of {total} frames, about {(total - shown) * (time.time() - t0) / shown:.0f} s left", flush=True)
-                    if time.time() - s.last > 120: s.error = "The 3D page stopped answering for 2 minutes."; break
+                    if time.time() - s.last > (900 if on_cpu() else 120): s.error = "The 3D page stopped answering."; break
             finally:
                 # stops only the browser started here, with its own folder
-                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+                if os.name == "nt": subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+                else:
+                    try: os.killpg(p.pid, 9)
+                    except ProcessLookupError: pass
+                    p.wait()
                 for _ in range(10):
                     shutil.rmtree(home, ignore_errors=True)
                     if not home.exists(): break
@@ -979,6 +995,7 @@ def make_all(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("story", nargs="?"); ap.add_argument("--preview", type=float); ap.add_argument("--silent", action="store_true")
+    ap.add_argument("--width", type=int, help="720 = smaller and faster, 1080 = full size"); ap.add_argument("--samples", type=int, help="2 = faster, 8 = smoother movement")
     ap.add_argument("--stills"); ap.add_argument("--voice-only", action="store_true"); ap.add_argument("--new-voice", action="store_true")
     ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--subtitles", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--skip-live", action="store_true")
     a = ap.parse_args()
@@ -1051,6 +1068,8 @@ def make(folder, a):
         write_wav(out / f"{folder.name}-voice.wav", audio); print(f"Voice saved: stories\\{folder.name}\\{folder.name}-voice.wav  ({timing['duration']:.0f} s)"); return
     small = bool(a.preview or a.stills)
     w, h, fps = (540, 960, 30) if small else (1080, 1920, 30)
+    if not small and (a.width or on_cpu()): w = a.width or 720; h = w * 16 // 9  # without a graphics card a lighter picture, unless asked otherwise
+    if story.get("film") and (a.samples or (on_cpu() and not a.stills)): story["film"]["samples"] = a.samples or 2
     if story.get("wide"): w, h = h, w  # for YouTube
     seconds = min(timing["duration"], a.preview or 1e9)
     job = {"story": story, "timing": timing, "width": w, "height": h, "fps": fps, "frames": math.ceil(seconds * fps),
@@ -1063,7 +1082,14 @@ def make(folder, a):
     name = f"{folder.name}{'-preview' if a.preview else ''}{'-silent' if a.silent else ''}{'-clean' if a.no_captions else ''}.mp4"
     part = work / ("part-" + name)
     enc = Encoder(part, w, h, fps)
-    render(job, folder, enc.frame)
+    if on_cpu():  # hours instead of minutes: every picture is kept, so the same command continues after a break
+        key = hashlib.sha256(json.dumps([job["story"], job["timing"], w, h, job["captions"], job["lips"], [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "app/web").glob("*.js"))]], sort_keys=True, default=str).encode()).hexdigest()[:10]
+        keep = work / f"frames-{key}"; keep.mkdir(exist_ok=True); file = lambda i: keep / f"{i:05d}.jpg"
+        def save(i, b): t = file(i).with_suffix(".part"); t.write_bytes(b); os.replace(t, file(i))
+        todo = [i for i in range(job["frames"]) if not file(i).is_file()]; print(f"{job['frames'] - len(todo)} of {job['frames']} pictures are already drawn ({w} x {h})", flush=True)
+        if todo: render({**job, "stills": [i / fps for i in todo]}, folder, lambda i, b: save(todo[i], b))
+        for i in range(job["frames"]): enc.frame(i, file(i).read_bytes())
+    else: render(job, folder, enc.frame)
     enc.finish(audio[: int(seconds * RATE)])
     os.replace(part, out / name)
     if not quiet:

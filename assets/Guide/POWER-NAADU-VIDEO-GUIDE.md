@@ -10,7 +10,7 @@ Scene ideas and theory: `animation_prompt_checklist_guide.md`. Every option of `
 | What | Target (1 minute) | Amma's slipper, short | Kochi Part 1 (older, long) |
 |---|---|---|---|
 | Length | 0:50 to 1:05 with the end card | about 1:00 | 1:46 |
-| End card | 2 seconds | 2.2 | 3.2 |
+| End card | 2 seconds, 3 when a next part follows | 2.2 | 3.2 |
 | Lines | 20 to 25, most of them 2 to 7 words | 24 | 34 |
 | Camera shots | one new shot about every 1.3 seconds | 47 | 70 |
 | Shots per line | 1 to 3, up to 5 in the biggest moment | 2 | 2.1 |
@@ -40,6 +40,8 @@ The times below are for a long video. For one minute: hook 0 to 6 seconds, rule 
 6. **The fall.** Music stops, silence, the reveal, the reaction, the laugh.
 7. **The turn.** One person does not laugh. Something is wrong.
 8. **The ending.** The early clue comes back, the last line changes what we thought we knew, and the end card asks for the next part.
+
+**Outro of every part that has a next part:** "for the next part, like and follow", for example `"title": "ഭാഗം 2 കാണണോ?", "note": "ഭാഗം 2-ന് ലൈക്ക് + ഫോളോ!"`, 3 seconds. The last part does not promise another one.
 
 In a series, every new part also needs: a hook that works **without** seeing the last part, a recap of one or two lines, one new thing about the power, one joke that comes back from an earlier part, and a bigger ending than the last one.
 
@@ -111,7 +113,7 @@ All shots use `"cam": "wide"` with these numbers and `"steady": 1`. The camera *
 ```json
 "look": "studio", "sets": true, "sound": "wide", "captions": "word", "captionY": 0.73,
 "music": {"volume": 0}, "voice": {"style": "talk", "seed": 7, "tempo": 1.0, "gap": 0.12},
-"outro": {"title": "ഭാഗം 2 കാണണോ?", "note": "ഭാഗം 2 കാണാൻ ഫോളോ ചെയ്യൂ!", "len": 3.2}
+"outro": {"title": "ഭാഗം 2 കാണണോ?", "note": "ഭാഗം 2-ന് ലൈക്ക് + ഫോളോ!", "len": 3.2}
 ```
 
 For the film look (section 8) also `"film": {"samples": 8, "shutter": 0.15}`.
