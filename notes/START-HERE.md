@@ -1,0 +1,42 @@
+# Continue from anywhere
+
+Read this first in a new Claude session (claude.ai/code with this repository, or any PC).
+
+## Where things stand (27 December 2026)
+| Story | State |
+|---|---|
+| 10-amma-slipper | Finished, about 1 minute. Cover and texts in `notes/posts`. |
+| 28-school-walks | Finished, 51.5 s. "Part 2 soon" is promised at the end. |
+| 30-school-walks-2 | Finished, about 1 minute. Film: `notes/tools/school2.py`, sounds: `school2_sounds.py`. |
+| 29-santa-honda | Finished, 30 s, no end card so that it loops. |
+| 27-kochi-power-3 | Belongs to Power Naadu. Made on the friend's PC so the narrator stays the same. |
+
+The finished mp4 files are NOT in this repository. Which videos are live: `VIDEO LIST.xlsx`.
+
+## The rules for every new video
+- Channel: Blox Machan (YouTube and Instagram). About 1 minute, never over 1:30.
+- Malayalam lines with English subtitles. Many small details. The music follows the feeling of the story.
+- Every shot is looked at before the final video. Recipe: `assets/Guide/POWER-NAADU-VIDEO-GUIDE.md`, commands: `HOW TO WRITE A STORY.txt`.
+- At most 5 hashtags, always with the trending `#hushushus` and `#inthistown` (`notes/posts/tags.txt`). The voice credit line stays in every post text.
+- Ask before posting or pushing anything.
+
+## What works without the home PC
+- Writing scripts, characters and places: anywhere.
+- Drawing: needs Windows with Edge or Chrome today. Linux (claude.ai/code) needs the browser path in `app/make_video.py` changed and a Malayalam font. Not tested.
+- New voices: need an NVIDIA GPU with about 10 GB free. Google Colab: T4 GPU. Not tested.
+- The narrator's own recording is not in the repository (private). Without it, new lines get a different voice. Take `narrator` along on a USB stick or in private storage.
+- Saved voices of stories 28 and 29 are in `stories/<name>/voice`, so both can be drawn again without a GPU for voices.
+
+## Tools
+- `notes/tools/lines.py` words and characters, `reel.py` lets a film be written in seconds, `school.py` and `santa.py` are the two films.
+- `notes/tools/santa_sounds.py`, `santa_last.py`: Santa's sounds. `tunes.py`: the channel's music.
+- `notes/tools/moments.sh`: several pictures of every shot at the real voice timing (its paths are for the home PC).
+- `notes/school`: test pictures and `cover.py`, which writes the title on a cover.
+
+## Next ideas (none chosen yet)
+Same recipe as Santa, which the owner loved: one question, a sound that turns out to be something else, a short silence, the phonk drop, an ending that loops. 20 to 30 seconds.
+1. "ഹസ് ഹസ് ഹസ്": the town thinks it is a ghost, it is amma's pressure cooker. The whistle is the drop. (Recommended: fits #hushushus and #inthistown.)
+2. "മ്യാവൂ": everyone looks for a lost cat, it is appuppan's scooter that will not start.
+3. "ടക് ടക് ടക്": a scary knock on New Year's night, it is a coconut tree dancing.
+
+The school story is complete in two parts. A Part 3 is possible, not promised.

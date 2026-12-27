@@ -1,0 +1,1 @@
+L=[line(cam([400,521],15.5,3.4,7.6,56,yaw=0),{"at":0,"headFear":1},who('head',396.6,520,14,pose='shock',face='shock',size=1.15),{"at":0,"prop":"sandal","to":[403.4,9.2,522,-48],"open":0.35},who('first',402.6,523.5,-10,pose='cheer',face='laugh'))]

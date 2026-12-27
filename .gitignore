@@ -22,3 +22,4 @@ __pycache__/
 # Sounds that belong to a story are shared
 !/stories/*/sounds/*.wav
 !/stories/*/voice/line*.wav
+!assets/audio/tunes/*.wav

@@ -379,11 +379,19 @@ def air(x, amount=0.05):
 BGM = ROOT / "assets" / "audio" / "bgm.mp3"
 
 
+def tune_file(story):
+    """"tune": "tiptoe" in a story = assets/audio/tunes/tiptoe.wav (or .mp3) instead of the usual bgm.mp3."""
+    if not story.get("tune"): return BGM
+    f = next((p for p in (BGM.parent / "tunes").glob(story["tune"] + ".*") if p.suffix.lower() in SOUNDS), None)
+    if not f: raise SystemExit(f'There is no tune called "{story["tune"]}" in assets/audio/tunes')
+    return f
+
+
 def tune(timing, story, voice, x=None, marks=()):
     """The channel's own music, quiet under the voice. "bgm": 0.5 in a story = half as loud, 0 = none. The same in one line changes that line."""
     k = float(story.get("bgm", 1))
-    if not k or not BGM.is_file(): return 0
-    x, n, B = read_audio(BGM) if x is None else x, len(voice), int(RATE * 25.6); f = int(RATE * 0.03)  # 5 rounds of 5.12 s, then from the top
+    if not k or not tune_file(story).is_file(): return 0
+    x, n, B = read_audio(tune_file(story)) if x is None else x, len(voice), int(RATE * 25.6); f = int(RATE * 0.03)  # 5 rounds of 5.12 s, then from the top
     if len(x) < B + f: B = len(x) - f
     ring = x[:B].copy(); w = np.linspace(0, 1, f); ring[:f] = ring[:f] * w + x[B:B + f] * (1 - w)
     m = np.resize(ring, n); m[: min(B, n)][:f] = x[: min(f, n)]
@@ -533,7 +541,7 @@ def around(kind, start, n):
 
 
 # ---------- wide sound: "sound": "wide" in a story ----------
-PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300), ("yard", 420, 100), ("roof", 560, 100))
+PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300), ("yard", 420, 100), ("roof", 560, 100), ("ceremony", 400, 520), ("home", 400, 620))
 
 
 def walk(story, timing):
@@ -665,8 +673,8 @@ def wide_mix(story, timing, clips, folder):
         k = place(20, name)[:, None]; out += room(dry * k, name) + scenery(name, n) * place(250, name)[:, None] * still * {"town": 1.8, "fort": 1.8, "home": 1.6, "hall": 1.6}.get(name, 1)
     old = [(int((a + q * (b - a)) * RATE), v) for line, l in zip(story["lines"], timing["lines"]) for a, b in [(l["start"], l["end"])] for sh in line.get("shots", []) for q, v in [((l["voiceEnd"] - a) / (b - a) if sh.get("at") == "end" else sh.get("at", 0), float(bool(sh.get("memory"))))]]
     if any(v for _, v in old): g = glide(n, sorted(old), 60)[:, None]; out = out * (1 - g) + g * 1.5 * np.stack([band(out[:, c], 260, 1500) for c in (0, 1)], 1)  # a memory sounds far away
-    if story.get("bgm", 1) and BGM.is_file():
-        lr = read_audio(BGM, wide=True); mid, side = lr.mean(1), (lr[:, 0] - lr[:, 1]) / 2; q = int(RATE * 0.011)
+    if story.get("bgm", 1) and tune_file(story).is_file():
+        lr = read_audio(tune_file(story), wide=True); mid, side = lr.mean(1), (lr[:, 0] - lr[:, 1]) / 2; q = int(RATE * 0.011)
         extra = band(np.concatenate([np.zeros(q, np.float32), mid[:-q]]), 350, 9000).astype(np.float32); side = 1.2 * side + 0.45 * extra  # goes away in mono, so a phone speaker still gets the full tune
         m, d = tune(timing, story, voice, mid, marks), tune(timing, story, voice, side, marks); out += np.stack([m + d, m - d], 1)
     b = beat(timing, story, voice)
@@ -907,7 +915,7 @@ def fingerprint(folder):
     story = load(folder); use_huss(story)
     for d in story.get("parts", []): h.update(fingerprint(d).encode())
     if any(l["huss"] for l in story["lines"]): h.update(HUSS.read_bytes())
-    if BGM.is_file() and story.get("bgm", 1): h.update(BGM.read_bytes())
+    if story.get("bgm", 1) and tune_file(story).is_file(): h.update(tune_file(story).read_bytes())
     return h.hexdigest()
 
 

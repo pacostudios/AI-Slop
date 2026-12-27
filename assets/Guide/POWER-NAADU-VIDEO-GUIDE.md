@@ -5,17 +5,32 @@ Scene ideas and theory: `animation_prompt_checklist_guide.md`. Every option of `
 
 ## 1. The numbers to hit
 
-| What | Target | Part 1 |
-|---|---|---|
-| Length | 1:30 to 2:00, plus a 3 second end card | 1:46 |
-| Lines | 30 to 38, most of them 2 to 7 words | 34 |
-| Camera shots | one new shot about every 1.5 seconds | 70 |
-| Shots per line | 1 to 3, up to 5 in the biggest moment | 2.1 |
-| Music stops | 4 to 6, only before a joke or a scare | 4 |
-| Full-screen lists | 1 or 2, never longer than 5 rows | 2 |
-| Hashtags | 5 at most | 5 |
+**Length: about 1 minute, never over 1:30.** The videos under 1:30, and most of all those around 1 minute, get the best reach on our channels (seen by the channel owner, December 2026).
+
+| What | Target (1 minute) | Amma's slipper, short | Kochi Part 1 (older, long) |
+|---|---|---|---|
+| Length | 0:50 to 1:05 with the end card | about 1:00 | 1:46 |
+| End card | 2 seconds | 2.2 | 3.2 |
+| Lines | 20 to 25, most of them 2 to 7 words | 24 | 34 |
+| Camera shots | one new shot about every 1.3 seconds | 47 | 70 |
+| Shots per line | 1 to 3, up to 5 in the biggest moment | 2 | 2.1 |
+| Music stops | 4 to 6, only before a joke or a scare | more, the GPS voice needs silence | 4 |
+| Full-screen lists | 1, never longer than 3 rows | 1 | 2 |
+| Hashtags | 5 at most | 5 | 5 |
+
+### How to cut a story to one minute
+
+1. One idea, one place where it goes wrong, one twist. A second subplot goes into the next video.
+2. The rule is told once, in one line. The viewer sees the rest.
+3. Take out every line that says what the picture already shows.
+4. Pauses: 0.1 to 0.3 normal, 0.5 after a joke, at most 1.3 for the biggest reveal.
+5. Take out whole lines. Do not make the voices faster.
+
+A story that really needs more time becomes two parts of one minute.
 
 ## 2. The shape of a story
+
+The times below are for a long video. For one minute: hook 0 to 6 seconds, rule until 10, trouble until 20, chase until 40, the way out until 48, twist and end card until 60.
 
 1. **Hook, 0 to 8 seconds.** Start in the middle of the fight or the worst moment. The hero says the problem, then promises something big: "this same power will make the whole college tremble".
 2. **Rules, 8 to 25 seconds.** Tell a new viewer everything they need. Say it over moving pictures, or show it as a list.
@@ -75,6 +90,17 @@ All shots use `"cam": "wide"` with these numbers and `"steady": 1`. The camera *
 ## 6. Sound
 
 - Two sounds for every joke: a real one and a funny one (`slap` + `ding`, `gasp` + `pop`, `down` + `scratch`).
+- **The music follows the emotion of the story.** Decide the main feeling first, then pick the tune with `"tune"` at the top of `story.json`:
+
+| The story feels | Tune |
+|---|---|
+| funny, sneaking, a silly plan | `"tune": "tiptoe"` |
+| a chase, chaos, a street fight that is a joke | `"tune": "street"` |
+| happy, sunny, friends, a sweet ending | `"tune": "ukulele"` |
+| epic: a giant, a big fight, a hero moment | `"tune": "phonk"` (heavy, with the HUS HUS HUS shout) |
+| dark, mysterious, a power with a price (Kochi series) | no `"tune"`, the usual `bgm.mp3` |
+
+  If no tune fits (sad, scary, heroic), make a new one before the video is drawn (`Documentation/tunes.py` in the studio folder). Never put the dark tune under a comedy.
 - Stop the music before a big moment with `"hush": [0, 1]`. Silence is part of the joke.
 - `boom` only for real turns, `heart` for fear, `whoosh` for quick moves.
 - The hall echoes, the street has horns, flashbacks sound far away. This works by itself with `"sound": "wide"`.
@@ -88,24 +114,55 @@ All shots use `"cam": "wide"` with these numbers and `"steady": 1`. The camera *
 "outro": {"title": "ഭാഗം 2 കാണണോ?", "note": "ഭാഗം 2 കാണാൻ ഫോളോ ചെയ്യൂ!", "len": 3.2}
 ```
 
+For the film look (section 8) also `"film": {"samples": 8, "shutter": 0.15}`.
+
 For the Kochi series also `"series": "power"`. Copy the characters from the last part and do not change them: same clothes, colours, voice numbers and caption colours.
 
-## 8. Cover and post texts
+## 8. The film look (every new video)
+
+One line at the top of `story.json` turns everything on: `"film": {"samples": 8, "shutter": 0.15}`.
+First used in `27-kochi-power-3-v2`, then in `10-amma-slipper`. Videos that are already posted keep their old look.
+
+| Effect | What it does in the picture | Setting | Watch out for |
+|---|---|---|---|
+| Procedural noise | fine texture on cloth, hair and walls | `noise` | too strong looks like stone |
+| Roughness map | uneven shine, so nothing looks like clean plastic | `noise` | dark metal gets darker, use a light colour |
+| Ambient occlusion | soft dark where things touch | `ao` | dirty faces in close-ups |
+| HDRI sky | a sky with clouds that also lights the scene | always on | nothing to download, it is made in code |
+| Soft shadows | shadow edges are blurred | `soft` | |
+| Subsurface scattering | warm red light inside the skin | `skin` | people who are too orange |
+| Particles | dust floating in the light | `dust` | |
+| Volumetric light | light hangs around lamps, fire and the moon | `air` | a grey, foggy picture |
+| Motion blur | fast things blur | `shutter` | above 0.2 small fast things turn to mush |
+| Film grain | very light, hides stripes in the sky | `grain` | |
+
+- Every setting goes from 0 (off) to 1 (normal), for example `"film": {"samples": 8, "shutter": 0.15, "air": 0.5}`.
+- `samples` = drawings mixed into one picture. 8 is normal, 4 is for a quick test, 12 for the smoothest blur.
+- Drawing time at 8: about 6 minutes for a video of 1:45 on an RTX 3060.
+- Look at close-ups, dark metal, wings, smoke and glowing things once at full size. They change the most.
+
+## 9. Cover and post texts
 
 - **Cover:** 1080 x 1920. The hero in front, one big strange thing beside him, the threat behind. Two big faces, no crowd.
 - **Title on the cover:** two short lines, 2 to 4 words, white then yellow, and the part number in green near the bottom.
 - Everything important stays in the middle 3:4 (between 240 and 1680 from the top), because the Instagram profile cuts off the rest.
 - All parts of a series use the same layout. Look at it as small as a thumbnail before using it.
 - **Caption:** the joke first, then a question for the comments, a "tag a friend", the next part, the credit line, 5 hashtags.
+- **Hashtags for reels:** `#malayalamcomedy #malayalamreels #hushushus #inthistown #bloxmachan`
+- **Hashtags for Shorts:** `#malayalamcomedy #malayalamshorts #hushushus #inthistown #bloxmachan`
+- `#hushushus` and `#inthistown` are trending (27 December 2026): keep both in every reel and short. Swap one of the others when it fits the story, still 5 at most: `#malayalam` `#kerala` `#school` `#huss` `#robloxanimation`.
+- **YouTube tag box:** always add `hus hus hus,huss,in this town,inthistown`. Full list: `notes/posts/tags.txt`.
 - **YouTube title:** the surprise first, then the series name and the part number.
 
-## 9. Checks before it is pushed
+## 10. Checks before it is pushed
 
 - [ ] The first 3 seconds make sense with the sound off
 - [ ] A new viewer understands it without the last part
 - [ ] Every shot was looked at as a still: nothing blocks a face, nobody stands inside somebody
+- [ ] With the film look: faces are still easy to read, and fast things are still recognisable
 - [ ] Captions do not cover a mouth or an important thing
 - [ ] No arm goes through a body
+- [ ] The tune fits the emotion of the story
 - [ ] The music really is silent where it should be, and nothing is too loud
 - [ ] Older stories still look and sound the same
 - [ ] Live videos (VIDEO LIST.xlsx) were not touched

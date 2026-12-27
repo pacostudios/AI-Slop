@@ -1,0 +1,3043 @@
+{
+ "title": "ഈ നാട്ടിൽ സ്കൂൾ നടക്കും! ഭാഗം 2",
+ "language": "ml",
+ "tune": "phonk",
+ "look": "studio",
+ "film": {
+  "samples": 8,
+  "shutter": 0.15
+ },
+ "sound": "wide",
+ "sets": true,
+ "captions": "word",
+ "captionY": 0.73,
+ "music": {
+  "volume": 0
+ },
+ "voice": {
+  "style": "talk",
+  "seed": 7,
+  "tempo": 1.0,
+  "gap": 0.12
+ },
+ "characters": {
+  "unni": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#b9784f",
+   "shirt": "#fbf6ea",
+   "pants": "#24406e",
+   "shoes": "#ffffff",
+   "hairStyle": "spiky",
+   "caption": "#ffb25e",
+   "uniform": "#f07a26",
+   "messy": true,
+   "bag": "#f07a26"
+  },
+  "appu": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#a96a42",
+   "shirt": "#fbf6ea",
+   "pants": "#24406e",
+   "shoes": "#d23b3b",
+   "cap": "#f2c230",
+   "voice": -2.5,
+   "caption": "#7dff9a",
+   "uniform": "#2fa866",
+   "bag": "#2fa866"
+  },
+  "ammu": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#c08258",
+   "shirt": "#fbf6ea",
+   "pants": "#24406e",
+   "shoes": "#1c1c24",
+   "hairStyle": "long",
+   "lashes": true,
+   "plaits": "#e8342c",
+   "uniform": "#c3222a",
+   "bag": "#d8488a",
+   "scale": 0.94,
+   "voice": 3,
+   "caption": "#ff9ad5"
+  },
+  "first": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#a87a5e",
+   "shirt": "#d9c6a0",
+   "pants": "#6e5a3c",
+   "shoes": "#a87a5e",
+   "hair": "#2a211c",
+   "oldcoat": "#d9c6a0",
+   "roundcap": "#6e5a3c",
+   "slate": true,
+   "pale": "#8fd0ff",
+   "scale": 0.78,
+   "voice": 4,
+   "caption": "#a8dcff"
+  },
+  "head": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#5a5264",
+   "shirt": "#16131c",
+   "pants": "#16131c",
+   "shoes": "#0c0a10",
+   "hairStyle": "none",
+   "headmaster": true,
+   "mask": "full #1a1622 #ff3a1c",
+   "scale": 1.45,
+   "voice": -4,
+   "caption": "#ff5a4a"
+  },
+  "school": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#8a2be2",
+   "voice": -5,
+   "caption": "#ff6a4a"
+  },
+  "box": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#8a2be2",
+   "voice": 3,
+   "caption": "#e0a6ff"
+  },
+  "hamma": {
+   "pos": [
+    400,
+    334
+   ],
+   "phone": false,
+   "pose": "idle",
+   "face": "smile",
+   "turn": 0,
+   "show": false,
+   "skin": "#8a5a3c",
+   "voice": 2,
+   "caption": "#ffe45a"
+  }
+ },
+ "series": "school",
+ "outro": {
+  "title": "അടുത്ത കഥ ഉടൻ!",
+  "note": "നാളെ സ്കൂളിൽ പോകുമോ? കമന്റ് ചെയ്യൂ!",
+  "len": 2.2,
+  "name": "Blox Machan | ബ്ലോക്സ് മച്ചാൻ"
+ },
+ "post": "നൂറ് കൊല്ലമായി ഒരു ചോദ്യത്തിന് കാത്തിരിക്കുന്നു... സാർ ചോദ്യം മറന്നു! 😱🏫\nഒടുവിൽ സാറിനെ പിടിച്ചത് ആരാ? അവസാനം വരെ കാണൂ 🩴\nനാളെ സ്കൂളിൽ പോകുമോ? കമന്റ് ചെയ്യൂ 👇\n\n#malayalamcomedy #malayalamreels #hushushus #inthistown #bloxmachan",
+ "lines": [
+  {
+   "by": "head",
+   "text": "ഈ ക്ലാസ്... തീർന്നിട്ടില്ല!",
+   "en": "This class... is not over!",
+   "keys": [
+    "തീർന്നിട്ടില്ല"
+   ],
+   "tone": [
+    "emotion:anger",
+    "prosody:pitch_low",
+    "style:shouting"
+   ],
+   "pause": 1.25,
+   "loud": 1.35,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400,
+      326
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 27,
+     "height": 3.2,
+     "look": 7.4,
+     "fov": 56,
+     "push": 0.16,
+     "shake": 0.5,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.2603,
+     "on": [
+      400,
+      294
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 44,
+     "height": 9,
+     "look": 21,
+     "fov": 56,
+     "push": 0.16,
+     "shake": 1.4,
+     "kick": true,
+     "zoom": 0.85
+    },
+    {
+     "steady": 1,
+     "at": 0.6301,
+     "on": [
+      400,
+      294
+     ],
+     "cam": "wide",
+     "yaw": -5,
+     "dist": 42,
+     "height": 6,
+     "look": 16,
+     "fov": 58,
+     "push": 0.2,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "all",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "night": 1,
+     "dur": 0.01
+    },
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "giant": {
+      "x": 400,
+      "y": 0,
+      "z": 294,
+      "turn": 0,
+      "sit": 1,
+      "eyes": 0,
+      "angry": 0,
+      "lights": 0.35,
+      "mouth": 0.5,
+      "cane": 0,
+      "stride": 0,
+      "lean": 0,
+      "talk": 0,
+      "armL": 0,
+      "armR": 0,
+      "spread": 0.2,
+      "grab": 0,
+      "bell": 0,
+      "kids": 0,
+      "kind": 0,
+      "ride": 0,
+      "lookX": 0,
+      "lookY": 0
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      400,
+      319
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0055,
+     "who": "unni",
+     "to": [
+      400,
+      333
+     ],
+     "dur": 1.7,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      396,
+      317.5
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0055,
+     "who": "appu",
+     "to": [
+      395.6,
+      333
+     ],
+     "dur": 1.7,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "place": [
+      404,
+      317
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0055,
+     "who": "ammu",
+     "to": [
+      404.4,
+      333
+     ],
+     "dur": 1.7,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "sfx": "gasp"
+    },
+    {
+     "at": 0.2603,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.2603,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.2603,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.2603,
+     "dur": 0.12,
+     "giant": {
+      "eyes": 1,
+      "angry": 1,
+      "lights": 1
+     }
+    },
+    {
+     "at": 0.274,
+     "dur": 0.5,
+     "giant": {
+      "sit": 0,
+      "mouth": 0.9,
+      "armL": 0.8,
+      "armR": 0.8,
+      "spread": 0.6
+     }
+    },
+    {
+     "at": 0.2603,
+     "sfx": "powerup"
+    },
+    {
+     "at": 0.2603,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.6301,
+     "who": "unni",
+     "place": [
+      400,
+      333
+     ],
+     "turn": 180,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "fly",
+     "face": "scared"
+    },
+    {
+     "at": 0.6356,
+     "who": "unni",
+     "to": [
+      400,
+      301
+     ],
+     "up": 19,
+     "dur": 0.6,
+     "size": 0.8
+    },
+    {
+     "at": 0.811,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.6301,
+     "who": "appu",
+     "place": [
+      395,
+      333
+     ],
+     "turn": 180,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "fly",
+     "face": "scared"
+    },
+    {
+     "at": 0.6685,
+     "who": "appu",
+     "to": [
+      400,
+      301
+     ],
+     "up": 19,
+     "dur": 0.6,
+     "size": 0.8
+    },
+    {
+     "at": 0.8438,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.6301,
+     "who": "ammu",
+     "place": [
+      405,
+      333
+     ],
+     "turn": 180,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "fly",
+     "face": "scared"
+    },
+    {
+     "at": 0.7014,
+     "who": "ammu",
+     "to": [
+      400,
+      301
+     ],
+     "up": 19,
+     "dur": 0.6,
+     "size": 0.8
+    },
+    {
+     "at": 0.8767,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.6301,
+     "dur": 0.3,
+     "giant": {
+      "lean": 8
+     }
+    },
+    {
+     "at": 0.6438,
+     "sfx": "gust"
+    },
+    {
+     "at": 0.8932,
+     "dur": 0.1,
+     "giant": {
+      "mouth": 0
+     }
+    },
+    {
+     "at": 0.8932,
+     "sfx": "slap"
+    },
+    {
+     "at": 0.8932,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.8986,
+     "dur": 0.3,
+     "giant": {
+      "lean": 0,
+      "armL": 0,
+      "armR": 0
+     }
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "appu",
+   "text": "അയ്യോ! പിന്നേം വിഴുങ്ങി!",
+   "en": "Oh no! It swallowed us again!",
+   "keys": [
+    "വിഴുങ്ങി"
+   ],
+   "tone": [
+    "emotion:fear",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.4,
+   "bgm": 0.7,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400,
+      521
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 18,
+     "height": 4.6,
+     "look": 6.2,
+     "fov": 54,
+     "push": 0.14,
+     "shake": 1,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      400,
+      520.4
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 12,
+     "pose": "panic",
+     "face": "shock",
+     "size": 1
+    },
+    {
+     "at": 0.01,
+     "who": "unni",
+     "up": 0,
+     "dur": 0.34
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      396.1,
+      522.4
+     ],
+     "turn": 14,
+     "dur": 0.01,
+     "show": true,
+     "up": 12,
+     "pose": "panic",
+     "face": "shock",
+     "size": 1
+    },
+    {
+     "at": 0.0448,
+     "who": "appu",
+     "up": 0,
+     "dur": 0.34
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "place": [
+      403.9,
+      522
+     ],
+     "turn": -14,
+     "dur": 0.01,
+     "show": true,
+     "up": 12,
+     "pose": "panic",
+     "face": "shock",
+     "size": 1
+    },
+    {
+     "at": 0.0796,
+     "who": "ammu",
+     "up": 0,
+     "dur": 0.34
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      400,
+      512.2
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 3.7,
+     "pose": "sit",
+     "face": "sad"
+    },
+    {
+     "at": 0.1493,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.2488,
+     "who": "appu",
+     "face": "cry"
+    },
+    {
+     "at": 0.2985,
+     "who": "unni",
+     "pose": "shock"
+    },
+    {
+     "at": 0.2985,
+     "who": "ammu",
+     "pose": "scared",
+     "face": "scared"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "first",
+   "text": "ഒരു ചോദ്യത്തിന് ഉത്തരം പറഞ്ഞാൽ, ബെൽ അടിക്കാമെന്ന് സാർ പറഞ്ഞു.",
+   "en": "Sir said he would ring the bell if I answer one question.",
+   "keys": [
+    "ഒരു",
+    "ചോദ്യത്തിന്"
+   ],
+   "tone": [
+    "emotion:sadness"
+   ],
+   "pause": 0.3,
+   "bgm": 0,
+   "hush": [
+    0.0,
+    0.1005
+   ],
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "first",
+     "cam": "wide",
+     "yaw": 8,
+     "dist": 10,
+     "height": 3.8,
+     "look": 3.8,
+     "fov": 38,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.3883,
+     "on": [
+      404.2,
+      519
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 21,
+     "height": 5.6,
+     "look": 6.6,
+     "fov": 54,
+     "push": 0.12,
+     "memory": 1
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "sfx": "lonely"
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "face": "sad",
+     "pose": "sit"
+    },
+    {
+     "at": 0.3883,
+     "who": "first",
+     "place": [
+      401.4,
+      520.5
+     ],
+     "turn": 40,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "smile"
+    },
+    {
+     "at": 0.3883,
+     "who": "head",
+     "place": [
+      407,
+      518.5
+     ],
+     "turn": -28,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "point",
+     "face": "smile",
+     "size": 1.1
+    },
+    {
+     "at": 0.3883,
+     "power": 1,
+     "dur": 0.01
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "ammu",
+   "text": "എന്നിട്ട്, എത്ര നാളായി?",
+   "en": "And how long has it been?",
+   "keys": [
+    "എത്ര",
+    "നാളായി"
+   ],
+   "tone": [
+    "emotion:confusion",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.3,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "ammu",
+     "cam": "wide",
+     "yaw": -6,
+     "dist": 11,
+     "height": 4.7,
+     "look": 4.7,
+     "fov": 38,
+     "push": 0.14
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "head",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      400,
+      512.2
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 3.7,
+     "pose": "sit",
+     "face": "sad"
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "place": [
+      403.9,
+      522
+     ],
+     "turn": -6,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "shrug",
+     "face": "squint"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "first",
+   "text": "നൂറ് കൊല്ലം.",
+   "en": "A hundred years.",
+   "keys": [
+    "നൂറ്",
+    "കൊല്ലം"
+   ],
+   "tone": [
+    "emotion:sadness",
+    "prosody:speed_slow"
+   ],
+   "pause": 0.65,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "first",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 8.6,
+     "height": 3.8,
+     "look": 3.9,
+     "fov": 36,
+     "push": 0.1
+    },
+    {
+     "steady": 1,
+     "at": 0.3208,
+     "on": [
+      389.4,
+      506.8
+     ],
+     "cam": "wide",
+     "yaw": 8,
+     "dist": 14,
+     "height": 6.6,
+     "look": 5.8,
+     "fov": 44,
+     "push": -0.12
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "face": "cry"
+    },
+    {
+     "at": 0.3208,
+     "sfx": "tick"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "unni",
+   "text": "നൂറ് കൊല്ലമോ? എന്താ ആ ചോദ്യം?",
+   "en": "A hundred years? What is the question?",
+   "keys": [
+    "ചോദ്യം"
+   ],
+   "tone": [
+    "emotion:surprise",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.25,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "unni",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 12,
+     "height": 4.8,
+     "look": 4.9,
+     "fov": 40,
+     "push": 0.1,
+     "zoom": 0.72,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "first",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      400,
+      521
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "shock",
+     "face": "shock"
+    },
+    {
+     "at": 0.0,
+     "sfx": "scratch"
+    },
+    {
+     "at": 0.4492,
+     "who": "unni",
+     "pose": "shrug",
+     "face": "squint"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "first",
+   "text": "സാർ... ഇതുവരെ ചോദിച്ചിട്ടില്ല.",
+   "en": "Sir... hasn't asked it yet.",
+   "keys": [
+    "ചോദിച്ചിട്ടില്ല"
+   ],
+   "tone": [
+    "emotion:sadness"
+   ],
+   "pause": 1.0,
+   "bgm": 0,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "first",
+     "cam": "wide",
+     "yaw": -6,
+     "dist": 9.4,
+     "height": 3.8,
+     "look": 3.8,
+     "fov": 37,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.7115,
+     "on": [
+      400,
+      521.5
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 15,
+     "height": 4.8,
+     "look": 5.0,
+     "fov": 50,
+     "push": 0.05
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      400,
+      512.2
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 3.7,
+     "pose": "sit",
+     "face": "sad"
+    },
+    {
+     "at": 0.7115,
+     "who": "unni",
+     "place": [
+      400,
+      521.5
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "squint"
+    },
+    {
+     "at": 0.7115,
+     "who": "appu",
+     "place": [
+      396.4,
+      521.5
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "squint"
+    },
+    {
+     "at": 0.7115,
+     "who": "ammu",
+     "place": [
+      403.6,
+      521.5
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "squint"
+    },
+    {
+     "at": 0.8197,
+     "who": "unni",
+     "face": "left",
+     "turn": -14,
+     "dur": 0.14
+    },
+    {
+     "at": 0.8361,
+     "who": "appu",
+     "face": "left",
+     "turn": -10,
+     "dur": 0.14
+    },
+    {
+     "at": 0.8361,
+     "who": "ammu",
+     "face": "left",
+     "turn": -18,
+     "dur": 0.14
+    },
+    {
+     "at": 0.8197,
+     "sfx": "tick"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "head",
+   "text": "അത്... ആ ചോദ്യം... ഞാൻ മറന്നുപോയി.",
+   "en": "Well... that question... I forgot it.",
+   "keys": [
+    "മറന്നുപോയി"
+   ],
+   "tone": [
+    "emotion:confusion",
+    "prosody:pitch_low",
+    "prosody:speed_slow"
+   ],
+   "pause": 0.5,
+   "bgm": 0,
+   "loud": 1.2,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      392.4,
+      516
+     ],
+     "cam": "wide",
+     "yaw": 12,
+     "dist": 17,
+     "height": 2.8,
+     "look": 8.2,
+     "fov": 50,
+     "push": 0.16
+    },
+    {
+     "steady": 1,
+     "at": 0.382,
+     "on": [
+      392.4,
+      516
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 12.5,
+     "height": 8.6,
+     "look": 8.3,
+     "fov": 42,
+     "push": 0.12
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "first",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "head",
+     "place": [
+      392.4,
+      516
+     ],
+     "turn": 8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "proud",
+     "face": "angry",
+     "size": 1.25
+    },
+    {
+     "at": 0.0,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.382,
+     "who": "head",
+     "pose": "shrug",
+     "face": "scared",
+     "turn": 0
+    },
+    {
+     "at": 0.382,
+     "headFear": 1
+    },
+    {
+     "at": 0.382,
+     "sfx": "scratch"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "unni",
+   "text": "അപ്പോ തോറ്റത് സാറാ!",
+   "en": "Then Sir is the one who failed!",
+   "keys": [
+    "തോറ്റത്"
+   ],
+   "tone": [
+    "emotion:amusement",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.3,
+   "bgm": 0.8,
+   "loud": 1.1,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "unni",
+     "cam": "wide",
+     "yaw": -8,
+     "dist": 11,
+     "height": 4.8,
+     "look": 4.9,
+     "fov": 40,
+     "push": 0.16,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.5556,
+     "on": [
+      400,
+      521.5
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 15,
+     "height": 4.8,
+     "look": 5.0,
+     "fov": 50,
+     "push": 0.1
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "head",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "headFear": 0
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      400,
+      521.5
+     ],
+     "turn": -8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "point",
+     "face": "laugh"
+    },
+    {
+     "at": 0.5556,
+     "who": "appu",
+     "place": [
+      396.4,
+      521.5
+     ],
+     "turn": 8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.5556,
+     "who": "ammu",
+     "place": [
+      403.6,
+      521.5
+     ],
+     "turn": -8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.5556,
+     "sfx": "crowd"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "head",
+   "text": "മിണ്ടരുത്! എല്ലാവരും, നൂറ് കൊല്ലം കൂടി ഇരിക്ക്!",
+   "en": "Silence! Everybody sits for another hundred years!",
+   "keys": [
+    "നൂറ്",
+    "കൊല്ലം"
+   ],
+   "tone": [
+    "emotion:anger",
+    "prosody:pitch_low",
+    "style:shouting"
+   ],
+   "pause": 0.3,
+   "loud": 1.45,
+   "bgm": 1,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      392.4,
+      516
+     ],
+     "cam": "wide",
+     "yaw": 4,
+     "dist": 14,
+     "height": 3.4,
+     "look": 8.0,
+     "fov": 50,
+     "push": 0.2,
+     "shake": 1.5,
+     "kick": true,
+     "zoom": 0.82
+    },
+    {
+     "steady": 1,
+     "at": 0.3846,
+     "on": [
+      400,
+      520
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 20,
+     "height": 9.5,
+     "look": 5.4,
+     "fov": 52,
+     "push": 0.12,
+     "shake": 1.2
+    },
+    {
+     "steady": 1,
+     "at": 0.6593,
+     "on": [
+      392.4,
+      516
+     ],
+     "cam": "wide",
+     "yaw": -6,
+     "dist": 12.5,
+     "height": 8.6,
+     "look": 8.5,
+     "fov": 42,
+     "push": 0.2,
+     "shake": 1.6,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "who": "head",
+     "place": [
+      392.4,
+      516
+     ],
+     "turn": 6,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "rage",
+     "face": "angry",
+     "size": 1.25
+    },
+    {
+     "at": 0.0,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.0,
+     "sfx": "gust"
+    },
+    {
+     "at": 0.3846,
+     "who": "head",
+     "show": false
+    },
+    {
+     "at": 0.3846,
+     "who": "unni",
+     "place": [
+      400,
+      521.5
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "scared",
+     "face": "scared"
+    },
+    {
+     "at": 0.3846,
+     "who": "appu",
+     "place": [
+      396.4,
+      521.5
+     ],
+     "turn": 20,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "scared",
+     "face": "scared"
+    },
+    {
+     "at": 0.3846,
+     "who": "ammu",
+     "place": [
+      403.6,
+      521.5
+     ],
+     "turn": -20,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "scared",
+     "face": "scared"
+    },
+    {
+     "at": 0.3846,
+     "sfx": "slap"
+    },
+    {
+     "at": 0.6593,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.6593,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.6593,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.6593,
+     "who": "head",
+     "place": [
+      392.4,
+      516
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "rage",
+     "face": "angry",
+     "size": 1.3
+    },
+    {
+     "at": 0.6593,
+     "sfx": "rumble"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "box",
+   "text": "പുതിയ ലൊക്കേഷൻ കിട്ടി.",
+   "en": "New location found.",
+   "keys": [
+    "ലൊക്കേഷൻ"
+   ],
+   "tone": [
+    "emotion:contentment",
+    "prosody:expressive_low"
+   ],
+   "pause": 1.0,
+   "hush": [
+    0.0,
+    1.0
+   ],
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      416,
+      250
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 46,
+     "height": 52,
+     "look": 60,
+     "fov": 46,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.6008,
+     "on": [
+      405.7,
+      294
+     ],
+     "cam": "wide",
+     "yaw": 10,
+     "dist": 25,
+     "height": 31,
+     "look": 31,
+     "fov": 48,
+     "push": 0.2,
+     "kick": true,
+     "zoom": 0.8
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "head",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "prop": "sandal",
+     "to": [
+      431,
+      75,
+      226,
+      -60
+     ],
+     "open": 0.7
+    },
+    {
+     "at": 0.0084,
+     "prop": "sandal",
+     "to": [
+      412,
+      57,
+      264,
+      -60
+     ],
+     "open": 0.7,
+     "dur": 1.5
+    },
+    {
+     "at": 0.0,
+     "sfx": "ding"
+    },
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "giant": {
+      "x": 400,
+      "y": 0,
+      "z": 294,
+      "turn": 0,
+      "sit": 0,
+      "eyes": 1,
+      "angry": 1,
+      "lights": 1,
+      "mouth": 0,
+      "cane": 0,
+      "stride": 0,
+      "lean": 0,
+      "talk": 0,
+      "armL": 0,
+      "armR": 0,
+      "spread": 0.2,
+      "grab": 0,
+      "bell": 0,
+      "kids": 0,
+      "kind": 0,
+      "ride": 0,
+      "lookX": 0,
+      "lookY": 0
+     }
+    },
+    {
+     "at": 0.6008,
+     "prop": "sandal",
+     "to": [
+      415,
+      40,
+      316,
+      -140
+     ],
+     "open": 0.3
+    },
+    {
+     "at": 0.6092,
+     "prop": "sandal",
+     "to": [
+      405.8,
+      31,
+      300,
+      -140
+     ],
+     "open": 0.3,
+     "dur": 0.7
+    },
+    {
+     "at": 0.6218,
+     "sfx": "whoosh"
+    },
+    {
+     "at": 0.916,
+     "zap": "#fff3c0"
+    },
+    {
+     "at": 0.916,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.9244,
+     "prop": "sandal",
+     "show": false
+    }
+   ],
+   "stickers": [
+    {
+     "at": 0.042,
+     "text": "GPS ON",
+     "x": 0.5,
+     "y": 0.17,
+     "size": 0.06,
+     "len": 1.5,
+     "color": "#6affb0"
+    }
+   ]
+  },
+  {
+   "by": "head",
+   "text": "അയ്യോ! ഇത് എന്റെ അമ്മയുടെ ചെരുപ്പാ!",
+   "en": "Oh no! This is MY mother's slipper!",
+   "keys": [
+    "എന്റെ",
+    "അമ്മയുടെ"
+   ],
+   "tone": [
+    "emotion:fear",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.3,
+   "bgm": 0.6,
+   "loud": 1.2,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      396.4,
+      517
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 19,
+     "height": 7.6,
+     "look": 7.6,
+     "fov": 52,
+     "push": 0.1,
+     "kick": true,
+     "shake": 0.9
+    },
+    {
+     "steady": 1,
+     "at": 0.4023,
+     "on": [
+      392.4,
+      516
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 12.5,
+     "height": 8.4,
+     "look": 8.4,
+     "fov": 42,
+     "push": 0.22,
+     "zoom": 0.8
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "prop": "sandal",
+     "to": [
+      407,
+      12,
+      503,
+      -60
+     ],
+     "open": 0
+    },
+    {
+     "at": 0.0071,
+     "prop": "sandal",
+     "to": [
+      400.4,
+      8.2,
+      517.5,
+      -90
+     ],
+     "open": 0,
+     "dur": 0.45
+    },
+    {
+     "at": 0.0,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.0,
+     "sfx": "gasp"
+    },
+    {
+     "at": 0.0,
+     "who": "head",
+     "place": [
+      392.4,
+      516
+     ],
+     "turn": 40,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "shock",
+     "face": "shock",
+     "size": 1.25
+    },
+    {
+     "at": 0.0,
+     "headFear": 1
+    },
+    {
+     "at": 0.4023,
+     "who": "head",
+     "turn": 8,
+     "dur": 0.01,
+     "pose": "scared",
+     "face": "scared"
+    },
+    {
+     "at": 0.4023,
+     "sfx": "heart"
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "hamma",
+   "text": "എടാ കുട്ടാ! ചോറുണ്ണാൻ വാടാ!",
+   "en": "Hey, little one! Come and eat your rice!",
+   "keys": [
+    "ചോറുണ്ണാൻ"
+   ],
+   "tone": [
+    "emotion:anger",
+    "style:shouting"
+   ],
+   "pause": 2.2,
+   "loud": 1.35,
+   "bgm": 0.9,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400.4,
+      517.5
+     ],
+     "cam": "wide",
+     "yaw": -24,
+     "dist": 11,
+     "height": 8.6,
+     "look": 8.2,
+     "fov": 44,
+     "push": 0.16,
+     "kick": true,
+     "shake": 0.8
+    },
+    {
+     "steady": 1,
+     "at": 0.2712,
+     "on": [
+      393.4,
+      518
+     ],
+     "cam": "wide",
+     "yaw": 6,
+     "dist": 16,
+     "height": 5,
+     "look": 5.6,
+     "fov": 48,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.5046,
+     "on": [
+      401,
+      519
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 23,
+     "height": 6,
+     "look": 5.2,
+     "fov": 56,
+     "push": 0.04
+    },
+    {
+     "steady": 1,
+     "at": 0.6889,
+     "on": [
+      410,
+      250
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 46,
+     "height": 52,
+     "look": 60,
+     "fov": 46,
+     "push": 0.06
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "head",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "prop": "sandal",
+     "to": [
+      400.4,
+      8.2,
+      517.5,
+      -20
+     ],
+     "open": 0.1
+    },
+    {
+     "at": 0.0,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.2712,
+     "who": "head",
+     "place": [
+      393.4,
+      518
+     ],
+     "turn": 8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "scared",
+     "face": "cry",
+     "size": 1.25
+    },
+    {
+     "at": 0.2959,
+     "who": "head",
+     "size": 0.6,
+     "dur": 0.35
+    },
+    {
+     "at": 0.2712,
+     "prop": "sandal",
+     "to": [
+      402,
+      12,
+      511,
+      -60
+     ],
+     "open": 0
+    },
+    {
+     "at": 0.2959,
+     "sfx": "powerdown"
+    },
+    {
+     "at": 0.5046,
+     "who": "head",
+     "place": [
+      396,
+      520
+     ],
+     "turn": 90,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared",
+     "size": 0.6
+    },
+    {
+     "at": 0.5092,
+     "who": "head",
+     "to": [
+      412,
+      520
+     ],
+     "dur": 0.8,
+     "run": true
+    },
+    {
+     "at": 0.5046,
+     "prop": "sandal",
+     "to": [
+      383,
+      4.6,
+      520,
+      90
+     ],
+     "open": 0
+    },
+    {
+     "at": 0.5092,
+     "prop": "sandal",
+     "to": [
+      402,
+      4.6,
+      520,
+      90
+     ],
+     "open": 0,
+     "dur": 1.1
+    },
+    {
+     "at": 0.5046,
+     "sfx": "whoosh"
+    },
+    {
+     "at": 0.6889,
+     "who": "head",
+     "place": [
+      417,
+      262
+     ],
+     "turn": -90,
+     "dur": 0.01,
+     "show": true,
+     "up": 50,
+     "pose": "panic",
+     "face": "scared",
+     "size": 0.95
+    },
+    {
+     "at": 0.6935,
+     "who": "head",
+     "to": [
+      406,
+      262
+     ],
+     "up": 54,
+     "dur": 1.33
+    },
+    {
+     "at": 0.6889,
+     "prop": "sandal",
+     "to": [
+      427,
+      57,
+      262,
+      -90
+     ],
+     "open": 0.4
+    },
+    {
+     "at": 0.6935,
+     "prop": "sandal",
+     "to": [
+      413.5,
+      58,
+      262,
+      -90
+     ],
+     "open": 0.4,
+     "dur": 1.35
+    },
+    {
+     "at": 0.6889,
+     "sfx": "gust"
+    }
+   ],
+   "stickers": [
+    {
+     "at": 0.0115,
+     "text": "അമ്മ വിളിക്കുന്നു...",
+     "x": 0.5,
+     "y": 0.18,
+     "size": 0.043,
+     "len": 1.07,
+     "color": "#ffe45a"
+    }
+   ]
+  },
+  {
+   "by": "unni",
+   "text": "ഇനി... നീ അടിക്ക്.",
+   "en": "Now... you ring it.",
+   "keys": [
+    "നീ",
+    "അടിക്ക്"
+   ],
+   "tone": [
+    "emotion:contentment"
+   ],
+   "pause": 2.5,
+   "bgm": 0,
+   "hush": [
+    0.0,
+    1.0
+   ],
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400.3,
+      522
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 14,
+     "height": 4.6,
+     "look": 4.6,
+     "fov": 46,
+     "push": 0.12
+    },
+    {
+     "steady": 1,
+     "at": 0.3316,
+     "on": [
+      402.6,
+      521.5
+     ],
+     "cam": "wide",
+     "yaw": 8,
+     "dist": 8.4,
+     "height": 3.6,
+     "look": 3.9,
+     "fov": 38,
+     "push": 0.14
+    },
+    {
+     "steady": 1,
+     "at": 0.5501,
+     "on": [
+      405.4,
+      519
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 19,
+     "height": 6.4,
+     "look": 7.2,
+     "fov": 50,
+     "push": 0.16,
+     "rise": 1.5
+    },
+    {
+     "steady": 1,
+     "at": 0.8072,
+     "on": [
+      400,
+      294
+     ],
+     "cam": "wide",
+     "yaw": 16,
+     "dist": 16,
+     "height": 50,
+     "look": 49.4,
+     "fov": 46,
+     "push": 0.1,
+     "kick": true
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "head",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "prop": "sandal",
+     "show": false
+    },
+    {
+     "at": 0.0,
+     "sfx": "hope"
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      398.2,
+      522
+     ],
+     "turn": 34,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      402.6,
+      522
+     ],
+     "turn": -34,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "sad"
+    },
+    {
+     "at": 0.3316,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.3316,
+     "who": "first",
+     "place": [
+      402.6,
+      521.5
+     ],
+     "turn": -6,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "idle",
+     "face": "shock"
+    },
+    {
+     "at": 0.4344,
+     "who": "first",
+     "face": "smile"
+    },
+    {
+     "at": 0.5501,
+     "who": "unni",
+     "place": [
+      405.4,
+      518.9
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "smile"
+    },
+    {
+     "at": 0.5501,
+     "who": "appu",
+     "place": [
+      401.4,
+      519.6
+     ],
+     "turn": 16,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "smile"
+    },
+    {
+     "at": 0.5501,
+     "who": "ammu",
+     "place": [
+      409.4,
+      519.6
+     ],
+     "turn": -16,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "smile"
+    },
+    {
+     "at": 0.5501,
+     "who": "first",
+     "place": [
+      405.4,
+      518.7
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 2.2,
+     "pose": "cheer",
+     "face": "smile"
+    },
+    {
+     "at": 0.563,
+     "who": "first",
+     "up": 5.9,
+     "dur": 0.5
+    },
+    {
+     "at": 0.563,
+     "sfx": "whoosh"
+    },
+    {
+     "at": 0.7172,
+     "dur": 0.05,
+     "giant": {
+      "bell": 1
+     }
+    },
+    {
+     "at": 0.8072,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.8072,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.8072,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.8072,
+     "who": "first",
+     "show": false
+    },
+    {
+     "at": 0.8098,
+     "zap": "#fff3c0"
+    },
+    {
+     "at": 0.8098,
+     "sfx": "bell"
+    },
+    {
+     "at": 0.8098,
+     "sfx": "ding"
+    }
+   ],
+   "stickers": [
+    {
+     "at": 0.8098,
+     "text": "ടിങ്!",
+     "x": 0.5,
+     "y": 0.24,
+     "size": 0.12,
+     "len": 0.7,
+     "color": "#ffd92e"
+    }
+   ]
+  },
+  {
+   "by": "first",
+   "text": "ബെല്ലടിച്ചേ!",
+   "en": "The bell rang!",
+   "keys": [
+    "ബെല്ലടിച്ചേ"
+   ],
+   "tone": [
+    "emotion:elation",
+    "style:shouting"
+   ],
+   "pause": 3.54,
+   "loud": 1.4,
+   "bgm": 1.5,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": "first",
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 13,
+     "height": 3.8,
+     "look": 5.2,
+     "fov": 48,
+     "push": 0.18,
+     "kick": true,
+     "shake": 0.9
+    },
+    {
+     "steady": 1,
+     "at": 0.3333,
+     "on": [
+      400,
+      298
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 54,
+     "height": 9,
+     "look": 15,
+     "fov": 60,
+     "push": 0.12,
+     "kick": true,
+     "shake": 0.8
+    },
+    {
+     "steady": 1,
+     "at": 0.6667,
+     "on": [
+      400,
+      304
+     ],
+     "cam": "wide",
+     "yaw": -9,
+     "dist": 38,
+     "height": 5,
+     "look": 10,
+     "fov": 62,
+     "push": 0.1,
+     "orbit": 16
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "dur": 0.5,
+     "giant": {
+      "kind": 1,
+      "angry": -1,
+      "bell": 0.8
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      400,
+      522.4
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      396.4,
+      520.6
+     ],
+     "turn": 8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "place": [
+      403.6,
+      520.6
+     ],
+     "turn": -8,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      393.2,
+      519.4
+     ],
+     "turn": 14,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "dance",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.0,
+     "sfx": "crowd"
+    },
+    {
+     "at": 0.3333,
+     "who": "unni",
+     "show": false
+    },
+    {
+     "at": 0.3333,
+     "who": "appu",
+     "show": false
+    },
+    {
+     "at": 0.3333,
+     "who": "ammu",
+     "show": false
+    },
+    {
+     "at": 0.3333,
+     "who": "first",
+     "show": false
+    },
+    {
+     "at": 0.3229,
+     "dur": 0.01,
+     "giant": {
+      "x": 400,
+      "y": 0,
+      "z": 294,
+      "turn": 0,
+      "sit": 1,
+      "eyes": 0,
+      "angry": 0,
+      "lights": 0.5,
+      "mouth": 0,
+      "cane": 0,
+      "stride": 0,
+      "lean": 0,
+      "talk": 0,
+      "armL": 0,
+      "armR": 0,
+      "spread": 0.2,
+      "grab": 0,
+      "bell": 1,
+      "kids": 2,
+      "kind": 1,
+      "ride": 0,
+      "lookX": 0,
+      "lookY": 0
+     }
+    },
+    {
+     "at": 0.3542,
+     "dur": 0.35,
+     "giant": {
+      "eyes": 1,
+      "lights": 1,
+      "angry": -1
+     }
+    },
+    {
+     "at": 0.375,
+     "dur": 0.6,
+     "giant": {
+      "sit": 0
+     }
+    },
+    {
+     "at": 0.4375,
+     "dur": 0.5,
+     "giant": {
+      "armL": 0.8,
+      "armR": 0.8,
+      "spread": 0.9
+     }
+    },
+    {
+     "at": 0.3542,
+     "sfx": "powerup"
+    },
+    {
+     "at": 0.6667,
+     "sfx": "magic"
+    },
+    {
+     "at": 0.6667,
+     "sfx": "crowd"
+    },
+    {
+     "at": 0.6667,
+     "dur": 0.4,
+     "giant": {
+      "mouth": 0.8
+     }
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "school",
+   "text": "ഇനി ആരും ലേറ്റ് അല്ല! ഞാൻ വീട്ടിൽ കൊണ്ടുവിടാം!",
+   "en": "Nobody is late any more! I will take you all home!",
+   "keys": [
+    "വീട്ടിൽ"
+   ],
+   "tone": [
+    "emotion:elation",
+    "prosody:pitch_low"
+   ],
+   "pause": 0.45,
+   "loud": 1.3,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400,
+      294
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 50,
+     "height": 20,
+     "look": 27,
+     "fov": 50,
+     "push": 0.12,
+     "kick": true
+    },
+    {
+     "steady": 1,
+     "at": 0.4044,
+     "on": [
+      400,
+      298
+     ],
+     "cam": "wide",
+     "yaw": 3,
+     "dist": 50,
+     "height": 3.2,
+     "look": 21,
+     "fov": 60,
+     "push": 0.1,
+     "shake": 0.6
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "giant": {
+      "x": 400,
+      "y": 0,
+      "z": 284,
+      "turn": 0,
+      "sit": 0,
+      "eyes": 1,
+      "angry": -1,
+      "lights": 1,
+      "mouth": 0.5,
+      "cane": 0,
+      "stride": 0,
+      "lean": 0,
+      "talk": 1,
+      "armL": 0,
+      "armR": 0,
+      "spread": 0.2,
+      "grab": 0,
+      "bell": 0,
+      "kids": 0,
+      "kind": 1,
+      "ride": 1,
+      "lookX": 0,
+      "lookY": 0
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      398.5,
+      301
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      395.6,
+      301
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "place": [
+      404.4,
+      301
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "cheer",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      401.5,
+      301
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "sit",
+     "face": "laugh"
+    },
+    {
+     "at": 0.0045,
+     "dur": 4.390000000000001,
+     "line": 1,
+     "giant": {
+      "walk": 2.4,
+      "z": 294
+     }
+    },
+    {
+     "at": 0.0,
+     "dur": 0.3,
+     "giant": {
+      "stride": 0.8
+     }
+    },
+    {
+     "at": 0.1797,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.5572,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.8986,
+     "dur": 0.3,
+     "giant": {
+      "talk": 0,
+      "stride": 0
+     }
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "unni",
+   "text": "അപ്പോ നാളെ ഞായറാഴ്ച, അവധിയല്ലേ?",
+   "en": "So tomorrow is Sunday, a holiday, right?",
+   "keys": [
+    "അവധിയല്ലേ"
+   ],
+   "tone": [
+    "emotion:contentment",
+    "prosody:expressive_high"
+   ],
+   "pause": 0.45,
+   "bgm": 0.5,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400,
+      301.6
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 21,
+     "height": 30.2,
+     "look": 29.2,
+     "fov": 50,
+     "push": 0.12
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "who": "unni",
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "pose": "sit",
+     "face": "smile"
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "face": "smug"
+    },
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "giant": {
+      "z": 294,
+      "stride": 0
+     }
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "school",
+   "text": "നാളെ... സ്പെഷ്യൽ ക്ലാസ്!",
+   "en": "Tomorrow... special class!",
+   "keys": [
+    "സ്പെഷ്യൽ",
+    "ക്ലാസ്"
+   ],
+   "tone": [
+    "emotion:amusement",
+    "prosody:pitch_low"
+   ],
+   "pause": 0.35,
+   "hush": [
+    0.0,
+    0.3727
+   ],
+   "loud": 1.35,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400,
+      294
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 56,
+     "height": 20,
+     "look": 27.5,
+     "fov": 48,
+     "push": 0.1
+    },
+    {
+     "steady": 1,
+     "at": 0.3727,
+     "on": [
+      400,
+      294
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 36,
+     "height": 29,
+     "look": 31.6,
+     "fov": 46,
+     "push": 0.2,
+     "kick": true,
+     "shake": 1.3,
+     "zoom": 0.8
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "giant": {
+      "talk": 1
+     }
+    },
+    {
+     "at": 0.0,
+     "sfx": "scratch"
+    },
+    {
+     "at": 0.3727,
+     "dur": 0.12,
+     "giant": {
+      "kind": 0,
+      "angry": 1
+     }
+    },
+    {
+     "at": 0.3727,
+     "sfx": "boom"
+    },
+    {
+     "at": 0.3727,
+     "sfx": "sting"
+    },
+    {
+     "at": 0.3727,
+     "who": "unni",
+     "face": "shock",
+     "pose": "scared"
+    },
+    {
+     "at": 0.3727,
+     "who": "appu",
+     "face": "shock",
+     "pose": "scared"
+    },
+    {
+     "at": 0.3727,
+     "who": "ammu",
+     "face": "shock",
+     "pose": "scared"
+    },
+    {
+     "at": 0.3727,
+     "who": "first",
+     "face": "shock",
+     "pose": "scared"
+    },
+    {
+     "at": 0.8875,
+     "dur": 0.1,
+     "giant": {
+      "talk": 0
+     }
+    }
+   ],
+   "stickers": []
+  },
+  {
+   "by": "first",
+   "text": "ഓടിക്കോ!",
+   "en": "Run!",
+   "keys": [
+    "ഓടിക്കോ"
+   ],
+   "tone": [
+    "emotion:fear",
+    "style:shouting"
+   ],
+   "pause": 0.95,
+   "loud": 1.3,
+   "bgm": 1.3,
+   "shots": [
+    {
+     "steady": 1,
+     "at": 0.0,
+     "on": [
+      400,
+      332
+     ],
+     "cam": "wide",
+     "yaw": 0,
+     "dist": 21,
+     "height": 3.6,
+     "look": 8.2,
+     "fov": 58,
+     "push": 0.22,
+     "kick": true,
+     "shake": 1.4
+    }
+   ],
+   "do": [
+    {
+     "at": 0.0,
+     "dur": 0.01,
+     "giant": {
+      "ride": 0,
+      "lean": 10,
+      "mouth": 0.8,
+      "armL": 0.8,
+      "armR": 0.8,
+      "spread": 0.6
+     }
+    },
+    {
+     "at": 0.0,
+     "who": "unni",
+     "place": [
+      398,
+      322
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0129,
+     "who": "unni",
+     "to": [
+      397.8,
+      342
+     ],
+     "dur": 2.1,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "who": "appu",
+     "place": [
+      394.4,
+      321
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0129,
+     "who": "appu",
+     "to": [
+      394,
+      342
+     ],
+     "dur": 2.1,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "who": "ammu",
+     "place": [
+      405.6,
+      321
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0129,
+     "who": "ammu",
+     "to": [
+      406,
+      342
+     ],
+     "dur": 2.1,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "who": "first",
+     "place": [
+      401.8,
+      325
+     ],
+     "turn": 0,
+     "dur": 0.01,
+     "show": true,
+     "up": 0,
+     "pose": "panic",
+     "face": "scared"
+    },
+    {
+     "at": 0.0129,
+     "who": "first",
+     "to": [
+      402,
+      342
+     ],
+     "dur": 2.1,
+     "run": true
+    },
+    {
+     "at": 0.0,
+     "sfx": "gasp"
+    },
+    {
+     "at": 0.0,
+     "sfx": "rumble"
+    }
+   ],
+   "stickers": []
+  }
+ ]
+}

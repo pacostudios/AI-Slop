@@ -116,6 +116,8 @@ MORE FOR FUNNY SCENES (see 04-power-cut)
   Also with "sets" (stories 09 to 20): a home [130, 120] (bed: place [129.6, 116],
          turn 90, up 1.5, pose sleep), the moon [130, -130] with "up": 60
          more props: slipper, hen, cap, cap2, sadya, line ("open": 0 to 1 = clothes)
+                slipper2 = Grandma's old slipper. Both slippers: "open": 1 = switched off, no flame
+                dishes = table with a tower of dirty plates, "open": 1 = three clean ones
          no who: rain 0 or 1        around: rain        sfx cash
          who +   tag: "98%" and tagColor (over the head)   size: 3 (grows)
                  hair: "none"
@@ -151,6 +153,9 @@ BACKGROUND MUSIC: assets/audio/bgm.mp3 plays in every story, quiet under the voi
   "bgm": 0 in a story = no music, 0.5 = half as loud, 1.5 = louder
   "bgm": 0 in one line = silence in that line (good for a sad moment)
   To change the tune, put another bgm.mp3 in assets/audio
+  "tune": "tiptoe" in a story = another tune, only for that story. Funny ones in assets/audio/tunes:
+  tiptoe (silly sneaking), street (drums and horn, chase), ukulele (sunny, whistling),
+  phonk (heavy, epic, with the HUS HUS HUS shout)
 
 WIDE SOUND (see 09-marks): "sound": "wide" in a story
   Voices and sounds come from where people stand, each place has its own quiet
@@ -206,3 +211,8 @@ LIST ON THE WHOLE SCREEN (in a shot): "card": {"title": "POWER TIERS", "rows": [
 PLACES: town square [0, 0], party [-8, -2], goal [18, -4],
         tea shop [-13, -8], phone shop [9, -8],
         bus stop [-21, -3], Grandma's house [31, 0]
+
+SCHOOL SERIES (see 28-school-walks): "series": "school". The giant school is moved with { "at": 0, "dur": 1, "giant": { "x": 400, "y": 0, "z": 296, "turn": 0, "walk": 1, "sit": 0, "lean": 0, "angry": 1, "mouth": 1, "talk": 1, "armL": 0.5, "armR": 0.5, "grab": 0, "lights": 1, "bell": 0, "kids": 0 } }. "giant": null hides it. "kids" 0 to 1 = the children fly out, 1 to 2 = they land. Places: road [400, 300], headmaster's room [400, 520], barred classroom [400, 620].
+  School, new in 30-school-walks-2: in "giant", "kind" 1 = golden friendly eyes and happy windows (use "angry": -1 with it), "ride" 1 = Unni, Appu, Ammu and the first pupil sit on its balcony. "headFear": 1 = the headmaster gets big scared eyes. "prop": "sandal", "to": [x, height, z, turn], "open" 0 to 1 = size.
+SANTA SERIES (see 29-santa-honda): "series": "santa". The car is moved with { "at": 0, "dur": 1, "line": 1, "car": { "x": 700, "y": 0, "z": 318, "turn": 0, "cover": 1, "lamps": 1, "orbit": 0, "ring": 0, "drift": 0, "write": 0, "gifts": 0, "speed": 0, "smoke": 0, "shiver": 0, "cool": 0, "ride": 1 } }. "cover" 1 = under snow, going to 0 = the snow bursts. "ride" 1 = the characters with "driver" and "deer" sit in it. "ring" 1 with "orbit" 0 to 1 = one drift round the tree. "write" 0 to 3 = HO HO HO in the snow. Places: square [700, 330], road [860, 300].
+EXACT SECONDS: the tools in notes/tools (reel.py, school.py, santa.py) write story.json from seconds instead of fractions. moments.sh draws several pictures of every shot at the real voice timing.

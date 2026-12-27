@@ -1,0 +1,5 @@
+{"unni":{"skin":"#b9784f","shirt":"#fbf6ea","pants":"#24406e","shoes":"#ffffff","hairStyle":"spiky","uniform":"#f07a26","messy":true,"bag":"#f07a26"},
+"appu":{"skin":"#a96a42","shirt":"#fbf6ea","pants":"#24406e","shoes":"#d23b3b","cap":"#f2c230","uniform":"#2fa866","bag":"#2fa866"},
+"ammu":{"skin":"#c08258","shirt":"#fbf6ea","pants":"#24406e","shoes":"#1c1c24","hairStyle":"long","lashes":true,"plaits":"#e8342c","uniform":"#c3222a","bag":"#d8488a","scale":0.94},
+"first":{"skin":"#a87a5e","shirt":"#d9c6a0","pants":"#6e5a3c","shoes":"#a87a5e","hair":"#2a211c","oldcoat":"#d9c6a0","roundcap":"#6e5a3c","slate":true,"pale":"#8fd0ff","scale":0.78},
+"head":{"skin":"#5a5264","shirt":"#16131c","pants":"#16131c","shoes":"#0c0a10","hairStyle":"none","headmaster":true,"mask":"full #1a1622 #ff3a1c","scale":1.45}}
