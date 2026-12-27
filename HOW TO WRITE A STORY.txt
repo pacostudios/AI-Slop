@@ -179,6 +179,10 @@ POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": 
   sfx buzz, swarm, slap, fire
   Every story: sfx gasp, scratch, ding   face squint, left, right (eyes look to that side of the picture)
   Checklist for good scenes: assets\Guide\animation_prompt_checklist_guide.md
+  START HERE for a new video: assets\Guide\POWER-NAADU-VIDEO-GUIDE.md (the recipe that worked)
+  "places": ["yard", "terrace"] at the top adds two places: college yard [420, 100], college roof at night [560, 100]
+  no who blackout 0-1 = the city lights go out one after the other     "prop": "bag", "to": [x, 0, z, turn], "open": 1 = Jithu's bag, burning
+  who +  nobag: 1 = without the bag     out: 1 = the mosquito lies dead on its back (up: 0), out: 0 = alive again
 
 MOVING CAMERA (in a shot): "orbit" = degrees around, "slide" = sideways, "rise" = camera up, "tilt" = look up, "roll" = lean, "steady": 1 = even speed
   "zoom": 0.7 = crash zoom ("zoomAt" = seconds before it)   "lean" = tilted picture   "memory": 1 = faded flashback with far-away sound

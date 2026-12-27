@@ -528,7 +528,7 @@ def around(kind, start, n):
 
 
 # ---------- wide sound: "sound": "wide" in a story ----------
-PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300))
+PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300), ("yard", 420, 100), ("roof", 560, 100))
 
 
 def walk(story, timing):
@@ -577,7 +577,7 @@ def band(x, lo, hi):
 
 def room(x, kind):
     """The echo of a place. x: left and right."""
-    wet, sec, dark, first = {"home": (0.20, 0.32, 3800, 5), "hall": (0.26, 0.8, 3200, 14), "ceremony": (0.24, 1.25, 3400, 22), "kochi": (0.09, 0.4, 3400, 15), "moon": (0.22, 1.3, 1800, 25), "fort": (0.15, 0.6, 3600, 17), "beach": (0.05, 0.2, 3000, 20)}.get(kind, (0.10, 0.42, 3400, 13))
+    wet, sec, dark, first = {"home": (0.20, 0.32, 3800, 5), "hall": (0.26, 0.8, 3200, 14), "ceremony": (0.24, 1.25, 3400, 22), "kochi": (0.09, 0.4, 3400, 15), "moon": (0.22, 1.3, 1800, 25), "roof": (0.17, 0.75, 3400, 24), "fort": (0.15, 0.6, 3600, 17), "beach": (0.05, 0.2, 3000, 20)}.get(kind, (0.10, 0.42, 3400, 13))
     n = int(RATE * sec); t = np.arange(n) / RATE; r = np.random.default_rng(11); m = 1 << (len(x) + n).bit_length(); out = np.zeros_like(x); mid = x.mean(1)
     for c in (0, 1):  # a little different left and right: that is what makes it feel wide
         h = band(r.normal(size=n), 220, dark) * np.exp(-t * 6.9 / sec); h[: int(RATE * first / 1000)] = 0; h *= 0.8 / np.sqrt((h ** 2).sum())
@@ -884,11 +884,11 @@ def load(folder):
         if not (d / "story.json").is_file(): raise SystemExit(f"Part not found: stories\\{name}")
         q = json.loads((d / "story.json").read_text(encoding="utf-8-sig")); parts.append(d)
         for k, c in q["characters"].items(): people.setdefault(k, {**c, "show": False}); looks[k] = c
-        clean = [{"at": 0, "dur": 0.01, "night": 0, "cold": 0, "rain": 0, "xmas": 0, "dark": 0, "fireworks": 0}]  # every part starts on an empty stage
+        clean = [{"at": 0, "dur": 0.01, "night": 0, "cold": 0, "rain": 0, "xmas": 0, "dark": 0, "fireworks": 0, "statue": 0, "swarm": 0, "cheer": 0, "empty": 0, "blackout": 0}]  # every part starts on an empty stage
         clean += [{"at": 0, "prop": e["prop"], "show": False} for l in lines for e in l.get("do", []) if e.get("prop")]
         for k in people:
             c = q["characters"].get(k, {"show": False})
-            clean.append({"at": 0, "who": k, "place": c.get("pos", [0, 40]), "turn": c.get("turn", 0), "up": 0, "size": 1, "dur": 0.01, "pose": c.get("pose", "idle"), "face": c.get("face", "smile"), "show": c.get("show", True), "phone": c.get("phone", True), "hold": None, "trail": 0, "spark": 0, "smoke": 0, "rocket": 0, "tag": None})
+            clean.append({"at": 0, "who": k, "place": c.get("pos", [0, 40]), "turn": c.get("turn", 0), "up": 0, "size": 1, "dur": 0.01, "pose": c.get("pose", "idle"), "face": c.get("face", "smile"), "show": c.get("show", True), "phone": c.get("phone", True), "hold": None, "trail": 0, "spark": 0, "smoke": 0, "rocket": 0, "nobag": 0, "out": 0, "tag": None})
         q["lines"][0]["do"] = clean + q["lines"][0].get("do", []); lines += q["lines"]
     first = json.loads((parts[0] / "story.json").read_text(encoding="utf-8-sig")); first.pop("outro", None)
     return {**first, **story, "characters": people, "lines": lines, "parts": parts}

@@ -718,8 +718,8 @@ shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
 
 const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function stateAt(t) {
-  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, cold: 0, dark: 0, tv: 'off', tvAt: null, tvScale: 1, tvSince: 0, chair: null, clock: -1, fireworks: 0, fireSince: 0, xmas: 0, rain: 0, zap: null, statue: 0, swarm: 0, cheer: 0, empty: 0, props: {} };
-  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, y: 0, rocket: 0, size: 1, trail: 0, spark: 0, smoke: 0, tag: null, tagColor: null, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 9, frozen: 0, prev: null }; }
+  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, cold: 0, dark: 0, tv: 'off', tvAt: null, tvScale: 1, tvSince: 0, chair: null, clock: -1, fireworks: 0, fireSince: 0, xmas: 0, rain: 0, zap: null, statue: 0, swarm: 0, cheer: 0, empty: 0, blackout: 0, props: {} };
+  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, y: 0, rocket: 0, size: 1, trail: 0, spark: 0, smoke: 0, nobag: 0, out: 0, tag: null, tagColor: null, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 9, frozen: 0, prev: null }; }
   for (const e of events) {
     if (e.t > t) break;
     const k = ease((t - e.t) / (e.dur || 0.4));
@@ -736,7 +736,7 @@ function stateAt(t) {
       }
       if (e.turn !== undefined) s.turn = lerp(s.turn, e.turn, k);
       if (e.battery !== undefined) s.battery = s.battery === null || e.battery === null ? e.battery : lerp(s.battery, e.battery, k);
-      for (const p of ['face', 'show', 'phone', 'ball', 'plate', 'tape', 'hair', 'hold', 'rocket', 'tag', 'tagColor', 'trail', 'spark', 'smoke']) if (e[p] !== undefined) s[p] = e[p];
+      for (const p of ['face', 'show', 'phone', 'ball', 'plate', 'tape', 'hair', 'hold', 'rocket', 'tag', 'tagColor', 'trail', 'spark', 'smoke', 'nobag', 'out']) if (e[p] !== undefined) s[p] = e[p];
       if (e.ball !== undefined) s.kick = null;
       if (e.kick) s.kick = { to: e.kick, k: clamp((t - e.t) / (e.dur || 0.5)) };
       if (e.place) s.prev = null;
@@ -751,7 +751,7 @@ function stateAt(t) {
       if (e.fireworks !== undefined) { world.fireworks = e.fireworks; world.fireSince = t - e.t; }
       if (e.dark !== undefined) world.dark = e.dark;
       if (e.zap) world.zap = { col: e.zap, since: t - e.t };
-      for (const p of ['night', 'power', 'landline', 'goal', 'party', 'cold', 'statue', 'swarm', 'cheer', 'empty']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
+      for (const p of ['night', 'power', 'landline', 'goal', 'party', 'cold', 'statue', 'swarm', 'cheer', 'empty', 'blackout']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
     }
   }
   return { st, world };
