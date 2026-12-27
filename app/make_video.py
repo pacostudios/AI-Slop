@@ -536,7 +536,7 @@ def walk(story, timing):
                 continue
             on = e.get("on", "")
             x, z = on if isinstance(on, list) else pos.get(on, [0, 0]); a = math.radians((0 if isinstance(on, list) else e.get("fixed", turn.get(on, 0))) + e.get("yaw", 18))
-            d = float(e.get("dist") or {"face": 8.6, "close": 10, "medium": 12.5, "full": 16, "low": 10, "top": 20, "prop": 6.2}.get(e.get("cam", "medium"), 19.5)) * float(story.get("back", 1))
+            d = float(e.get("dist") or {"face": 8.6, "close": 10, "medium": 12.5, "full": 16, "low": 10, "top": 20, "prop": 6.2}.get(e.get("cam", "medium"), 19.5)) * float(e.get("back", story.get("back", 1)))
             def side(w, here={k: tuple(v) for k, v in pos.items()}, x=x, z=z, a=a, d=d):
                 if w not in here: return 0.0
                 u, v = here[w][0] - x, here[w][1] - z; deep = d - (u * math.sin(a) + v * math.cos(a))
@@ -603,7 +603,10 @@ def hush_marks(story, timing):
     """"hush": [0, 1] in a line = the music stops dead for that part of the line and comes back with its first beat."""
     out = []
     for line, l in zip(story["lines"], timing["lines"]):
-        if line.get("hush"): a, b = line["hush"]; out.append(tuple(int((l["start"] + q * (l["end"] - l["start"])) * RATE) for q in (a, b)))
+        if not line.get("hush"): continue
+        a, b = (int((l["voiceEnd"] if q == "end" else l["start"] + q * (l["end"] - l["start"])) * RATE) for q in line["hush"])
+        if out and a - out[-1][1] < RATE // 10: a = out.pop()[0]  # one long silence
+        if b > a: out.append((a, b))
     return out
 
 
@@ -640,7 +643,7 @@ def wide_mix(story, timing, clips, folder):
         extra = band(np.concatenate([np.zeros(q, np.float32), mid[:-q]]), 350, 9000).astype(np.float32); side = 1.2 * side + 0.45 * extra  # goes away in mono, so a phone speaker still gets the full tune
         m, d = tune(timing, story, voice, mid, marks), tune(timing, story, voice, side, marks); out += np.stack([m + d, m - d], 1)
     b = beat(timing, story, voice)
-    if not np.isscalar(b): out += pan(b, 0)
+    if not np.isscalar(b): out += pan(b * (1 - glide(n, [q for a, z in marks for q in ((a, 1.0), (z, 0.0))], 40)), 0)
     end = int(timing["duration"] * RATE); q = int(RATE * 0.5); out[end - q:end] *= np.linspace(1, 0, q)[:, None]
     return np.tanh(out[:end] * 1.25).astype(np.float32)
 
