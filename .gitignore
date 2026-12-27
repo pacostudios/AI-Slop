@@ -23,4 +23,5 @@ __pycache__/
 !/stories/*/sounds/*.wav
 !/stories/*/voice/line*.wav
 !assets/audio/tunes/*.wav
+!assets/audio/sfx/*.wav
 !assets/narrator/*.wav

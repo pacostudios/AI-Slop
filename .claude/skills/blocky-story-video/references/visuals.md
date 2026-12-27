@@ -30,6 +30,8 @@ A new shot about every 1.3 seconds (40 to 47 in a minute), and the camera always
 
 - Crash zoom (`"zoom": 0.7`) only for shock, three to six times. Shake and kick for hits and shouts.
 - Never two shots after each other from the same side and distance.
+- Look at the **last** picture of every close-up too. The camera has moved in by then, and may show a chest or cut off the head.
+- Behind the people: something at two or three depths (a crowd, a prop, a wall), not empty ground.
 - Eyes in the upper third. The bottom fifth and the right edge belong to the app's buttons.
 - With a drop, cut exactly on the beat: seconds per beat = 60 / speed of the tune.
 
@@ -40,6 +42,8 @@ Writing times in seconds is easier than in fractions of a line. `notes/tools/ree
 - New face or pose in every shot. Nobody just stands.
 - After a joke, half a second of silent side-eye (`left`, `right`, `squint`).
 - Whoever is hit, laughed at or surprised gets a shot.
+- In a shot longer than a second the face changes once more, on the word that causes it.
+- Who walks really travels over the ground, and the camera goes along.
 - Hide people with `"show": false` when they are not in the shot, and show them again on purpose. Forgotten people in the background are the most common mistake.
 
 ## Details people rewatch for

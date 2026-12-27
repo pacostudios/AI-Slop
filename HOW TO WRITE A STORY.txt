@@ -217,6 +217,11 @@ POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": 
   who +  hold: bike, bike2 (sits behind), cap (Kuttappan's helmet), luggage
   sfx trumpet, engine, crack, drain, cricket, punch
 
+RECORDED SOUNDS (new stories, all looks). Free to use, sources in assets\audio\sfx\credits.json
+  sfx thunder, splash, drip, steam, cartoonpop       long ones, give them "len": rain, downpour, flames, screams, cheers
+  Next to any "sfx":  "len": 2 = only 2 seconds, fades out     "vol": 0.5 = half as loud     "ends": 1 = the sound ENDS at "at"
+  sfx riser = tension that grows for 1.8 seconds. { "at": 0, "sfx": "riser", "ends": 1 } on the line of the reveal
+
 MOVING CAMERA (in a shot): "orbit" = degrees around, "slide" = sideways, "rise" = camera up, "tilt" = look up, "roll" = lean, "steady": 1 = even speed
   "zoom": 0.7 = crash zoom ("zoomAt" = seconds before it)   "lean" = tilted picture   "memory": 1 = faded flashback with far-away sound
 LIST ON THE WHOLE SCREEN (in a shot): "card": {"title": "POWER TIERS", "rows": [["S = ഹീറോ", "S", "#ffb02e"]], "mark": 1, "markAt": 0.7}

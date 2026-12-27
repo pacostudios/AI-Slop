@@ -161,6 +161,7 @@ First used in `27-kochi-power-3-v2`, then in `10-amma-slipper`. Videos that are 
 - [ ] The first 3 seconds make sense with the sound off
 - [ ] A new viewer understands it without the last part
 - [ ] Every shot was looked at as a still: nothing blocks a face, nobody stands inside somebody
+- [ ] The last picture of every close-up still shows the whole face
 - [ ] With the film look: faces are still easy to read, and fast things are still recognisable
 - [ ] Captions do not cover a mouth or an important thing
 - [ ] No arm goes through a body

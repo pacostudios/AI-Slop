@@ -42,6 +42,10 @@ For a sound joke, build the tune from the joke: Santa's "ho" became the beat of 
 - **Three layers for each hit:** the hit, something low (`boom`, `rumble`), and a reaction (`gasp`, `crowd`).
 - `whoosh` for fast moves, `heart` for fear, `boom` only for real turns.
 - `"sound": "wide"` places voices where people stand and gives every place its own background.
+- **Recorded sounds** (public domain, for new stories): `thunder`, `splash`, `drip`, `steam`, `cartoonpop`, and the long ones `rain`, `downpour`, `flames`, `screams`, `cheers`. Give the long ones `"len"` in seconds, and `"vol"` below 1 when somebody speaks. Real nature sounds under made-up ones make a place believable.
+- **A `riser` ends exactly on the reveal:** `{"at": 0, "sfx": "riser", "ends": 1}` on the line of the reveal. Once or twice in a video, and never into a planned silence.
+- The same `pop` twice in a row sounds cheap: change between `pop`, `cartoonpop` and `ding`.
+- Only use sounds with a clear licence (CC0, or made by us). "Free download" is not a licence.
 - A missing sound: a small script that writes a wav into `stories/<name>/sounds/` (examples: `notes/tools/santa_sounds.py`, `school2_sounds.py`). For downloaded sounds check the licence first.
 
 ## Silence

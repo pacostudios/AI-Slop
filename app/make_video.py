@@ -542,7 +542,21 @@ def effect(kind, folder):
     if kind == "waves": t = T(3.0); n = np.convolve(r.normal(size=len(t)), np.ones(14) / 14, "same"); return 0.9 * n * np.sin(np.pi * t / 3.0) ** 2
     if kind == "magic": return spread(1.6, [(k * 0.07, 0.17 * np.sin(2 * np.pi * f * T(0.8)) * np.exp(-T(0.8) * 5)) for k, f in enumerate((784, 988, 1175, 1568, 1976, 2349, 3136))])
     if kind == "cash": return spread(0.9, [(0, 0.3 * r.normal(size=len(T(0.05))) * np.exp(-T(0.05) * 90))] + [(0.07 + k * 0.08, 0.22 * np.sin(2 * np.pi * f * T(0.6)) * np.exp(-T(0.6) * 7)) for k, f in enumerate((2093, 2637))])
+    if kind == "riser":  # tension that grows, use it with "ends": 1
+        t = T(1.8); k = t / 1.8; n = band(r.normal(size=len(t)), 500, 5000); return (0.4 * n / np.abs(n).max() + 0.12 * np.sin(2 * np.pi * np.cumsum(180 * 5 ** k) / RATE)) * k ** 2.2 * np.clip((1.8 - t) / 0.02, 0, 1)
+    f = ROOT / "assets" / "audio" / "sfx" / f"{kind}.wav"  # recorded sounds, public domain, see credits.json there
+    if f.exists(): return read_audio(f)
     raise SystemExit(f"Unknown sound: {kind}. Add {kind}.wav to the story's sounds folder.")
+
+
+
+def placed(e, l, folder):
+    """One sound of a story and the sample where it starts. "len" = only so many seconds, "vol" = louder or softer, "ends": 1 = it ends at "at"."""
+    x = effect(e["sfx"], folder) * 0.45 * float(e.get("vol", 1))
+    if e.get("len"): x = x[: int(float(e["len"]) * RATE)].copy(); q = min(len(x) // 2, int(0.35 * RATE)); x[len(x) - q:] *= np.linspace(1, 0, q)
+    s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
+    if e.get("ends"): x = x[-s:] if s else x[:0]; s -= len(x)
+    return x, s
 
 
 def around(kind, start, n):
@@ -681,7 +695,7 @@ def wide_mix(story, timing, clips, folder):
         for t in l.get("hits", []) if line.get("thump", True) else []: put(flat, i + int(t * RATE), pan(effect("kick", folder) * 0.32, 0))
         for e in line.get("do", []):
             if "sfx" not in e: continue
-            x = effect(e["sfx"], folder) * 0.45; s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
+            x, s = placed(e, l, folder)
             if e["sfx"] in ("whoosh", "rocket"): p = np.linspace(-0.85, 0.85, len(x)) * float(e.get("way", 1))  # flies past; "way": -1 = from right to left
             elif e["sfx"] == "buzz": p = 0.9 * np.sin(np.arange(len(x)) / RATE * 4.2) * float(e.get("way", 1))  # from ear to ear
             else: w = e.get("who"); p = 0.6 * [f for i, _, f in shots if i <= s + 9][-1](w) if isinstance(w, str) and any(i <= s + 9 for i, _, _ in shots) else 0
@@ -722,7 +736,7 @@ def mix(story, timing, clips, folder):
     for line, l in zip(story["lines"], timing["lines"]):
         for e in line.get("do", []):
             if "sfx" in e:
-                x = effect(e["sfx"], folder) * 0.45; s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
+                x, s = placed(e, l, folder)
                 x = x[: len(a) - s]; a[s:s + len(x)] += x.astype(np.float32)
     a = a + beat(timing, story, voice) + tune(timing, story, voice)
     a = np.tanh(a * 1.25)
