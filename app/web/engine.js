@@ -874,7 +874,7 @@ function keepOut(list) {
 }
 function pose(ch, s, t) {
   const seed = ch.id.charCodeAt(0) + ch.id.charCodeAt(ch.id.length - 1), frozen = s.pose === 'freeze';
-  let o = shape(s.pose, s.since, s.moving, seed, t);
+  const ride = /^bike/.test(s.hold || ''); let o = shape(s.pose, s.since, ride ? 0 : s.moving, seed, t); // on the motorbike the legs do not run
   if (s.prev && s.since < 0.16 && !s.moving) o = mix(shape(s.prev, 9, 0, seed, t), o, ease(s.since / 0.16)); // glide from the last pose into this one
   const { aL, aR, leg, legB, headX, headZ, y, lean } = o;
   ch.root.position.set(s.x, s.y, s.z); if (s.size !== 1 || ch.sized) { ch.root.scale.setScalar((ch.c.scale || 1) * s.size); ch.sized = true; }

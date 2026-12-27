@@ -204,6 +204,19 @@ POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": 
   A long "pause" is part of the line: with one, use small numbers for "at" (0.2), or "end"
   who +  nobag: 1 = without the bag     out: 1 = the mosquito lies dead on its back (up: 0), out: 0 = alive again
 
+  PARTS 4 TO 6 (see 31, 32 and 33-kochi-power, scripts in notes\kochi-power-4-5-6.md). More "places":
+     library [700, 100]   corridor [840, 100]   jam = the cars in the Kochi street can move   finale = the hall statue can break
+  Props: { "prop": name, "to": [...], "open": number, "dur": 1 }, "show": false hides one. Keep "to" the same length every time.
+     "to": [x, height, z, turn]:  steps (icy footprints, 0-1)   photo (0 front, 1 back)   glass (tea, 1 = steam)
+        clock ("open" = minutes after twelve, below 0 = before)   wreath   stone1 / stone2 (pink / blue crystal prison)
+     card "to": [x, height, z, turn, lying 0/1, size], "open": -1 Bablu's card, 0 = F, 1 = FINAL
+     beam1 ice, beam2 speed, beam3 fire, beam4 dead: "to": [from x, height, z, to x, height, z], "open": 0-1
+     elephant "to": [x, height, z, turn, trunk up 0/1], "open": 0 = under the road, 1 = standing (about 15 high)
+     jam "open": 1 = the cars jump aside, 2 = empty road   crack 0-1 (lines on the statue)   burst 1 = the statue breaks
+  In a character:  "dinkan": true   "power": "all" (spark 1 = ice and speed, 2 = and fire, 3 = and the dead)   "bike": true
+  who +  hold: bike, bike2 (sits behind), cap (Kuttappan's helmet), luggage
+  sfx trumpet, engine, crack, drain, cricket, punch
+
 MOVING CAMERA (in a shot): "orbit" = degrees around, "slide" = sideways, "rise" = camera up, "tilt" = look up, "roll" = lean, "steady": 1 = even speed
   "zoom": 0.7 = crash zoom ("zoomAt" = seconds before it)   "lean" = tilted picture   "memory": 1 = faded flashback with far-away sound
 LIST ON THE WHOLE SCREEN (in a shot): "card": {"title": "POWER TIERS", "rows": [["S = ഹീറോ", "S", "#ffb02e"]], "mark": 1, "markAt": 0.7}

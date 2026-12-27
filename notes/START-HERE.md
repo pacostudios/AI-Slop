@@ -11,6 +11,7 @@ How to make a video, from idea to post, and how to set up a PC: the skill `.clau
 | 30-school-walks-2 | Finished, about 1 minute. Film: `notes/tools/school2.py`, sounds: `school2_sounds.py`. |
 | 29-santa-honda | Finished, 30 s, no end card so that it loops. |
 | 27-kochi-power-3 | Belongs to Power Naadu. Made on the friend's PC so the narrator stays the same. |
+| 31, 32, 33-kochi-power-4, 5, 6 | Built, no video yet. Power Naadu. The friend's PC makes them one by one, so the narrator stays the same. Scripts and state: `notes/kochi-power-4-5-6.md`. |
 
 The finished videos (stories 10, 28, 29, 30) are only on the owner's devices, NOT on GitHub, because they are not posted yet. Do not upload them until the owner asks. Which videos are live: `VIDEO LIST.xlsx`.
 
@@ -25,12 +26,13 @@ The finished videos (stories 10, 28, 29, 30) are only on the owner's devices, NO
 - Writing scripts, characters and places: anywhere.
 - Drawing: fast on Windows with a graphics card. Without one the maker also draws, but slowly (20 to 45 minutes for 30 seconds of video on the home PC), and it continues after a break. Linux support is written but not tested. Details: `references/local-setup.md` in the skill.
 - New voices: need an NVIDIA GPU with about 10 GB free. Google Colab: T4 GPU. Not tested.
-- Voices without a graphics card: small Malayalam voices (Piper, 38 speakers), explained in `references/voice.md` of the skill. The tool is written, but it has not spoken real Malayalam yet.
+- Voices without a graphics card: small Malayalam voices (Piper, 38 speakers), explained in `references/voice.md` of the skill. They spoke 3 test lines on GitHub's computers without errors. Nobody has judged how they sound yet.
+- GitHub's computers, started from a phone: change `notes/cloud-order.txt` and push, or Actions, "Run workflow". The check mode worked on 27 December 2026 (pictures and voice sample). A whole video has not been made there yet. In a public repository, everybody can see the result of a run, so ask the owner first.
 - The Blox Machan voice was made by the maker itself (no real person) and is in `assets/narrator`. A PC without its own narrator uses it by itself. New Blox Machan stories set `"voice": {"narrator": "blox-machan", ...}`, so the friend's PC also uses it instead of its own Kochi narrator.
 - Saved voices of stories 28 and 29 are in `stories/<name>/voice`, so both can be drawn again without a GPU for voices.
 
 ## Tools
-- `notes/tools/lines.py` words and characters, `reel.py` lets a film be written in seconds, `school.py` and `santa.py` are the two films.
+- `notes/tools/lines.py` words and characters, `reel.py` lets a film be written in seconds, `school.py` and `santa.py` are the two films. `kochi/` holds Kochi Power Parts 4 to 6.
 - `notes/tools/santa_sounds.py`, `santa_last.py`: Santa's sounds. `tunes.py`: the channel's music.
 - `notes/tools/moments.sh`: several pictures of every shot at the real voice timing (its paths are for the home PC).
 - `notes/school`: test pictures and `cover.py`, which writes the title on a cover.

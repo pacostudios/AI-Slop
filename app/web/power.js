@@ -1,5 +1,6 @@
 // The "power ceremony" series: its characters, the ceremony hall and a Kochi street. Loaded only for stories with "series": "power".
 // Places: the hall is around [300, 300] (the statue is at the far end, z 276) and the street is around [-250, 0].
+import ending from './power-end.js'; // parts 4, 5 and 6
 export default (h) => {
 const { THREE, PI, V3, lerp, clamp, mat, put, canvas, rounded, band, lock, scarf, merge, place, G, rb, cyl, surface, plaster, wood, blocks, brown, dark, iron, white, brass, lit, shine, lamp, sign, windowAt, palm, plant, bus, auto, pole, scene, rnd, halo, sun, fill, rim, warm, pool, FONT } = h;
 const HALL = [300, 300], ROAD = [-250, 0], up = V3(0, 1, 0);
@@ -10,8 +11,8 @@ const spark = (col, o = 0.9) => new THREE.Sprite(new THREE.SpriteMaterial({ map:
 const flat = (q) => { q.castShadow = false; return q; };
 
 // ---------- our own mouse god, in stone and gold ----------
-const statue = (parent, x, y, z, s) => {
-  const g = G(x, y, z, 0, parent), st = mat(0x7f92a2, { roughness: 0.5 }), st2 = mat(0x46566a, { roughness: 0.6 }), gold = mat(0xe8a92e, { metalness: 0.8, roughness: 0.25 }), ink = mat(0x2c2622, { roughness: 0.3 }); g.scale.setScalar(s);
+const statue = (parent, x, y, z, s, col = {}) => {
+  const g = G(x, y, z, 0, parent), st = mat(col.st || 0x7f92a2, { roughness: 0.5 }), st2 = mat(col.st2 || 0x46566a, { roughness: 0.6 }), gold = mat(0xe8a92e, { metalness: 0.8, roughness: 0.25 }), ink = mat(0x2c2622, { roughness: 0.3 }); g.scale.setScalar(s);
   const add = (...q) => g.add(...q);
   for (const k of [-1, 1]) add(put(rounded(1.9, 1.15, 3, 0.5, 0.86, 1), gold, k * 1.55, 0.58, 0.45), rod([k * 1.5, 0.9, 0], [k * 1.3, 4.6, 0], 0.86, 1.2, st), put(band(2.1, 0.5, 2.2, 0.9), gold, k * 1.52, 1.5, 0));
   add(put(rounded(4.7, 1.9, 2.9, 0.8, 1, 0.92), st2, 0, 4.9, 0), put(band(4.75, 0.6, 3.05, 1), gold, 0, 5.85, 0));
@@ -22,7 +23,7 @@ const statue = (parent, x, y, z, s) => {
   const H = G(0, 12.5, 0.2, 0, g); H.add(put(cyl(1.1, 1.5, 1.6), st, 0, -1.7, -0.2), ball(2.15, st, 0, 0.1, 0, 1.02, 0.98, 0.95), ball(1.25, st, 0, -0.5, 1.75, 1.12, 0.78, 1.2), ball(0.44, ink, 0, -0.05, 3.2, 1.15, 0.85, 0.8), put(rounded(1.1, 0.34, 0.9, 0.16), st2, 0, -1.4, 1.9));
   for (const k of [-1, 1]) { const e = G(k * 2.0, 2.05, -0.3, k * -0.2, H); e.rotation.z = -k * 0.28; H.add(ball(0.62, ink, k * 0.84, 0.34, 1.66, 1.1, 1.15, 0.6)); e.add(put(cyl(1.6, 1.6, 0.5, 48), st, 0, 0, 0, PI / 2), put(new THREE.TorusGeometry(1.6, 0.25, 16, 48), st, 0, 0, 0), put(cyl(1.18, 1.18, 0.5, 48), st2, 0, 0, 0.06, PI / 2)); H.add(ball(0.72, st, k * 0.95, -0.72, 1.85, 1, 0.78, 0.9), put(rounded(0.34, 0.62, 0.2, 0.08), white, k * 0.19, -1.28, 2.62)); for (let i = 0; i < 3; i++) H.add(rod([k * 1.2, -0.6 + i * 0.12, 2.2], [k * 3.2, -0.95 + i * 0.5, 2.1], 0.05, 0.025, gold, 8)); H.add(put(lock([[k * 0.3, 0.78, 2.0], [k * 0.85, 1.05, 1.95], [k * 1.45, 0.95, 1.6], [k * 1.8, 0.6, 1.2]], 0.24, 0.7, 0.05, V3(0, 1, 0)), st2)); }
   const tail = new THREE.CatmullRomCurve3([V3(0, 4.6, -1.4), V3(1.6, 2.2, -2.8), V3(4.6, 1.2, -2), V3(6.2, 3.2, -1), V3(5.8, 5.4, -0.8), V3(6.9, 6.3, -0.6)]); add(put(new THREE.TubeGeometry(tail, 80, 0.32, 14), st), ball(0.34, st, 6.9, 6.3, -0.6));
-  { const n = 40, m = 26, P = [], I = [], U = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n - 0.5, v = j / m; P.push(u * (6.2 + v * 4.2), 10.2 - v * 9.6, -1.5 - v * 1.9 + Math.cos(u * 30) * 0.28 * (0.35 + v) - Math.abs(u) * -1.3 * (1 - v)); U.push(u, v); if (i < n && j < m) { const a = j * (n + 1) + i; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } } const c = new THREE.BufferGeometry(); c.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); c.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); c.setIndex(I); c.computeVertexNormals(); add(put(c, mat(0x8e2f2c, { roughness: 0.6, side: THREE.DoubleSide }))); for (const k of [-1, 1]) add(ball(0.5, gold, k * 2.3, 10.25, 1.1)); }
+  { const n = 40, m = 26, P = [], I = [], U = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n - 0.5, v = j / m; P.push(u * (6.2 + v * 4.2), 10.2 - v * 9.6, -1.5 - v * 1.9 + Math.cos(u * 30) * 0.28 * (0.35 + v) - Math.abs(u) * -1.3 * (1 - v)); U.push(u, v); if (i < n && j < m) { const a = j * (n + 1) + i; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } } const c = new THREE.BufferGeometry(); c.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); c.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); c.setIndex(I); c.computeVertexNormals(); add(put(c, mat(col.cape || 0x8e2f2c, { roughness: 0.6, side: THREE.DoubleSide }))); for (const k of [-1, 1]) add(ball(0.5, gold, k * 2.3, 10.25, 1.1)); }
   const eyes = [-1, 1].map((k) => { const m = glow(0xffffff), q = ball(0.42, m, k * 0.82, 12.86, 2.02, 1.05, 1.15, 0.55); q.castShadow = false; const f = spark(0xffc040, 0); f.position.set(k * 0.86, 12.86, 2.6); f.scale.setScalar(7); return [q, f]; }); // kept out of the merged stone: they light up
   return { g, eyes };
 };
@@ -61,7 +62,7 @@ const crowd = []; let god, swarm, crystal, shafts = [];
   god = statue(c, 0, 5.4, -27.6, 1.12);
   const P = G(0, 0, -15.5, 0, c); P.add(put(cyl(1.0, 1.35, 0.5, 8), gold, 0, 0.25, 0), put(cyl(0.55, 0.85, 2.3, 8), white, 0, 1.6, 0), put(cyl(1.0, 0.6, 0.5, 8), gold, 0, 2.95, 0));
   for (const s of [-1, 1]) { const b = G(s * 7.6, 0, -18.5, 0, c); b.add(put(cyl(0.5, 0.9, 3.6), gold, 0, 1.8, 0), put(new THREE.SphereGeometry(1.1, 28, 16, 0, 7, PI / 2, PI / 2), gold, 0, 4.7, 0)); for (let i = 0; i < 6; i++) b.add(flat(put(lock([[Math.cos(i) * 0.4, 4.5, Math.sin(i) * 0.4], [Math.cos(i + 1) * 0.6, 5.2, Math.sin(i + 1) * 0.6], [Math.cos(i + 2) * 0.25, 6.2 + (i % 3) * 0.4, Math.sin(i + 2) * 0.25]], 0.36, 0.8), glow(i % 2 ? 0xff7a1c : 0xffd04a, 1.6)))); shine(b, 0, 5.4, 0.4, 7, 0xff8a30, 0.7); lamp(b, 0, 6, 1.5, 0xff9a40, 55, 20); }
-  lamp(c, 0, 15, -17, 0xffc890, 85, 26); merge(w);
+  lamp(c, 0, 15, -17, 0xffc890, 85, 26); if ((h.story.places || []).includes('finale')) { god.g.removeFromParent(); merge(w); c.add(god.g); merge(god.g); } else merge(w); // in the last part the statue can break
   crystal = G(X, 4.3, Z - 15.5); { const q = flat(put(new THREE.OctahedronGeometry(0.85), glow(0x6af0ff, 1.5))); q.scale.y = 1.5; const s = spark(0x40d8ff, 0.8); s.scale.setScalar(6); crystal.add(q, s); }
   for (const [q, f] of god.eyes) { god.g.add(q, f); }
   { const t = canvas(64, 256, (q) => { const g = q.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 256); }); for (const [x, z, a, b] of [[0, -26, 2.5, 9], [0, -14, 1.2, 4.5]]) { const q = flat(put(new THREE.CylinderGeometry(a, b, 26, 40, 1, true), glow(0xffd9a0, 1, { map: t, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), X + x, 13.5, Z + z)); q.receiveShadow = false; w.add(q); shafts.push(q); } }
@@ -99,8 +100,10 @@ let train, count;
   h.vehicles = { car, bike };
   // coming towards us on the right, going away on the left
   const A = (x, z, ry) => auto(X + x, Z + z, ry), B = (x, z, ry, n) => bus(X + x, Z + z, ry, n);
+  const before = [c.children.length, w.children.length], movable = (h.story.places || []).includes('jam');
   B(11.2, -8.5, 0.03, 'KAKKANAD'); car(5, -6.4, 0.05, 0xe8e6e0); A(4.7, -15, 0.08); car(5.2, -23, 0, 0xc8252c, 1); bike(8.1, -4.6, -0.06, 0x2a7ad8, 0xe8b23a, 0xc8252c); bike(7.6, -18.5, 0, 0xd83a5a, 0xf2ead8, 0x22242e); car(11.4, -28, 0.03, 0x2a5ac8); B(5, -36, 0, 'FORT KOCHI'); A(11, -37, 0); car(11.2, -47, 0, 0xf0b429); car(5, -56, 0, 0x55606e); B(11.2, -58, 0, 'ALUVA'); bike(12.6, 5, 0.05, 0x2fa866, 0xd8443a, 0xf2f2f2); A(11.2, 13, -0.05);
   A(-4.8, -3, PI + 0.06); car(-10.8, -5, PI, 0x2fa8a0); bike(-7.9, -8, PI, 0x22242e, 0x3a8fd0, 0xe8b23a); car(-4.9, -13, PI, 0xf2efe8, 1); { const g = -29; B(-11, g, PI, 'തൃപ്പൂണിത്തുറ'); } A(-5, -23, PI); car(-4.9, -33, PI, 0x8a2f9a); car(-11, -47, PI, 0xe07a1c); A(-5, -44, PI - 0.05); car(-5, -55, PI, 0xc8252c); bike(-8, -38, PI, 0xc8252c, 0x55a84a, 0x2a5ac8);
+  if (movable) { h.jam = []; for (const [p, k, dx, dz] of [[c, before[0], X, Z], [w, before[1], 0, 0]]) for (const q of p.children.slice(k)) { const g = new THREE.Group(); g.userData = { x: q.position.x + dx, z: q.position.z + dz }; q.removeFromParent(); q.position.x += dx; q.position.z += dz; g.add(q); scene.add(g); h.jam.push(g); } } // part 5: every car can move
   for (const [x, z, l] of [[17.5, -34, -1.5], [-17.5, -20, 1.5], [-17.6, -52, 1.6], [17.6, -62, -1.4]]) palm(X + x, Z + z, 13, l); pole(X - 16.4, Z + 9, 1); pole(X + 16.6, Z - 40, -1); pole(X - 16.4, Z - 46, 1); plant(c, -18.5, 0.4, 0, 1.1); plant(c, 18.6, 0.4, 2, 1.1);
   merge(w);
   train = G(X, 15.1, Z - 40); const T = (z, front) => { const g = G(0, 0, z, 0, train), gl = glow(0xffe9b0, 1.15); g.add(put(rounded(5.2, 4.5, 17, 0.8, 0.94, 1, 14), mat(0xf0f2f4, { roughness: 0.25 }), 0, 2.4, 0), put(rb(5.32, 0.9, 16.6, 0.1), teal, 0, 1.25, 0), put(rb(5.3, 0.2, 16.6, 0.05), mat(0xf0b429), 0, 1.85, 0)); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) g.add(flat(put(rb(0.1, 1.5, 1.9, 0.05), gl, s * 2.6, 3.0, -6.6 + i * 2.64))); if (front) { g.add(put(rounded(4, 2, 0.4, 0.18), glassM, 0, 3.1, 8.45), put(rb(4.6, 0.7, 0.3, 0.12), teal, 0, 1.4, 8.45)); for (const s of [-1, 1]) { g.add(flat(put(cyl(0.3, 0.3, 0.14), glow(0xffffff, 4), s * 1.7, 1.75, 8.6, PI / 2))); shine(g, s * 1.7, 1.75, 8.9, 4, 0xcfe8ff, 0.9); } } }; T(17.5, 1); T(0); T(-17.5);
@@ -216,14 +219,19 @@ const dress = (ch, M) => {
   if (c.streak) { const m = M(c.streak, { roughness: 0.5, ...(c.power === 'fire' ? { emissive: 0x6a1c00 } : {}) }); for (let i = 0; i < 5; i++) { const x = -0.5 + i * 0.24; hat.add(put(lock([[x * 0.9, 1.42, 0.86], [x + 0.05, 1.78, 1.08], [x + 0.2, 2.2, 0.86], [x + 0.44, 2.42, 0.4], [x + 0.6, 2.3, 0.05]], 0.15, 0.7, 0.04), m)); } }
   if (c.plaster) head.add(put(rounded(0.36, 0.14, 0.06, 0.03, 1, 1, 4), M('#f3d3a8'), 0.52, 0.52, 0.73, 0, 0.6, 0.35));
   if (c.power === 'fire') { const g = ch.bites = new THREE.Group(), m = M('#e8352c', { roughness: 0.3 }), k = M('#ffb0a0', { roughness: 0.3 }); head.add(g); g.visible = false; for (const [x, y, r] of [[-0.55, 1.32, 0.13], [0.2, 1.42, 0.11], [0.62, 1.2, 0.1], [-0.66, 0.5, 0.14], [0.6, 0.42, 0.12], [-0.3, 0.2, 0.1], [0.32, 0.16, 0.12]]) g.add(ball(r, m, x, y, 0.72 - Math.abs(x) * 0.12, 1, 1, 0.7), ball(r * 0.35, k, x, y, 0.72 - Math.abs(x) * 0.12 + r * 0.6)); g.add(ball(0.24, m, 0, 0.66, 0.86)); }
-  if (c.power) { const o = ch.aura = { g: new THREE.Group(), parts: [] }; ch.root.add(o.g); powers[c.power](ch, o); }
+  if (c.power && powers[c.power]) { const o = ch.aura = { g: new THREE.Group(), parts: [] }; ch.root.add(o.g); powers[c.power](ch, o); }
 };
+const last = ['library', 'corridor', 'jam', 'finale'].some(want) ? ending({ ...h, want, statue, rod, ball, glow, spark, flat, god, HALL, ROAD }) : null;
 const q4 = new THREE.Quaternion(), qi = new THREE.Quaternion();
 const move = (ch, s, t) => {
+  last?.move(ch, s, t, aura);
   if (ch.bagG) ch.bagG.visible = !s.nobag; if (ch.bites) ch.bites.visible = !!s.bites;
   if (ch.bug && s.out) { const g = ch.bug.g; g.rotation.set(0, 0, PI + Math.sin(s.x) * 0.1); g.position.y = 6.1; for (const [p, d] of ch.bug.wings) p.rotation.set(-0.35, 0, -d * 1.35); return; } // dead, on its back
   if (ch.bug) { const g = ch.bug.g; g.position.y = Math.sin(t * 5) * 0.18; g.rotation.z = Math.sin(t * 3.1) * 0.05; for (const [p, d] of ch.bug.wings) p.rotation.set(-0.35, 0, -d * (0.75 + Math.sin(t * 90) * 0.34)); ch.bug.nose.rotation.x = Math.sin(t * 7) * 0.06; return; }
-  const o = ch.aura; if (!o) return; const on = !!s.spark; o.g.visible = on; for (const e of o.parts) e.p.visible = on; if (!on) return;
+  if (ch.aura) aura(ch.aura, !!s.spark, t);
+};
+const aura = (o, on, t) => {
+  o.g.visible = on; for (const e of o.parts) e.p.visible = on; if (!on) return;
   for (const e of o.parts) if (e.fl) { e.hand.updateWorldMatrix(true, false); e.hand.getWorldQuaternion(q4); e.p.quaternion.copy(qi.copy(q4).invert()); e.fl.forEach((m, i) => { m.scale.set(1 + 0.12 * Math.sin(t * 31 + i), 1 + 0.2 * Math.sin(t * 23 + i * 2), 1); m.rotation.z = Math.sin(t * 9 + i) * 0.08; }); e.sp.forEach((q, i) => { const k = (t * 1.3 + i * 0.137) % 1; q.position.set(Math.sin(i * 2.4 + t * 2) * 0.45 * (1 - k * 0.4), k * 3.2, Math.cos(i * 2.4) * 0.45); q.scale.setScalar(0.5 * (1 - k) + 0.06); }); }
   o.snow?.forEach((q, i) => { const k = (t * 0.22 + i * 0.173) % 1, a = i * 2.4 + t * 0.7; q.position.set(Math.cos(a) * (1.6 + (i % 4) * 0.4), 6.6 - k * 6.4, Math.sin(a) * (1.6 + (i % 4) * 0.4)); });
   o.rings?.forEach((m, i) => { m.rotation.z = t * (9 + i) * (i % 2 ? 1 : -1) + i; }); o.dash?.forEach((m, i) => { m.position.z = -1.6 - ((t * 9 + i * 0.7) % 1) * 4; });
@@ -237,11 +245,11 @@ const frame = (world, t, o) => { // after the normal light has been set
   crystal.children[0].rotation.y = t * 1.2; crystal.position.y = 4.35 + Math.sin(t * 2) * 0.12;
   if (yard || roof) { const k = 1 - 0.8 * off; sun.intensity *= k; fill.intensity *= 1 - 0.15 * off; rim.intensity *= 1 - 0.35 * off; warm.intensity *= 1 - 0.8 * off; scene.environmentIntensity *= 1 - 0.3 * off; for (const l of pool) l.intensity *= 1 - off; scene.fog.density = roof ? 0.0062 : 0.0075; }
   for (const { m, ring, k, c, lit: l } of cut) { const g = clamp(off * 4 - ring), v = 1 - 0.98 * g; m.color.copy(c).multiplyScalar(l ? (1 - 0.45 * n) * (1 - 0.72 * g) : v); if (l) m.emissiveIntensity = k * v * (1 + 1.1 * n); }
-  fight(world, t);
+  fight(world, t); last?.frame(world, t, o);
   if (bagProp) { const q = world.props.bag; bagProp.visible = !!q?.at; if (q?.at) { const u = bagProp.userData, f = q.open; bagProp.position.set(q.at[0], q.at[1], q.at[2]); bagProp.rotation.y = (q.at[3] || 0) * PI / 180; u.fl.forEach((m, i) => { m.visible = f > 0.02; m.scale.set(f * (1 + 0.12 * Math.sin(t * 29 + i)), 1 + (f - 1) * 0.3 + 0.08 * Math.sin(t * 21 + i * 2), f); }); u.s.material.opacity = 0.55 * f; u.l.intensity = 26 * f; u.m.color.copy(u.c).multiplyScalar(1 - 0.7 * f); } }
   swarm.I.visible = (inHall || yard || roof) && sw > 0.01; if (swarm.I.visible) { const N = Math.floor(swarm.n * clamp(sw)); swarm.I.count = N * 2; for (let i = 0; i < N; i++) { const [a, b, c, d] = swarm.seed[i], x = here[0] + (a - 0.5) * (inHall ? 32 : 58) + Math.sin(t * (1 + d) + i) * 0.5, y = 3 + b * 21 + Math.cos(t * (1.3 + c) + i) * 0.4, z = here[1] + (inHall ? 33 : 20) - c * 58, s = (0.5 + d * 0.8) * clamp((Math.hypot(x - h.camera.position.x, y - h.camera.position.y, z - h.camera.position.z) - 9) / 5); for (const e of [0, 1]) { m4.makeScale(s, s, s).setPosition(x + (e ? 0.17 : -0.17) * s, y, z); swarm.I.setMatrixAt(i * 2 + e, m4); } } swarm.I.instanceMatrix.needsUpdate = true; }
   train.position.z = -55 + (t * 7) % 96;
   for (const e of crowd) { const [I, per] = e; I.visible = world.empty < 0.5; if (!I.visible) continue; if (!world.cheer && !e[3]) continue; e[2] ||= [...I.instanceMatrix.array]; e[3] = world.cheer; for (let i = 0; i < I.count; i++) { const p = Math.floor(i / per); I.instanceMatrix.array[i * 16 + 13] = e[2][i * 16 + 13] + world.cheer * 0.55 * Math.abs(Math.sin(t * (7 + (p % 4) * 0.7) + p * 1.7)); } I.instanceMatrix.needsUpdate = true; } // the crowd jumps
 };
-return { dress, move, frame };
+return { dress: (ch, M) => { dress(ch, M); last?.dress(ch, M, powers); }, move, frame };
 };

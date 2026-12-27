@@ -483,6 +483,19 @@ def effect(kind, folder):
         t = T(2.6); n = band(r.normal(size=len(t)), 28, 130); return 0.75 * n / np.abs(n).max() * np.clip(t / 0.5, 0, 1) * np.clip((2.6 - t) / 0.9, 0, 1) * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * t))
     if kind == "gust":  # thousands of wings make a wind
         t = T(2.0); n = band(r.normal(size=len(t)), 180, 1500); return 0.6 * n / np.abs(n).max() * np.sin(np.pi * t / 2.0) ** 1.5 * (0.75 + 0.25 * np.sin(2 * np.pi * 21 * t))
+    if kind == "trumpet":  # the elephant
+        t = T(1.5); f = 330 + 190 * np.minimum(1, t * 5) + 60 * np.sin(2 * np.pi * 1.3 * t) + 26 * np.sin(2 * np.pi * 31 * t); p = 2 * np.pi * np.cumsum(f) / RATE; n = band(r.normal(size=len(t)), 700, 3200)
+        return 0.3 * (np.tanh(3 * np.sin(p) + 1.4 * np.sin(2 * p + 0.4)) + 0.5 * n / np.abs(n).max()) * np.minimum(1, t * 18) * np.clip((1.5 - t) / 0.5, 0, 1)
+    if kind == "engine":  # a motorbike goes past
+        t = T(1.9); f = 62 + 70 * np.minimum(1, t / 0.9) - 26 * np.clip(t - 1.0, 0, 1); p = 2 * np.pi * np.cumsum(f) / RATE; return 0.42 * np.tanh(2.6 * (np.sin(p) + 0.6 * np.sin(2 * p + 1) + 0.35 * np.sin(3.02 * p))) * np.minimum(1, t * 9) * np.clip((1.9 - t) / 0.6, 0, 1)
+    if kind == "crack":  # stone or crystal breaks
+        t = T(0.9); n = r.normal(size=len(t)); k = sum(np.exp(-(t - a).clip(0) * 55) * (t >= a) * v for a, v in ((0, 1), (0.09, 0.6), (0.15, 0.8), (0.3, 0.5), (0.42, 0.35))); return 0.6 * n * k + 0.22 * np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 9) * (r.random(len(t)) > 0.3)
+    if kind == "drain":  # a power is pulled out of somebody
+        t = T(1.4); f = 1500 * np.exp(-t * 1.9) + 90; n = band(r.normal(size=len(t)), 300, 2600); return (0.3 * np.sin(2 * np.pi * np.cumsum(f) / RATE + 4 * np.sin(2 * np.pi * 13 * t)) + 0.35 * n / np.abs(n).max() * (t / 1.4)) * np.minimum(1, t * 10) * np.clip((1.4 - t) / 0.25, 0, 1)
+    if kind == "cricket":  # nothing happens
+        t = T(1.5); return 0.16 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 30 * t) > 0) * ((t % 0.75) < 0.34)
+    if kind == "punch":
+        t = T(0.7); n = r.normal(size=len(t)); return 1.1 * np.sin(2 * np.pi * (58 * t + 3 * (1 - np.exp(-t * 30)))) * np.exp(-t * 8) + 0.9 * n * np.exp(-t * 48)
     if kind == "ding":
         t = T(0.7); return 0.3 * (np.sin(2 * np.pi * 1760 * t) + 0.45 * np.sin(2 * np.pi * 3520 * t)) * np.exp(-t * 7)
     if kind == "slap": t = T(0.16); return 1.1 * r.normal(size=len(t)) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40)
@@ -547,7 +560,7 @@ def around(kind, start, n):
 
 
 # ---------- wide sound: "sound": "wide" in a story ----------
-PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300), ("yard", 420, 100), ("roof", 560, 100), ("ceremony", 400, 520), ("home", 400, 620))
+PLACES = (("home", 130, 120), ("fort", 130, 0), ("bus", -130, 0), ("beach", -130, -120), ("moon", 130, -130), ("hall", -70, 60), ("hall", 70, 60), ("kochi", -250, 0), ("ceremony", 300, 300), ("yard", 420, 100), ("roof", 560, 100), ("home", 700, 100), ("hall", 840, 100), ("ceremony", 400, 520), ("home", 400, 620))
 
 
 def walk(story, timing):
