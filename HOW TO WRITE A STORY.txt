@@ -177,8 +177,11 @@ POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": 
   who +  spark: 1 = shows the power. In a character: "power": fire, ice, speed or dead   "mosquito": true
   no who statue 0-1 (its eyes light up)   swarm 0-1 (red eyes)   cheer 0-1 (the crowd jumps)   empty 1 = no students
   sfx buzz, swarm, slap, fire
+  Every story: sfx gasp, scratch, ding   face squint, left, right (eyes look to that side of the picture)
+  Checklist for good scenes: assets\Guide\animation_prompt_checklist_guide.md
 
 MOVING CAMERA (in a shot): "orbit" = degrees around, "slide" = sideways, "rise" = camera up, "tilt" = look up, "roll" = lean, "steady": 1 = even speed
+  "zoom": 0.7 = crash zoom ("zoomAt" = seconds before it)   "lean" = tilted picture   "memory": 1 = faded flashback with far-away sound
 LIST ON THE WHOLE SCREEN (in a shot): "card": {"title": "POWER TIERS", "rows": [["S = ഹീറോ", "S", "#ffb02e"]], "mark": 1, "markAt": 0.7}
 
 PLACES: town square [0, 0], party [-8, -2], goal [18, -4],

@@ -460,6 +460,12 @@ def effect(kind, folder):
         t = T(2.4 if kind == "buzz" else 3.6); wing = lambda f, p: np.tanh(2.2 * np.sin(2 * np.pi * (f * t + 9 * np.sin(2 * np.pi * 0.9 * t + p) / 6.3 + 0.5 * np.sin(2 * np.pi * 5.3 * t + p))))
         if kind == "buzz": return 0.2 * wing(560, 0) * (0.35 + 0.65 * np.sin(np.pi * t / 1.2) ** 2) * np.minimum(1, t * 12) * np.minimum(1, (2.4 - t) * 6)
         return 0.6 * sum(wing(f, f) for f in r.uniform(380, 760, 14)) / 14 * (t / 3.6) ** 1.5 * np.minimum(1, (3.6 - t) * 5)
+    if kind == "gasp":  # many people breathe in
+        t = T(0.6); x = sum(band(r.normal(size=len(t)), f, f * 1.5) * g for f, g in ((700, 1.0), (1500, 0.8), (2600, 0.5))); return 0.5 * x / np.abs(x).max() * np.clip(t / 0.34, 0, 1) ** 1.6 * np.clip((0.6 - t) / 0.2, 0, 1)
+    if kind == "scratch":  # the needle slides over the record
+        t = T(0.42); f = 900 + 700 * np.sin(2 * np.pi * 5.2 * t); n = band(r.normal(size=len(t)), 500, 4200); n /= np.abs(n).max(); return (0.55 * n * np.abs(np.sin(2 * np.pi * 5.2 * t)) + 0.16 * np.sin(2 * np.pi * np.cumsum(f) / RATE)) * np.clip((0.42 - t) / 0.08, 0, 1)
+    if kind == "ding":
+        t = T(0.7); return 0.3 * (np.sin(2 * np.pi * 1760 * t) + 0.45 * np.sin(2 * np.pi * 3520 * t)) * np.exp(-t * 7)
     if kind == "slap": t = T(0.16); return 1.1 * r.normal(size=len(t)) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40)
     if kind == "fire":
         t = T(1.5); n = r.normal(size=len(t)); low = np.convolve(n, np.ones(60) / 60, "same"); return (3.2 * low + 0.5 * n * (r.random(len(t)) > 0.992)) * np.minimum(1, t * 14) * np.exp(-t * 1.6)
@@ -651,6 +657,8 @@ def wide_mix(story, timing, clips, folder):
     still = 1 + 0.9 * glide(n, [q for a, b in marks for q in ((a, 1.0), (b, 0.0))], 200)[:, None]  # crickets come forward when the music stops
     for name in sorted({p for _, p, _ in shots}):
         k = place(20, name)[:, None]; out += room(dry * k, name) + scenery(name, n) * place(250, name)[:, None] * still * {"town": 1.8, "fort": 1.8, "home": 1.6, "hall": 1.6}.get(name, 1)
+    old = [(int((a + q * (b - a)) * RATE), v) for line, l in zip(story["lines"], timing["lines"]) for a, b in [(l["start"], l["end"])] for sh in line.get("shots", []) for q, v in [((l["voiceEnd"] - a) / (b - a) if sh.get("at") == "end" else sh.get("at", 0), float(bool(sh.get("memory"))))]]
+    if any(v for _, v in old): g = glide(n, sorted(old), 60)[:, None]; out = out * (1 - g) + g * 1.5 * np.stack([band(out[:, c], 260, 1500) for c in (0, 1)], 1)  # a memory sounds far away
     if story.get("bgm", 1) and BGM.is_file():
         lr = read_audio(BGM, wide=True); mid, side = lr.mean(1), (lr[:, 0] - lr[:, 1]) / 2; q = int(RATE * 0.011)
         extra = band(np.concatenate([np.zeros(q, np.float32), mid[:-q]]), 350, 9000).astype(np.float32); side = 1.2 * side + 0.45 * extra  # goes away in mono, so a phone speaker still gets the full tune

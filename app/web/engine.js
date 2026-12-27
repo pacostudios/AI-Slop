@@ -915,7 +915,8 @@ function aim(shot, t, st) {
   const m = shot.steady ? k : ease(k), side = (shot.slide || 0) * (m - 0.5); x += Math.cos(a) * side; z -= Math.sin(a) * side; // slide: metres sideways, rise: camera up, tilt: look up, roll: degrees
   camera.position.set(x + Math.sin(a) * d, up + ((shot.height ?? cy) + (shot.rise || 0) * m) * sc, z + Math.cos(a) * d);
   camera.fov = shot.fov || fov;
-  camera.lookAt(x, up + ((shot.look ?? ly) + (shot.tilt || 0) * m) * sc, z); if (shot.roll) camera.rotation.z += THREE.MathUtils.degToRad(shot.roll) * (m - 0.5);
+  camera.lookAt(x, up + ((shot.look ?? ly) + (shot.tilt || 0) * m) * sc, z); if (shot.zoom) camera.fov *= lerp(1, shot.zoom, 1 - (1 - clamp((t - shot.t - (shot.zoomAt ?? 0.12)) / 0.16)) ** 3); if (shot.lean) camera.rotation.z += THREE.MathUtils.degToRad(shot.lean); // zoom: a crash zoom, 0.6 = much closer; lean: a tilted picture
+  if (shot.roll) camera.rotation.z += THREE.MathUtils.degToRad(shot.roll) * (m - 0.5);
   const kick = (t - shot.t) < 0.2 && shot.kick ? (1 - (t - shot.t) / 0.2) * 0.05 : 0;
   camera.rotation.z += kick;
   if (shot.shake) { camera.rotation.z += Math.sin(t * 71) * 0.012 * shot.shake; camera.rotation.x += Math.sin(t * 93) * 0.006 * shot.shake; }
@@ -1041,6 +1042,10 @@ function draw(t) {
     haze.filter = 'brightness(.58) contrast(2.9) blur(7px)'; haze.drawImage(gl, 0, 0, haze.canvas.width, haze.canvas.height);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = studio ? 0.26 : lerp(0.12, 0.5, n); ctx.drawImage(haze.canvas, 0, 0, W, H); ctx.restore();
     const v = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.32, W / 2, H * 0.5, H * 0.62); v.addColorStop(0, 'rgba(0,0,20,0)'); v.addColorStop(1, 'rgba(0,0,20,.45)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+  if (shot.memory) { // a memory: faded, cool, soft at the edges
+    ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = 0.72; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.6; ctx.fillStyle = '#5a9be8'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    const v = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.24, W / 2, H * 0.45, H * 0.6); v.addColorStop(0, 'rgba(225,238,255,0)'); v.addColorStop(1, 'rgba(225,238,255,.6)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
   if (world.zap && world.zap.since < 0.3) { ctx.save(); ctx.globalAlpha = 0.7 * (1 - world.zap.since / 0.3); ctx.fillStyle = world.zap.col; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   overlay(t);
