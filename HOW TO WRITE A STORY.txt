@@ -140,12 +140,21 @@ END CARD (last 3 seconds, see 21-one-minute-1)
   "outro": {"title": "ഭാഗം 2 കാണണോ?", "note": "ഭാഗം 2 പ്രൊഫൈലിൽ!", "len": 3}
          also: like, follow (the words on the two buttons), name (channel name)
 
-NEW LOOK (see 21, 22 and 23): "look": "studio" and "sets": true
-  Round heads, real hair, a Kerala town at dusk, wet ground. Old stories keep "rich".
-  Places in this look: town square, Amma's house (x 31) and Thampanoor bus stand (x -130).
+NEW LOOK (all stories): "look": "studio" and "sets": true
+  Round heads, real hair, a Kerala town at dusk, wet ground. All stories use this look now.
+  All places work in it: town square, Amma's house (x 31), bus stand, fort, beach, home, moon, cinema.
   Also in a character: "cuffs" = colour of the wrist guards, "lashes": true
   no who "cold": 1 = the frozen town turns blue, 0 = normal
          "prop": "seat" = Amma's chair and two glasses of tea
+
+BACKGROUND MUSIC: assets/audio/bgm.mp3 plays in every story, quiet under the voice
+  "bgm": 0 in a story = no music, 0.5 = half as loud, 1.5 = louder
+  "bgm": 0 in one line = silence in that line (good for a sad moment)
+  To change the tune, put another bgm.mp3 in assets/audio
+
+VIDEO LIST.xlsx: write Yes under Live when a video is posted, save, close and push
+  Live videos are not made again by "3 - MAKE ALL VIDEOS" and "4 - MAKE ONE MINUTE".
+  "MAKE THIS VIDEO" in a story folder still makes that story.
 
 FULL VIDEO from parts (see 24-one-minute-full/story.json)
   "join": ["21-one-minute-1", "22-one-minute-2"]  = the part folders, in order

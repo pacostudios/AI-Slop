@@ -375,6 +375,26 @@ def air(x, amount=0.05):
 
 
 # ---------- music ----------
+BGM = ROOT / "assets" / "audio" / "bgm.mp3"
+
+
+def tune(timing, story, voice):
+    """The channel's own music, quiet under the voice. "bgm": 0.5 in a story = half as loud, 0 = none. The same in one line changes that line."""
+    k = float(story.get("bgm", 1))
+    if not k or not BGM.is_file(): return 0
+    x, n, B = read_audio(BGM), len(voice), int(RATE * 25.6); f = int(RATE * 0.03)  # 5 rounds of 5.12 s, then from the top
+    if len(x) < B + f: B = len(x) - f
+    ring = x[:B].copy(); w = np.linspace(0, 1, f); ring[:f] = ring[:f] * w + x[B:B + f] * (1 - w)
+    m = np.resize(ring, n); m[: min(B, n)][:f] = x[: min(f, n)]
+    env = np.ones(n, np.float32)
+    for line, l in zip(story["lines"], timing["lines"]): env[int(l["start"] * RATE): int(l["end"] * RATE)] = float(line.get("bgm", 1))
+    at = np.arange(-(-n // 240)) * 240; soft = np.ones(151) / 151; slow = np.convolve(np.pad(env[at], 75, "edge"), soft, "valid")
+    talk = np.clip(smooth(level(voice), 0.5, 0.06) / 0.1, 0, 1)[: len(at)]
+    out = m * np.interp(np.arange(n), at, slow * (0.3 - 0.19 * talk)) * k
+    end = int(timing["duration"] * RATE); q = min(int(RATE * 1.2), end); out[end - q:end] *= np.linspace(1, 0, q); out[end:] = 0
+    return out
+
+
 def beat(timing, story, voice):
     """An original drum, bass and bell loop. Each line's "beat" sets its power: 0 stop, 1 light, 2 full, 3 drop."""
     cfg = story.get("music", {})
@@ -511,7 +531,7 @@ def mix(story, timing, clips, folder):
             if "sfx" in e:
                 x = effect(e["sfx"], folder) * 0.45; s = int((l["voiceEnd"] if e.get("at") == "end" else l["start"] + e.get("at", 0) * (l["end"] - l["start"])) * RATE)
                 x = x[: len(a) - s]; a[s:s + len(x)] += x.astype(np.float32)
-    a = a + beat(timing, story, voice)
+    a = a + beat(timing, story, voice) + tune(timing, story, voice)
     a = np.tanh(a * 1.25)
     return a[: int(timing["duration"] * RATE)]
 
@@ -691,20 +711,48 @@ def fingerprint(folder):
     story = load(folder); use_huss(story)
     for d in story.get("parts", []): h.update(fingerprint(d).encode())
     if any(l["huss"] for l in story["lines"]): h.update(HUSS.read_bytes())
+    if BGM.is_file() and story.get("bgm", 1): h.update(BGM.read_bytes())
     return h.hexdigest()
+
+
+def live_stories():
+    """Stories marked Live = Yes in VIDEO LIST.xlsx: these are posted, so they are not made again."""
+    f = ROOT / "VIDEO LIST.xlsx"
+    if not f.is_file(): return set()
+    import zipfile, xml.etree.ElementTree as ET
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"; text = lambda e: "".join(t.text or "" for t in e.iter(ns + "t"))
+    try:
+        with zipfile.ZipFile(f) as z:
+            words = [text(e) for e in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(ns + "si")] if "xl/sharedStrings.xml" in z.namelist() else []
+            sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+        live, cols = set(), None
+        for row in sheet.iter(ns + "row"):
+            cells = {}
+            for c in row.iter(ns + "c"):
+                v = c.find(ns + "v"); x = text(c) if c.get("t") == "inlineStr" else (v.text or "") if v is not None else ""
+                cells[re.sub(r"\d", "", c.get("r"))] = (words[int(x)] if c.get("t") == "s" and x else x).strip()
+            if cols is None:
+                at = {t.lower(): k for k, t in cells.items()}
+                if "story folder" in at and "live" in at: cols = at["story folder"], at["live"]
+            elif cells.get(cols[1], "").lower() in ("yes", "y", "live"): live.add(cells.get(cols[0], ""))
+        if cols is None: raise ValueError('the columns "Story folder" and "Live" are missing')
+        return live
+    except Exception as e:
+        raise SystemExit(f"Cannot read VIDEO LIST.xlsx ({e}). Close it in Excel and try again.")
 
 
 def make_all(a):
     """Every story folder without an up-to-date finished video gets one."""
-    todo, stories, done, failed = [], [], [], []
+    todo, stories, done, failed, live = [], [], [], [], live_stories()
     for d in sorted(p for p in (ROOT / "stories").iterdir() if p.is_dir()):
         if not (d / "story.json").is_file(): print(f"  {d.name}: no story.json yet, skipped"); continue
+        if d.name in live: print(f"  {d.name}: LIVE, left as it is"); continue
         mark = WORK / d.name / "done.txt"
         ready = (d / f"{d.name}.mp4").is_file() and mark.is_file() and mark.read_text() == fingerprint(d)
         print(f"  {d.name}: {'already made' if ready else 'NEW'}"); stories.append(d)
         if not ready: todo.append(d)
     if not todo:
-        if not stories: raise SystemExit("No stories found. Pull in GitHub Desktop first.")
+        if not stories: raise SystemExit("Nothing to make: every story is live, or none was found.")
         print("\nNothing new. Pull in GitHub Desktop to get new stories, or make one again.")
         n = input("Press Enter to close, or type a number to make it again (" + ", ".join(f"{i} = {d.name}" for i, d in enumerate(stories, 1)) + "): ").strip()
         if not n.isdigit() or not 1 <= int(n) <= len(stories): return
@@ -728,7 +776,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("story", nargs="?"); ap.add_argument("--preview", type=float); ap.add_argument("--silent", action="store_true")
     ap.add_argument("--stills"); ap.add_argument("--voice-only", action="store_true"); ap.add_argument("--new-voice", action="store_true")
-    ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true"); ap.add_argument("--all", action="store_true")
+    ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--skip-live", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         import av, torch, transformers
@@ -738,6 +786,7 @@ def main():
         return
     if a.choose_narrator: return choose_narrator()
     if a.all: return make_all(a)
+    if a.skip_live and a.story in live_stories(): print("LIVE, left as it is (see VIDEO LIST.xlsx)."); return
     make(pick(a.story), a)
 
 
