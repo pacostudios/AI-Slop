@@ -167,10 +167,20 @@ VIDEO LIST.xlsx: write Yes under Live when a video is posted, save, close and pu
   Live videos are not made again by "3 - MAKE ALL VIDEOS" and "4 - MAKE ONE MINUTE".
   "MAKE THIS VIDEO" in a story folder still makes that story.
 
+SUBTITLES FOR YOUTUBE: every new video also gets name-english.srt and name-malayalam.srt
+  "5 - MAKE SUBTITLES" makes them for finished videos. The English comes from "en" in each line.
+
 FULL VIDEO from parts (see 24-one-minute-full/story.json)
   "join": ["21-one-minute-1", "22-one-minute-2"]  = the part folders, in order
   "wide": true = lying picture for YouTube, leave it out for a standing one
   "outro" = the end card. The end cards of the parts are left out.
+
+FILM LOOK (see 27-kochi-power-3-v2, needs "look": "studio" and "sets": true)
+  "film": {"samples": 8, "shutter": 0.15} at the top = surface noise and roughness, contact shadows,
+  a sky that lights the scene, soft shadows, light inside the skin, dust, light in the mist, motion blur.
+  "samples" = how many drawings are mixed into one picture (4 = faster, 12 = smoother). "shutter" = more or less blur.
+  Turn one effect down or off: "noise", "ao", "skin", "soft", "dust", "air", "grain", from 0 to 1.
+  "voices": "27-kochi-power-3" = use the voices of that story (only for a second version with the same lines).
 
 POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": "studio" and "sets": true
   Places: Kochi street [-250, 0], ceremony hall [300, 300] (statue at the far end, students touch the stone at [300, 288])
@@ -182,6 +192,11 @@ POWER SERIES (see 25-kochi-power-1): "series": "power" at the top, with "look": 
   START HERE for a new video: assets\Guide\POWER-NAADU-VIDEO-GUIDE.md (the recipe that worked)
   "places": ["yard", "terrace"] at the top adds two places: college yard [420, 100], college roof at night [560, 100]
   no who blackout 0-1 = the city lights go out one after the other     "prop": "bag", "to": [x, 0, z, turn], "open": 1 = Jithu's bag, burning
+  THE FIGHT (see 27-kochi-power-3, only in the yard), all props: "to": [x, height, z, how wide], "open": 0 to 1, "dur": 1
+     cloud = hundreds of mosquitoes (height 0 = all lie dead on the ground, 10 = flying)     blaze = a ring of fire
+     ash = burnt ring and smoke     board = the college sign hangs loose (only "open" counts)
+  no who fear 1 = the students look scared     who + bites: 1 = Roshan full of mosquito bites     sfx rumble, gust
+  A long "pause" is part of the line: with one, use small numbers for "at" (0.2), or "end"
   who +  nobag: 1 = without the bag     out: 1 = the mosquito lies dead on its back (up: 0), out: 0 = alive again
 
 MOVING CAMERA (in a shot): "orbit" = degrees around, "slide" = sideways, "rise" = camera up, "tilt" = look up, "roll" = lean, "steady": 1 = even speed

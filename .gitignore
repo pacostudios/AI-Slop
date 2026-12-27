@@ -2,6 +2,7 @@
 /videos/
 /stories/*/*-post.txt
 *.mp4
+/stories/*/*.srt
 *.wav
 
 # Downloaded by setup (about 13 GB)

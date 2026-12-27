@@ -699,9 +699,11 @@ async function makeCharacter(id, c) {
   if (studio) studio.dress(made, M, torso);
   return made;
 }
+const cine = STUDIO && story.film ? (await import('./film.js')).default({ THREE, renderer, scene, camera, sun, W, H, fps, set: story.film }) : null; // the film look, only when a story asks for it
 const studio = STUDIO ? (await import('./studio.js')).default({ THREE, renderer, scene, camera, story, W, H, keep: [sun, sun.target, sky, trip?.drops, trip?.xmas, town?.fire, town?.paper, ...Object.values(props), tv.g, tvLight, chair, film.g, ...Object.values(movers)], old: trip?.near, rooms: [[cinema, -70, 60], [lift, 70, 60]], movers, sun, sky, series: story.series === 'power' ? (await import('./power.js')).default : null }) : null;
 const cast = {};
 for (const [id, c] of Object.entries(story.characters)) cast[id] = await makeCharacter(id, c);
+if (cine) { cine.heaven(studio.heaven); cine.ready(cast); }
 
 // ---------- timeline ----------
 const L = timing.lines, total = timing.duration;
@@ -718,8 +720,8 @@ shots.forEach((s, i) => { s.end = shots[i + 1]?.t ?? total; });
 
 const nums = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function stateAt(t) {
-  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, cold: 0, dark: 0, tv: 'off', tvAt: null, tvScale: 1, tvSince: 0, chair: null, clock: -1, fireworks: 0, fireSince: 0, xmas: 0, rain: 0, zap: null, statue: 0, swarm: 0, cheer: 0, empty: 0, blackout: 0, props: {} };
-  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, y: 0, rocket: 0, size: 1, trail: 0, spark: 0, smoke: 0, nobag: 0, out: 0, tag: null, tagColor: null, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 9, frozen: 0, prev: null }; }
+  const st = {}, world = { night: 0, power: 1, landline: 0, goal: 0, party: 0, cold: 0, dark: 0, tv: 'off', tvAt: null, tvScale: 1, tvSince: 0, chair: null, clock: -1, fireworks: 0, fireSince: 0, xmas: 0, rain: 0, zap: null, statue: 0, swarm: 0, cheer: 0, empty: 0, blackout: 0, fear: 0, props: {} };
+  for (const id in cast) { const c = cast[id].c; st[id] = { x: c.pos?.[0] || 0, y: 0, rocket: 0, size: 1, trail: 0, spark: 0, smoke: 0, nobag: 0, out: 0, bites: 0, tag: null, tagColor: null, z: c.pos?.[1] || 0, turn: c.turn || 0, battery: c.battery ?? null, pose: c.pose || 'idle', face: c.face || 'smile', show: c.show !== false, phone: c.phone !== false, ball: !!c.ball, plate: false, tape: false, hair: null, hold: null, kick: null, moving: 0, since: 9, frozen: 0, prev: null }; }
   for (const e of events) {
     if (e.t > t) break;
     const k = ease((t - e.t) / (e.dur || 0.4));
@@ -736,7 +738,7 @@ function stateAt(t) {
       }
       if (e.turn !== undefined) s.turn = lerp(s.turn, e.turn, k);
       if (e.battery !== undefined) s.battery = s.battery === null || e.battery === null ? e.battery : lerp(s.battery, e.battery, k);
-      for (const p of ['face', 'show', 'phone', 'ball', 'plate', 'tape', 'hair', 'hold', 'rocket', 'tag', 'tagColor', 'trail', 'spark', 'smoke', 'nobag', 'out']) if (e[p] !== undefined) s[p] = e[p];
+      for (const p of ['face', 'show', 'phone', 'ball', 'plate', 'tape', 'hair', 'hold', 'rocket', 'tag', 'tagColor', 'trail', 'spark', 'smoke', 'nobag', 'out', 'bites']) if (e[p] !== undefined) s[p] = e[p];
       if (e.ball !== undefined) s.kick = null;
       if (e.kick) s.kick = { to: e.kick, k: clamp((t - e.t) / (e.dur || 0.5)) };
       if (e.place) s.prev = null;
@@ -751,7 +753,7 @@ function stateAt(t) {
       if (e.fireworks !== undefined) { world.fireworks = e.fireworks; world.fireSince = t - e.t; }
       if (e.dark !== undefined) world.dark = e.dark;
       if (e.zap) world.zap = { col: e.zap, since: t - e.t };
-      for (const p of ['night', 'power', 'landline', 'goal', 'party', 'cold', 'statue', 'swarm', 'cheer', 'empty', 'blackout']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
+      for (const p of ['night', 'power', 'landline', 'goal', 'party', 'cold', 'statue', 'swarm', 'cheer', 'empty', 'blackout', 'fear']) if (e[p] !== undefined) world[p] = lerp(world[p], e[p], k);
     }
   }
   return { st, world };
@@ -1002,7 +1004,8 @@ function overlay(t) {
 
 // ---------- draw one frame ----------
 const haze = Object.assign(document.createElement('canvas'), { width: Math.round(W / 4), height: Math.round(H / 4) }).getContext('2d');
-function draw(t) {
+function draw(t, sub) {
+  if (cine && sub === undefined) { const end = shots.find((s) => s.t > t + 1e-6)?.t ?? 1e9; for (let k = 1; k < cine.N; k++) draw(cine.when(t, k, end), k); } // the same picture at the next small moments
   const { st, world } = stateAt(t);
   dark = world.dark; const live = dark < 0.5;
   for (const id in cast) pose(cast[id], st[id], t);
@@ -1035,7 +1038,7 @@ function draw(t) {
     const o = Array.isArray(shot.on) ? [shot.on[0], shot.base || 0, shot.on[1]] : [st[shot.on].x, st[shot.on].y, st[shot.on].z]; town.draw(world, t, n, live, o);
     if (live && n > 0.4) { sun.intensity = 1.0; sky.intensity = 0.85 + town.flash * 0.7; sky.color.set(0xb4bcf5); sky.groundColor.set(0x7a6468); scene.fog.color.set(0x2a2458); scene.fog.near = 45; scene.fog.far = 230; scene.environmentIntensity = 0.16; }
   }
-  if (studio) { studio.frame(world, t, live, Array.isArray(shot.on) ? [shot.on[0], 0, shot.on[1]] : [st[shot.on].x, 0, st[shot.on].z]); studio.mirror(); } else renderer.render(scene, camera);
+  if (studio) { studio.frame(world, t, live, Array.isArray(shot.on) ? [shot.on[0], 0, shot.on[1]] : [st[shot.on].x, 0, st[shot.on].z]); if (cine) { cine.before(sub || 0, t); studio.mirror(cine.target); cine.add(sub || 0, t, studio.sky, live ? 1 : 0.1); if (sub !== undefined) return; cine.finish(t); } else studio.mirror(); } else renderer.render(scene, camera);
   ctx.drawImage(gl, 0, 0, W, H);
   if (world.cold > 0.01) { ctx.save(); ctx.globalAlpha = 0.5 * world.cold; ctx.globalCompositeOperation = 'color'; ctx.fillStyle = '#4a86d8'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   if (town) { // bright things glow, and the corners get a little darker

@@ -149,10 +149,10 @@ const merge = (area) => {
     [...lamps].sort((a, b) => Math.hypot(a.v.x - o[0], a.v.z - o[2]) - Math.hypot(b.v.x - o[0], b.v.z - o[2])).slice(0, pool.length).forEach((q, i) => { const l = pool[i]; l.position.copy(q.v); l.color.copy(q.col); l.intensity = q.i * dusk * pw; l.distance = q.dist; });
     const run = world.clock >= 0; hands[0].rotation.z = -world.clock * PI / 360; hands[1].rotation.z = -world.clock * PI / 30; hands[2].rotation.z = run ? -Math.floor(t) * PI / 30 : PI / 30;
   };
-  const mirror = () => { wet.visible = !dry; if (dry) return renderer.render(scene, camera); // the same moment, seen from under the ground
+  const mirror = (to = null) => { wet.visible = !dry; if (dry) { renderer.setRenderTarget(to); renderer.render(scene, camera); renderer.setRenderTarget(null); return; } // the same moment, seen from under the ground
     camera.updateMatrixWorld(true); vc.fov = camera.fov; vc.aspect = camera.aspect; vc.near = camera.near; vc.far = camera.far; vc.position.copy(camera.position); vc.position.y *= -1; tilt.set(0, 1, 0).applyQuaternion(camera.quaternion); vc.up.set(tilt.x, -tilt.y, tilt.z); tilt.set(0, 0, -1).applyQuaternion(camera.quaternion); vc.lookAt(vc.position.x + tilt.x, vc.position.y - tilt.y, vc.position.z + tilt.z); vc.updateProjectionMatrix(); vc.updateMatrixWorld(true);
     tm.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
-    wet.visible = false; for (const g of ground) g.visible = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, vc); renderer.setRenderTarget(null); wet.visible = true; for (const g of ground) g.visible = true; renderer.shadowMap.autoUpdate = false; renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true;
+    wet.visible = false; for (const g of ground) g.visible = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, vc); renderer.setRenderTarget(to); wet.visible = true; for (const g of ground) g.visible = true; renderer.shadowMap.autoUpdate = false; renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = true;
   };
 // ---------- people ----------
 const DEG = 2.3, FW = 1024, FH = 678, pics = {}, X = (a) => FW * 2 * (a / DEG + 0.5), Y = (y) => FH * 2 * (1 - y / HH), dim = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
@@ -231,6 +231,6 @@ const move = (ch, s, t, leg) => {
   if (ch.cloth) { const P = ch.cloth.geometry.attributes.position, fast = s.moving ? 1 : 0, u0 = s.pose === 'freeze' ? 0 : t, th = fast ? 1.15 : 0.28, w = fast ? 22 : 2.6, amp = fast ? 0.32 : 0.12; for (let i = 0; i < P.count; i++) { const u = ch.capeSeed[i * 3], v = 0.5 - ch.capeSeed[i * 3 + 1], wave = Math.sin(v * 5 - u0 * w + u * 2) * amp * v, len = v * 3.15; P.setXYZ(i, u * (1.8 + v * 1.3), -len * Math.cos(th) + wave * Math.sin(th), -0.08 - len * Math.sin(th) + wave * Math.cos(th) * 0.8 - 0.06 + Math.cos(u * 17 + v * 2) * 0.08 * (0.3 + v)); } P.needsUpdate = true; ch.cloth.geometry.computeVertexNormals(); }
 };
 const more = series?.({ story, THREE, PI, V3, lerp, clamp, mat, put, canvas, rounded, band, lock, scarf, merge, place, G, rb, cyl, surface, plaster, wood, blocks, brown, dark, iron, white, brass, lit, shine, lamp, sign, windowAt, palm, plant, bus, auto, pole, scene, camera, rnd, halo, sun, fill, rim, warm, pool, FONT }); // a series can bring its own places and people
-if (more) return { mirror, face, frame: (w, t, live, o) => { frame(w, t, live, o); more.frame(w, t, o); }, dress: (ch, M, torso) => { dress(ch, M, torso); more.dress(ch, M); }, move: (ch, s, t, leg) => { move(ch, s, t, leg); more.move(ch, s, t); } };
-return { frame, mirror, face, dress, move };
+if (more) return { heaven: { dome: d, room }, sky, mirror, face, frame: (w, t, live, o) => { frame(w, t, live, o); more.frame(w, t, o); }, dress: (ch, M, torso) => { dress(ch, M, torso); more.dress(ch, M); }, move: (ch, s, t, leg) => { move(ch, s, t, leg); more.move(ch, s, t); } };
+return { heaven: { dome: d, room }, sky, frame, mirror, face, dress, move };
 };

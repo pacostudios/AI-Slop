@@ -64,6 +64,14 @@ All shots use `"cam": "wide"` with these numbers and `"steady": 1`. The camera *
 - Everyone who is hurt, laughed at or surprised gets their own shot.
 - Poses: `slump` sad, `rage` angry, `proud` full of himself, `scared`, `shock`, `sulk` on the floor, `point` at somebody.
 
+### Small details (every video)
+
+- The world remembers: what burns leaves a black ring and smoke, what shakes stays crooked in all later shots.
+- Somebody in the background does something: the students get scared, one calm person drinks tea while everyone runs.
+- Marks stay on people (bites, plaster, no bag) until the story removes them.
+- Every hit has three layers of sound: the hit itself, something low (`boom`, `rumble`) and a reaction (`gasp`, `crowd`).
+- Look at small things at full size once. If it looks like something else, build it again.
+
 ## 6. Sound
 
 - Two sounds for every joke: a real one and a funny one (`slap` + `ding`, `gasp` + `pop`, `down` + `scratch`).

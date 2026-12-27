@@ -205,9 +205,10 @@ def choose_narrator():
         save_narrator(read_audio(out / f"voice-{n}.wav")); print(f"Voice {n} is now the narrator for all stories.")
 
 
-def make_voice(story, folder, work, redo=False):
+def make_voice(story, folder, work, redo=False, saved=False):
     cfg, clips, box = story.get("voice", {}), [], []
     def engine():
+        if saved: raise LookupError("not every line has a saved voice")
         if not box: box.append(Voice())
         return box[0]
     ready = {i: next((p for p in (folder / "voice").glob(f"line{i:02d}.*") if p.suffix.lower() in SOUNDS), None) for i in range(1, len(story["lines"]) + 1)}
@@ -464,6 +465,10 @@ def effect(kind, folder):
         t = T(0.6); x = sum(band(r.normal(size=len(t)), f, f * 1.5) * g for f, g in ((700, 1.0), (1500, 0.8), (2600, 0.5))); return 0.5 * x / np.abs(x).max() * np.clip(t / 0.34, 0, 1) ** 1.6 * np.clip((0.6 - t) / 0.2, 0, 1)
     if kind == "scratch":  # the needle slides over the record
         t = T(0.42); f = 900 + 700 * np.sin(2 * np.pi * 5.2 * t); n = band(r.normal(size=len(t)), 500, 4200); n /= np.abs(n).max(); return (0.55 * n * np.abs(np.sin(2 * np.pi * 5.2 * t)) + 0.16 * np.sin(2 * np.pi * np.cumsum(f) / RATE)) * np.clip((0.42 - t) / 0.08, 0, 1)
+    if kind == "rumble":  # the ground shakes
+        t = T(2.6); n = band(r.normal(size=len(t)), 28, 130); return 0.75 * n / np.abs(n).max() * np.clip(t / 0.5, 0, 1) * np.clip((2.6 - t) / 0.9, 0, 1) * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * t))
+    if kind == "gust":  # thousands of wings make a wind
+        t = T(2.0); n = band(r.normal(size=len(t)), 180, 1500); return 0.6 * n / np.abs(n).max() * np.sin(np.pi * t / 2.0) ** 1.5 * (0.75 + 0.25 * np.sin(2 * np.pi * 21 * t))
     if kind == "ding":
         t = T(0.7); return 0.3 * (np.sin(2 * np.pi * 1760 * t) + 0.45 * np.sin(2 * np.pi * 3520 * t)) * np.exp(-t * 7)
     if kind == "slap": t = T(0.16); return 1.1 * r.normal(size=len(t)) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40)
@@ -884,11 +889,11 @@ def load(folder):
         if not (d / "story.json").is_file(): raise SystemExit(f"Part not found: stories\\{name}")
         q = json.loads((d / "story.json").read_text(encoding="utf-8-sig")); parts.append(d)
         for k, c in q["characters"].items(): people.setdefault(k, {**c, "show": False}); looks[k] = c
-        clean = [{"at": 0, "dur": 0.01, "night": 0, "cold": 0, "rain": 0, "xmas": 0, "dark": 0, "fireworks": 0, "statue": 0, "swarm": 0, "cheer": 0, "empty": 0, "blackout": 0}]  # every part starts on an empty stage
+        clean = [{"at": 0, "dur": 0.01, "night": 0, "cold": 0, "rain": 0, "xmas": 0, "dark": 0, "fireworks": 0, "statue": 0, "swarm": 0, "cheer": 0, "empty": 0, "blackout": 0, "fear": 0}]  # every part starts on an empty stage
         clean += [{"at": 0, "prop": e["prop"], "show": False} for l in lines for e in l.get("do", []) if e.get("prop")]
         for k in people:
             c = q["characters"].get(k, {"show": False})
-            clean.append({"at": 0, "who": k, "place": c.get("pos", [0, 40]), "turn": c.get("turn", 0), "up": 0, "size": 1, "dur": 0.01, "pose": c.get("pose", "idle"), "face": c.get("face", "smile"), "show": c.get("show", True), "phone": c.get("phone", True), "hold": None, "trail": 0, "spark": 0, "smoke": 0, "rocket": 0, "nobag": 0, "out": 0, "tag": None})
+            clean.append({"at": 0, "who": k, "place": c.get("pos", [0, 40]), "turn": c.get("turn", 0), "up": 0, "size": 1, "dur": 0.01, "pose": c.get("pose", "idle"), "face": c.get("face", "smile"), "show": c.get("show", True), "phone": c.get("phone", True), "hold": None, "trail": 0, "spark": 0, "smoke": 0, "rocket": 0, "nobag": 0, "out": 0, "bites": 0, "tag": None})
         q["lines"][0]["do"] = clean + q["lines"][0].get("do", []); lines += q["lines"]
     first = json.loads((parts[0] / "story.json").read_text(encoding="utf-8-sig")); first.pop("outro", None)
     return {**first, **story, "characters": people, "lines": lines, "parts": parts}
@@ -967,7 +972,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("story", nargs="?"); ap.add_argument("--preview", type=float); ap.add_argument("--silent", action="store_true")
     ap.add_argument("--stills"); ap.add_argument("--voice-only", action="store_true"); ap.add_argument("--new-voice", action="store_true")
-    ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--skip-live", action="store_true")
+    ap.add_argument("--no-captions", action="store_true"); ap.add_argument("--subtitles", action="store_true"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--choose-narrator", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--skip-live", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         import av, torch, transformers
@@ -977,8 +982,41 @@ def main():
         return
     if a.choose_narrator: return choose_narrator()
     if a.all: return make_all(a)
+    if a.subtitles: return subtitles_only(a)
     if a.skip_live and a.story in live_stories(): print("LIVE, left as it is (see VIDEO LIST.xlsx)."); return
     make(pick(a.story), a)
+
+
+def srt(lines, timing, key):
+    """Subtitles for YouTube: every line with its start and end."""
+    clock = lambda t: "%02d:%02d:%02d,%03d" % (t // 3600, t // 60 % 60, t % 60, round(t * 1000) % 1000)
+    out, spots = [], timing["lines"]
+    for i, (line, l) in enumerate(zip(lines, spots)):
+        text = " ".join((line.get(key) or line["text"]).split()); end = min(l["voiceEnd"] + 0.5, spots[i + 1]["start"] - 0.02 if i + 1 < len(spots) else l["voiceEnd"] + 0.5)
+        if len(text) > 42: k = min((j for j, c in enumerate(text) if c == " "), key=lambda j: abs(j - len(text) / 2), default=0); text = text[:k] + "\n" + text[k + 1:] if k else text  # two even rows
+        out.append(f"{len(out) + 1}\n{clock(int(l['start'] * 1000) / 1000)} --> {clock(int(max(end, l['start'] + 0.3) * 1000) / 1000)}\n{text}\n")
+    return "\n".join(out)
+
+
+def save_subtitles(story, timing, folder):
+    for key, name in (("en", "english"), ("text", "malayalam")): (folder / f"{folder.name}-{name}.srt").write_text(srt(story["lines"], timing, key), encoding="utf-8")
+
+
+def subtitles_only(a):
+    """Subtitles for videos that are already made, from their saved voices. Nothing is recorded or drawn."""
+    for d in [pick(a.story)] if a.story else sorted(p for p in (ROOT / "stories").iterdir() if (p / f"{p.name}.mp4").is_file()):
+        try:
+            story = load(d); parts = story.pop("parts", None); check(story, d); use_huss(story); clips = []
+            for q, f in [(load(f), f) for f in parts] if parts else [(story, d)]:
+                if parts: use_huss(q)
+                clips += make_voice(q, voices(q, f), WORK / voices(q, f).name, saved=True)
+            save_subtitles(story, timeline([len(c) / RATE for c in clips], [float(l.get("pause", story.get("voice", {}).get("gap", 0.12))) for l in story["lines"]]), d); print(f"READY: {d.name}-english.srt", flush=True)
+        except (Exception, SystemExit) as e: print(f"  {d.name}: skipped, {e}", flush=True)
+
+
+def voices(story, folder):
+    """"voices": "27-kochi-power-3" in a story = use the recordings of that story, for a second version with the same lines."""
+    return ROOT / "stories" / story["voices"] if story.get("voices") else folder
 
 
 def make(folder, a):
@@ -992,7 +1030,7 @@ def make(folder, a):
     if not quiet and parts:  # the same recordings as in the parts, so nothing is spoken twice
         for d in parts:
             q = load(d); check(q, d); use_huss(q); w = WORK / d.name; w.mkdir(parents=True, exist_ok=True); clips += make_voice(q, d, w, a.new_voice)
-    elif not quiet: clips = make_voice(story, folder, work, a.new_voice)
+    elif not quiet: v = voices(story, folder); (WORK / v.name).mkdir(parents=True, exist_ok=True); clips = make_voice(story, v, WORK / v.name, a.new_voice)
     timing = timeline(guess_lengths(story) if quiet else [len(c) / RATE for c in clips], [float(l.get("pause", story.get("voice", {}).get("gap", 0.12))) for l in story["lines"]])
     for line, l in zip(story["lines"], timing["lines"]):
         if line.get("chant"): l["hits"] = rhythm(line)
@@ -1021,6 +1059,7 @@ def make(folder, a):
     enc.finish(audio[: int(seconds * RATE)])
     os.replace(part, out / name)
     if not quiet:
+        if not a.preview: save_subtitles(story, timing, out); print(f"Subtitles for YouTube: stories\\{folder.name}\\{folder.name}-english.srt")
         (out / f"{folder.name}-post.txt").write_text((story.get("post", story["title"]) + "\n\n" + CREDIT + "\n").strip() + "\n", encoding="utf-8")
         print(f"Post text with the required credit: stories\\{folder.name}\\{folder.name}-post.txt")
     print(f"Done in {time.time() - t0:.0f} s: stories\\{folder.name}\\{name}")
