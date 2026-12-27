@@ -169,6 +169,11 @@ def narrator(folder, engine):
         if f:
             t = f.with_suffix(".txt")
             return f, t.read_text(encoding="utf-8-sig").strip() if t.is_file() else None
+    ours = ROOT / "assets" / "narrator"
+    if (ours / "narrator.wav").is_file():  # the channel's voice, made by this program. A narrator chosen on this PC always comes first
+        NARRATOR.mkdir(parents=True, exist_ok=True)
+        for p in ours.iterdir(): shutil.copy2(p, NARRATOR / p.name)
+        print("  No narrator chosen yet, so the channel's voice is used."); return NARRATOR / "narrator.wav", SAMPLE
     print("  No narrator chosen yet, so the first one is used.")
     save_narrator(engine().say(SAMPLE, 11, label="the narrator"))
     return NARRATOR / "narrator.wav", SAMPLE
@@ -214,7 +219,8 @@ def make_voice(story, folder, work, redo=False, saved=False):
     ready = {i: next((p for p in (folder / "voice").glob(f"line{i:02d}.*") if p.suffix.lower() in SOUNDS), None) for i in range(1, len(story["lines"]) + 1)}
     talk, refs, last, people = cfg.get("style") == "talk", {}, {}, story.get("characters", {})
     if not all(ready.values()):
-        who, words = storyteller(folder, engine, talk)
+        ours = ROOT / "assets" / "narrator" / "talker.wav"  # "narrator": "blox-machan" in "voice" = the same voice on every PC
+        who, words = (ours, TALK_SAMPLE) if talk and cfg.get("narrator") == "blox-machan" and ours.is_file() else storyteller(folder, engine, talk)
         tag = hashlib.sha256(who.read_bytes()).hexdigest()
     for i, line in enumerate(story["lines"], 1):
         by = line.get("by", ""); by = by if isinstance(by, str) else "+".join(by); shift = float(people.get(by, {}).get("voice", 0))  # semitones: other people sound like someone else

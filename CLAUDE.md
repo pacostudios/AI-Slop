@@ -12,6 +12,7 @@ Rules from the channel owner. They apply on every device, so the videos stay the
 - The music follows the feeling of the story.
 - If another part follows, the end card says "ഭാഗം 2 കാണണോ?" with Like and Follow, 3 seconds. The last part promises nothing.
 - 5 hashtags at most, always with `#hushushus` and `#inthistown` (`notes/posts/tags.txt`).
+- Every new Blox Machan story has `"narrator": "blox-machan"` inside `"voice"`, so each PC speaks with the channel's voice.
 - Keep the credit line of the voice that was used.
 - The same people keep the same clothes, colours, voices and caption colours: `notes/tools/lines.py` (CAST).
 - No religion, politics or real people in the stories.
@@ -20,7 +21,7 @@ Rules from the channel owner. They apply on every device, so the videos stay the
 - Simple English, short answers, one clear question at a time.
 - Do not waste time or build extras. If something was not tested or cannot be heard, say so.
 - Ask before posting, pushing or downloading something large (name the size).
-- This repository is **public**: no private names, e-mail addresses, passwords or narrator recordings in it.
+- This repository is **public**: no private names, e-mail addresses, passwords or recordings of real people in it.
 
 ## On a phone or in the cloud (Linux, no graphics card)
 - Works: ideas, script, characters, shots as still pictures, post texts. Run `bash .claude/skills/blocky-story-video/scripts/cloud_setup.sh` once for the tools.

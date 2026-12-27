@@ -12,7 +12,7 @@ How to make a video, from idea to post, and how to set up a PC: the skill `.clau
 | 29-santa-honda | Finished, 30 s, no end card so that it loops. |
 | 27-kochi-power-3 | Belongs to Power Naadu. Made on the friend's PC so the narrator stays the same. |
 
-The finished mp4 files are NOT in this repository. Which videos are live: `VIDEO LIST.xlsx`.
+The finished videos (stories 10, 28, 29, 30) are on the Releases page: https://github.com/pacostudios/AI-Slop/releases/tag/blox-machan-videos-1. mp4 files are never committed. Which videos are live: `VIDEO LIST.xlsx`.
 
 ## The rules for every new video
 - Channel: Blox Machan (YouTube and Instagram). About 1 minute, never over 1:30.
@@ -26,7 +26,7 @@ The finished mp4 files are NOT in this repository. Which videos are live: `VIDEO
 - Drawing: fast on Windows with a graphics card. Without one the maker also draws, but slowly (20 to 45 minutes for 30 seconds of video on the home PC), and it continues after a break. Linux support is written but not tested. Details: `references/local-setup.md` in the skill.
 - New voices: need an NVIDIA GPU with about 10 GB free. Google Colab: T4 GPU. Not tested.
 - Voices without a graphics card: small Malayalam voices (Piper, 38 speakers), explained in `references/voice.md` of the skill. The tool is written, but it has not spoken real Malayalam yet.
-- The narrator's own recording is not in the repository (private). Without it, new lines get a different voice. Take `narrator` along on a USB stick or in private storage.
+- The Blox Machan voice was made by the maker itself (no real person) and is in `assets/narrator`. A PC without its own narrator uses it by itself. New Blox Machan stories set `"voice": {"narrator": "blox-machan", ...}`, so the friend's PC also uses it instead of its own Kochi narrator.
 - Saved voices of stories 28 and 29 are in `stories/<name>/voice`, so both can be drawn again without a GPU for voices.
 
 ## Tools

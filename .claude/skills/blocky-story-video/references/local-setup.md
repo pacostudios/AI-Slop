@@ -30,7 +30,7 @@ No image or video AI model belongs to this. The pictures are drawn by the maker'
 
 ## 4. Narrator
 
-`2 - Choose narrator.bat`, or the user's recording. The `narrator` folder is private and not in GitHub. To keep the same voice on another PC, copy that folder by USB or private storage.
+`2 - Choose narrator.bat`, or the user's recording. Nothing chosen: the Blox Machan voice from `assets/narrator` is used. The `narrator` folder of each PC is private and not in GitHub. To keep the same voice on another PC, copy that folder by USB or private storage.
 
 ## 5. Prove it works
 
