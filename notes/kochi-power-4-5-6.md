@@ -1,6 +1,6 @@
 # കൊച്ചിയിലെ കൊതുക് (Kochi Power): Parts 4, 5 and 6
 
-Status (27 December 2026): built as `stories/31-kochi-power-4`, `32-kochi-power-5` and `33-kochi-power-6`. One picture of every shot was checked with guessed voice lengths. No video and no voice is made yet. The friend's PC makes them, so the Kochi narrator stays the same: pull, then `MAKE THIS VIDEO.bat` in each folder, one by one.
+Status (27 December 2026): built as `stories/31-kochi-power-4`, `32-kochi-power-5` and `33-kochi-power-6`. One picture of every shot was checked with guessed voice lengths. All three videos were made on the friend's PC on 27 December 2026 and are not on GitHub. To make one again there, so the Kochi narrator stays the same: pull, then `MAKE THIS VIDEO.bat` in each folder, one by one.
 The stories are written by `notes/tools/kochi/part4.py`, `part5.py` and `part6.py` (run from the main folder). Change the part file or `story.json`, not both: the part file writes `story.json` again.
 Each folder (also `27-kochi-power-3-v2`) has `cover.jpg` and `description.txt` for Instagram and YouTube. Covers are drawn by `notes/tools/kochi/covers.py`.
 Look: the V2 look of `27-kochi-power-3-v2` (`"film": {"samples": 8, "shutter": 0.15}`) and `assets/Guide/POWER-NAADU-VIDEO-GUIDE.md`. Channel: Power Naadu. About 1 minute each. Same people, clothes, voices and caption colours as before.

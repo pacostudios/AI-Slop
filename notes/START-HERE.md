@@ -11,7 +11,7 @@ How to make a video, from idea to post, and how to set up a PC: the skill `.clau
 | 30-school-walks-2 | Finished, about 1 minute. Film: `notes/tools/school2.py`, sounds: `school2_sounds.py`. |
 | 29-santa-honda | Finished, 30 s, no end card so that it loops. |
 | 27-kochi-power-3 | Belongs to Power Naadu. Made on the friend's PC so the narrator stays the same. |
-| 31, 32, 33-kochi-power-4, 5, 6 | Built, no video yet. Power Naadu. The friend's PC makes them one by one, so the narrator stays the same. Scripts and state: `notes/kochi-power-4-5-6.md`. |
+| 31, 32, 33-kochi-power-4, 5, 6 | Finished on the friend's PC (67, 68 and 69 s), not posted yet. Power Naadu. Post in order: 4, 5, 6. `cover.jpg` and `description.txt` are in each story folder, subtitles in `notes/posts/subtitles`. Scripts: `notes/kochi-power-4-5-6.md`. |
 
 The finished videos (stories 10, 28, 29, 30) are only on the owner's devices, NOT on GitHub, because they are not posted yet. Do not upload them until the owner asks. Which videos are live: `VIDEO LIST.xlsx`.
 
